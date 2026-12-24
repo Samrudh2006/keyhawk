@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "keyhawk"
+version = "1.0.0"
+description = "Find leaked credentials in a repository, a directory or a paste, with a confidence score and a measured false-positive rate."
+readme = "README.md"
+requires-python = ">=3.8"
+license = {text = "MIT"}
+authors = [{name = "Venkata Satya Samrudh Dwivedula", email = "samrudhdwivedula12@gmail.com"}]
+keywords = ["security", "secrets", "secret-scanning", "credentials", "devsecops", "sast"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Information Technology",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+]
+
+[project.urls]
+Homepage = "https://github.com/Samrudh2006/keyhawk"
+Source = "https://github.com/Samrudh2006/keyhawk"
+Changelog = "https://github.com/Samrudh2006/keyhawk/blob/main/CHANGELOG.md"
+
+[project.scripts]
+keyhawk = "keyhawk.cli:main"
+
+[tool.setuptools]
+packages = ["keyhawk"]
