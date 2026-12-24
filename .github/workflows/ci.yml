@@ -13,7 +13,12 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        python: ["3.8", "3.11", "3.13"]
+        python: ["3.11", "3.13"]
+        include:
+          # ubuntu-latest no longer ships 3.8 and setup-python fails there,
+          # so the 3.8 leg is pinned to the last image that does.
+          - os: ubuntu-22.04
+            python: "3.8"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

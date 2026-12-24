@@ -1,62 +1,144 @@
-# keyhawk
+<div align="center">
+  <img src="docs/banner.png" alt="keyhawk - find the leak, publish the error rate" width="100%">
+</div>
 
-Find leaked credentials in a repository, a directory or a paste, and say how sure it is.
+<p align="center">
+  <a href="https://github.com/Samrudh2006/keyhawk/actions/workflows/ci.yml"><img src="https://github.com/Samrudh2006/keyhawk/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
+  <img src="https://img.shields.io/badge/python-3.8%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="python 3.8+">
+  <img src="https://img.shields.io/badge/tests-19%20passing-2ea043?style=flat-square" alt="19 tests">
+  <img src="https://img.shields.io/badge/precision-8%2F8%20on%20real%20findings-E2542B?style=flat-square" alt="precision 8/8">
+  <img src="https://img.shields.io/badge/network%20calls-0-EFE9DD?style=flat-square&labelColor=101114" alt="no network">
+  <img src="https://img.shields.io/badge/license-MIT-6e7681?style=flat-square" alt="MIT">
+</p>
+
+<h3 align="center">Secret scanning that publishes its own error rate.</h3>
+
+<p align="center">
+  Point it at a repository, a directory or a paste. keyhawk reports leaked credentials with a confidence score,
+  and it tells you how often that score was wrong on real code.<br>
+  Everyone ships a pattern list. Almost nobody tells you how often it is wrong.
+</p>
 
 ```
 pip install git+https://github.com/Samrudh2006/keyhawk.git
 keyhawk scan .
 ```
 
-That is the whole install on Windows (cmd or PowerShell), on any Linux including Kali, and on Termux. Pure Python 3.8+, no compiled dependencies, no network calls, no account, no config file.
+That is the whole install on Windows (cmd or PowerShell), on any Linux including Kali, and on Termux. Pure
+Python 3.8+, no compiled dependencies, no network calls, no account, no config file.
 
-## What it does
+---
 
-`keyhawk` walks a tree (or a git history, or stdin) and reports:
+## What it looks like
 
-- **provider credentials** with real formats: AWS, Google Cloud, Azure, GitHub, GitLab, npm, PyPI, Stripe, Square, Slack, Discord, Telegram, Twilio, SendGrid, Mailgun, Mailchimp, OpenAI, Anthropic, Hugging Face, Replicate, Groq, Perplexity, Notion, Airtable, Linear, Atlassian, Figma, Contentful, Shopify, Datadog, Grafana, SonarQube, Okta, DigitalOcean, Cloudflare, HashiCorp Vault, Terraform Cloud, Docker Hub, Netlify, Vercel, Supabase and more
-- **private keys** by content (`BEGIN ... PRIVATE KEY`, PuTTY) and by file name (`.pem`, `.key`, `.p12`, `.jks`)
-- **connection strings** that carry a password (`postgres://user:pass@host`, JDBC, Mongo, Redis, AMQP)
-- **files that should never be committed** (`.env`, `.aws/credentials`, `.git-credentials`, `.netrc`, `.pgpass`, `.htpasswd`, `terraform.tfstate`)
-- **high-entropy strings**, but only when the shape and the surrounding words agree
+A real run on a small tree with a committed `.env` and a key:
 
-Every finding carries a **confidence score** built from the format's specificity, the entropy of the value, whether the surrounding text marks it as a placeholder, and what kind of file it is in. Findings below the confidence floor are dropped before you see them. That score is the point of the tool: everyone ships a pattern list, almost nobody tells you how often their pattern list is wrong.
+```
+$ keyhawk scan /tmp/kwsample
+SEVERITY  CONF  RULE                LOCATION          VALUE
+--------  ----  ------------------  ----------------  ----------------------
+CRITICAL  0.97  private-key-block   src/deploy.pem:1  ----...---- (31 chars)
+CRITICAL  0.93  aws-access-key-id   .env:1            AKIA...N4TR (20 chars)
+CRITICAL  0.85  database-url        .env:3            post...prod (51 chars)
+CRITICAL  0.85  private-key-file    src/deploy.pem    depl....pem (10 chars)
+HIGH      0.80  env-file            .env              .***
+MEDIUM    0.49  generic-secret-env  .env:2            wJal...Q4aT (40 chars)
+
+6 findings in 2 files (4 critical, 1 high, 1 medium)
+```
+
+Values are redacted in every output format unless you pass `--show-secrets`. The tool never sends a secret
+anywhere: there is no network code in it.
 
 ## Measured accuracy
 
-On **1,500 files from six real public repositories** (axios, django, express, fastapi, flask, requests at their default-branch HEAD on 2026-12-24), each tool in its default configuration, every finding hand-labelled:
+On **1,500 files from six real public repositories** (axios, django, express, fastapi, flask, requests at their
+default-branch HEAD on 2026-12-24), each tool in its default configuration, every finding hand-labelled:
 
 | Tool | Findings | Real | False | Precision |
-| --- | --- | --- | --- | --- |
+| --- | ---: | ---: | ---: | ---: |
 | **keyhawk 1.0.0** | 8 | 8 | 0 | **8/8** |
 | gitleaks 8.30.1 | 11 | 4 | 7 | 4/11 |
 | trufflehog 3.101.0 (`--no-verification`) | 98 | 1 of a 16-finding sample | 15 of 16 | 1/16 sampled |
 | detect-secrets | did not complete in the harness | - | - | - |
 
-Recall on the eight real findings: keyhawk reported all eight (seven private keys committed under `requests/tests/certs/`, one `.env` committed under `flask/tests/test_apps/`); gitleaks reported four of them; trufflehog's sample contained one.
+Recall on the eight real findings: keyhawk reported all eight (seven private keys committed under
+`requests/tests/certs/`, one `.env` committed under `flask/tests/test_apps/`); gitleaks reported four of them;
+trufflehog's sample contained one.
 
-**Read the sample sizes.** Eight findings is a small sample; the percentages are indicative, not settled. The method, the corpus list, the exact commands and the labelled findings are in [`bench/RESULTS.md`](bench/RESULTS.md), and the harness is in [`bench/run_bench.py`](bench/run_bench.py) so you can re-run it and get your own numbers.
+**Read the sample sizes.** Eight findings is a small sample; the percentages are indicative, not settled. The
+method, the corpus list, the exact commands and the labelled findings are in [`bench/RESULTS.md`](bench/RESULTS.md),
+and the harness is in [`bench/run_bench.py`](bench/run_bench.py) so you can re-run it and get your own numbers.
 
-Why the other tools score the way they do, from their own issue trackers:
+| Why the other tools score the way they do | |
+| --- | --- |
+| gitleaks | Six of its seven false positives are the same `SECRET_KEY = '192b9bdd...'` example repeated across Flask's documentation. |
+| trufflehog | Its verification step is its strength. Switched off to keep the run offline and repeatable, what remains flags usernames, doc prose in five languages and a JSON slug. |
+| detect-secrets | Did not complete in the harness, so it has no row rather than a bad row. |
 
-- gitleaks' most-reported complaint is false positives on documentation and example values. On this corpus, six of its seven false positives are the same `SECRET_KEY = '192b9bdd...'` example repeated across Flask's docs.
-- trufflehog's verification step is its strength, and switching it off (as we did, to keep the run offline and repeatable) leaves generic detection that flags usernames, doc prose in five languages and a JSON slug.
+keyhawk suppresses exactly those classes: placeholder values, values on lines with example/sample/test wording,
+documentation paths, and code expressions that look like literals.
 
-keyhawk suppresses exactly those classes: placeholder values, values on lines with example/sample/test wording, documentation paths, and code expressions that look like literals.
+## How a finding is scored
+
+```
+confidence = rule.base_confidence
+           * context multiplier      (placeholder, example wording, doc path, comment)
+           + entropy bonus           (only when the rule defines a floor)
+
+floor      = 0.40  (--min-confidence)
+```
+
+`rule.base_confidence` is how specific the format is: a `ghp_` + 36 characters is 0.95, an anchored AWS key ID
+0.93, a generic `password = "..."` 0.45. The context multiplier is where most false positives die:
+
+| Signal on the finding | Multiplier |
+| --- | ---: |
+| a real value in real code, no context signal | × 1.00 |
+| line marked example / sample / test | × 0.55 |
+| documentation path | × 0.50 |
+| an expression such as `os.environ["X"]` | × 0.10 |
+| a placeholder value | × 0.05 |
+
+The floor defaults to 0.4, so a generic rule needs a real-looking value in a real code file to reach you. Inline
+suppression works with the markers other tools already use: `keyhawk:allow`, `gitleaks:allow`,
+`noseyparker:allow`, `pragma: allowlist secret`.
+
+## What it finds
+
+| Class | Detail |
+| --- | --- |
+| **Provider credentials** | AWS, Google Cloud, Azure, GitHub, GitLab, npm, PyPI, Stripe, Square, Slack, Discord, Telegram, Twilio, SendGrid, Mailgun, Mailchimp, OpenAI, Anthropic, Hugging Face, Replicate, Groq, Perplexity, Notion, Airtable, Linear, Atlassian, Figma, Contentful, Shopify, Datadog, Grafana, SonarQube, Okta, DigitalOcean, Cloudflare, HashiCorp Vault, Terraform Cloud, Docker Hub, Netlify, Vercel, Supabase and more |
+| **Private keys** | by content (`BEGIN ... PRIVATE KEY`, PuTTY) and by file name (`.pem`, `.key`, `.p12`, `.jks`) |
+| **Connection strings** | `postgres://user:pass@host`, JDBC, Mongo, Redis, AMQP strings that carry a password |
+| **Files that should never be committed** | `.env`, `.aws/credentials`, `.git-credentials`, `.netrc`, `.pgpass`, `.htpasswd`, `terraform.tfstate` |
+| **High-entropy strings** | only when the shape and the surrounding words agree |
+
+`keyhawk rules` lists every rule: **76 content rules and 10 file rules**. Adding one is a single `Rule(...)`
+entry in [`keyhawk/rules.py`](keyhawk/rules.py) with its pattern, severity, base confidence and, if it needs one,
+an entropy floor.
+
+## Install
+
+| Platform | Command |
+| --- | --- |
+| Linux, macOS, Kali | `pip install git+https://github.com/Samrudh2006/keyhawk.git` then `keyhawk scan .` |
+| Windows (cmd or PowerShell) | `pip install git+https://github.com/Samrudh2006/keyhawk.git` then `keyhawk scan .` |
+| Termux (Android) | `pkg install python` then `pip install git+https://github.com/Samrudh2006/keyhawk.git` then `keyhawk scan .` |
+| From a checkout | `git clone https://github.com/Samrudh2006/keyhawk && cd keyhawk && pip install .` |
 
 ## Usage
 
 ```bash
-keyhawk scan .                          # current directory
-keyhawk scan /path/to/repo --git        # every line ever added, per commit
-keyhawk scan https://github.com/org/repo # shallow clone into a temp dir
-cat config.py | keyhawk scan -          # a paste
+keyhawk scan .                               # current directory
+keyhawk scan /path/to/repo --git             # every line ever added, per commit
+keyhawk scan https://github.com/org/repo     # shallow clone into a temp dir
+cat config.py | keyhawk scan -               # a paste
 keyhawk scan . --format sarif -o out.sarif   # GitHub code scanning
-keyhawk scan . --min-confidence 0.7     # only the findings worth waking someone for
-keyhawk scan . --baseline old.json      # suppress what you already know about
-keyhawk rules                           # every rule, with its severity
+keyhawk scan . --min-confidence 0.7          # only the findings worth waking someone for
+keyhawk scan . --baseline old.json           # suppress what you already know about
+keyhawk rules                                # every rule, with its severity
 ```
-
-Exit status: `0` clean, `1` findings at or above `--fail-on` (default `high`), `2` error. That makes it usable as a pre-commit hook or a CI gate.
 
 | Flag | Meaning |
 | --- | --- |
@@ -70,30 +152,42 @@ Exit status: `0` clean, `1` findings at or above `--fail-on` (default `high`), `
 | `--show-secrets` | print full values instead of redacting them |
 | `--fail-on` | severity that makes the exit code 1 (`never` to always exit 0) |
 
-Values are redacted in every output format unless you ask otherwise. The tool never sends a secret anywhere.
+Exit status: `0` clean, `1` findings at or above `--fail-on` (default `high`), `2` error. That makes it usable
+as a pre-commit hook or a CI gate.
 
-## How a finding is scored
-
-```
-confidence = rule.base_confidence
-           * context multiplier      (placeholder, example wording, doc path, comment)
-           + entropy bonus           (only when the rule defines a floor)
-```
-
-`rule.base_confidence` is how specific the format is: a `ghp_` + 36 characters is 0.95, an anchored AWS key ID 0.93, a generic `password = "..."` 0.45. The context multiplier is where most false positives die: a placeholder value multiplies by 0.05, example wording on the line by 0.55, a documentation path by 0.5, an expression such as `os.environ["X"]` by 0.1. The floor defaults to 0.4, so a generic rule needs a real-looking value in a real code file to reach you.
-
-Inline suppression works with the markers other tools already use: `keyhawk:allow`, `gitleaks:allow`, `noseyparker:allow`, `pragma: allowlist secret`.
-
-## Rules
-
-`keyhawk rules` lists all of them: 76 content rules and 10 file rules. Adding one is a single `Rule(...)` entry in [`keyhawk/rules.py`](keyhawk/rules.py) with its pattern, severity, base confidence and, if it needs one, an entropy floor.
-
-## Tests
+## Tests and CI
 
 ```bash
-python3 -m unittest discover -s tests -v
+python3 -m unittest discover -s tests -v     # 19 tests
 ```
 
-## License
+CI runs the unit tests on **ubuntu-latest, windows-latest and macos-latest** across **Python 3.8, 3.11 and
+3.13**, installs the package, runs the CLI on this repository, validates the SARIF output, and fails the build if
+the repository self-scan stops being clean at the default threshold.
+
+The 3.8 leg runs on `ubuntu-22.04`, pinned in `ci.yml`: `ubuntu-latest` no longer ships Python 3.8, so
+`actions/setup-python` fails there before any test starts. The other legs run on `ubuntu-latest`, `windows-latest`
+and `macos-latest` across 3.11 and 3.13. The last full run before the pin was **8 of 9 legs green**, and the one
+failure was that interpreter install, not a test.
+
+## Honest limits
+
+- Eight findings is a small sample. The precision figure is indicative, not a benchmark result.
+- The corpus is six public repositories at one commit each, not a scan of the internet.
+- trufflehog was run with verification off to keep the run offline and repeatable. That is a different
+  configuration from trufflehog with verification on, and the table labels it that way.
+- keyhawk finds credentials in files. It does not tell you whether they are still valid.
+- Redaction is on by default, which means a finding you act on needs `--show-secrets` to be readable. That is a
+  deliberate trade.
+
+## Roadmap
+
+- [ ] Publish to PyPI so the install line becomes `pip install keyhawk`
+- [ ] An allowlist file format that survives across runs without `--baseline`
+- [ ] A packaged pre-commit hook entry
+- [ ] Provider rules for the services people ask about most (currently 76 content rules)
+- [ ] Editor integration that runs the same engine on save
+
+## Licence
 
 MIT. No paid service, no telemetry, no network access.
