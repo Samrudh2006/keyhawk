@@ -151,6 +151,16 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
  .fwrap{grid-template-columns:1fr}
 }
 </style>
+
+<style>
+.inv{width:100%}
+.inv td.fp{font:12px/1.5 var(--mono)}
+.inv td.ln{font:12px/1.5 var(--mono);white-space:nowrap}
+.inv td.jd{white-space:nowrap;font-size:13px}
+.inv tr.grp th{background:none;border-top:1px solid var(--rule2);padding:14px 10px 6px;text-align:left;font:600 13.5px/1.4 var(--display)}
+.inv tr.grp th .mono{font-weight:400;color:inherit}
+.inv td.none{color:inherit;opacity:.85;font:12px/1.5 var(--mono);padding:6px 10px 12px}
+</style>
 </head><body>
 <div class="topbar"><div class="sys-wrap">
   <a class="brand" href="#main"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 3a5 5 0 0 0-4.6 7L4 15.4V20h4.6l5.4-5.4A5 5 0 1 0 14 3Z" fill="none" stroke="currentColor" stroke-width="2"/></svg><b>keyhawk</b></a>
@@ -230,15 +240,15 @@ MEDIUM    0.49  generic-secret-env  .env:2            wJal...Q4aT (40 chars)
 
 <section class="insert sys-glow sys-glow--edge" id="bench"><div class="sys-wrap">
   <p class="sys-kicker">measured on the same corpus</p>
-  <h2>Seventeen findings, nine of them unlabelled.</h2>
+  <h2>Seventeen findings, nine of them unlabelled, every one named.</h2>
   <p class="lede">11,428 files from six real public repositories (axios, django, express, fastapi, flask, requests),
   each cloned shallow at default-branch HEAD and its commit recorded. keyhawk in its default configuration.
   Re-run it with <span class="mono">python3 bench/run_public.py</span>.</p>
-  <table class="bench sys-sortable" data-mo="rows" data-sortable>
-    <thead><tr><th data-sort="text">tool</th><th data-sort="num">findings</th><th data-sort="num">real</th><th data-sort="num">false</th><th data-sort="num">precision</th></tr></thead>
-    <tbody><tr class="us"><td>keyhawk 1.0.0</td><td class="n" data-v="17">17</td><td class="n" data-v="8">8</td><td class="n" data-v="9">9</td><td class="n">8 of 17 known</td></tr></tbody>
-  </table>
-  <p class="note">Source: <span class="mono">bench/results/public.json</span>, written by that command. The eight known real ones are
+  <table class="bench inv"><thead><tr><th>file</th><th>line</th><th>rule</th><th>judged</th></tr></thead><tbody><tr class="grp"><th colspan="4"><b>psf/requests</b> <span class="mono">76dfda3</span> &middot; 109 files &middot; 7 findings</th></tr><tr><td class="fp">tests/certs/expired/ca/ca-private.key</td><td class="ln">&ndash;</td><td><span class="none">no rule id</span></td><td class="jd"><b>known real</b></td></tr><tr><td class="fp">tests/certs/expired/server/server.key</td><td class="ln">&ndash;</td><td><span class="none">no rule id</span></td><td class="jd"><b>known real</b></td></tr><tr><td class="fp">tests/certs/expired/server/server.pem</td><td class="ln">&ndash;</td><td><span class="none">no rule id</span></td><td class="jd"><b>known real</b></td></tr><tr><td class="fp">tests/certs/mtls/client/client.key</td><td class="ln">&ndash;</td><td><span class="none">no rule id</span></td><td class="jd"><b>known real</b></td></tr><tr><td class="fp">tests/certs/mtls/client/client.pem</td><td class="ln">&ndash;</td><td><span class="none">no rule id</span></td><td class="jd"><b>known real</b></td></tr><tr><td class="fp">tests/certs/valid/server/server.key</td><td class="ln">&ndash;</td><td><span class="none">no rule id</span></td><td class="jd"><b>known real</b></td></tr><tr><td class="fp">tests/certs/valid/server/server.pem</td><td class="ln">&ndash;</td><td><span class="none">no rule id</span></td><td class="jd"><b>known real</b></td></tr><tr class="grp"><th colspan="4"><b>django/django</b> <span class="mono">bb4be85</span> &middot; 7,079 files &middot; 4 findings</th></tr><tr><td class="fp">docs/topics/cache.txt</td><td class="ln">208</td><td><span class="none">no rule id</span></td><td class="jd">unlabelled</td></tr><tr><td class="fp">django/db/models/base.py</td><td class="ln">1601</td><td><span class="none">no rule id</span></td><td class="jd">unlabelled</td></tr><tr><td class="fp">django/template/base.py</td><td class="ln">874</td><td><span class="none">no rule id</span></td><td class="jd">unlabelled</td></tr><tr><td class="fp">django/views/decorators/debug.py</td><td class="ln">22</td><td><span class="none">no rule id</span></td><td class="jd">unlabelled</td></tr><tr class="grp"><th colspan="4"><b>axios/axios</b> <span class="mono">c044b62</span> &middot; 524 files &middot; 3 findings</th></tr><tr><td class="fp">tests/unit/adapters/key.pem</td><td class="ln">1</td><td><span class="none">no rule id</span></td><td class="jd">unlabelled</td></tr><tr><td class="fp">tests/unit/adapters/cert.pem</td><td class="ln">&ndash;</td><td><span class="none">no rule id</span></td><td class="jd">unlabelled</td></tr><tr><td class="fp">tests/unit/adapters/key.pem</td><td class="ln">&ndash;</td><td><span class="none">no rule id</span></td><td class="jd">unlabelled</td></tr><tr class="grp"><th colspan="4"><b>tiangolo/fastapi</b> <span class="mono">1144dfe</span> &middot; 3,279 files &middot; 2 findings</th></tr><tr><td class="fp">docs_src/dependencies/tutorial013.py</td><td class="ln">8</td><td><span class="none">no rule id</span></td><td class="jd">unlabelled</td></tr><tr><td class="fp">docs_src/dependencies/tutorial014.py</td><td class="ln">8</td><td><span class="none">no rule id</span></td><td class="jd">unlabelled</td></tr><tr class="grp"><th colspan="4"><b>pallets/flask</b> <span class="mono">49943b5</span> &middot; 227 files &middot; 1 finding</th></tr><tr><td class="fp">tests/test_apps/.env</td><td class="ln">&ndash;</td><td><span class="none">no rule id</span></td><td class="jd"><b>known real</b></td></tr><tr class="grp"><th colspan="4"><b>expressjs/express</b> <span class="mono">43fca52</span> &middot; 210 files &middot; 0 findings</th></tr><tr><td colspan="4" class="none">no findings in 210 files</td></tr></tbody></table>
+  <p class="note"><b>Every row is a finding, grouped by the repository it came from.</b> Known real means the
+  committed <span class="mono">.env</span> in flask and the seven keys and certs under psf/requests
+  <span class="mono">tests/certs</span>; everything else is unlabelled, which is why this table has no precision
+  column. Source: <span class="mono">bench/results/public.json</span>, written by that command. The eight known real ones are
   flask's <span class="mono">tests/test_apps/.env</span> and the seven keys and certs under psf/requests
   <span class="mono">tests/certs</span>. The nine unlabelled ones are three in axios
   <span class="mono">tests/unit/adapters</span> (key.pem twice, cert.pem), two fastapi tutorial files
