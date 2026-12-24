@@ -349,10 +349,10 @@ html.mo-done .mo,html.mo-done .mo-row,html.mo-done .mo-w,html.mo-done .mo-rule{
   background:var(--card); color:var(--ink); border:1px solid var(--line2); }
 .sys-top[data-show="1"]{ display:flex; }
 .sys-top:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
-header{ position:sticky; top:0; z-index:50; }
+.topbar{ position:sticky; top:0; z-index:50; background:var(--paper); }
 @media (prefers-reduced-motion: reduce){ .sys-top{ transition:none; } }
 @media print{
-  header, footer, .sys-top, .sys-prog, .sys-skip, .sys-car .dots, .sys-actions, .sys-car .track{ display:none !important; }
+  .topbar, footer, .sys-top, .sys-prog, .sys-skip, .sys-car .dots, .sys-actions, .sys-car .track{ display:none !important; }
   .sys-car .track{ display:block !important; }
   .sys-car .track>*{ display:block; margin-bottom:12px; }
   body, section, .insert{ background:#fff !important; color:#000 !important; }
