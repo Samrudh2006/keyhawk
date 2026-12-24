@@ -368,4 +368,30 @@
     })(tables[si]);
   }
 
+
+  /* 14. page furniture: scroll progress, back to top, and a skip target. */
+  (function () {
+    var bar = document.createElement('div');
+    bar.className = 'sys-prog';
+    document.body.appendChild(bar);
+    var top = document.createElement('button');
+    top.className = 'sys-top';
+    top.type = 'button';
+    top.setAttribute('aria-label', 'back to top');
+    top.innerHTML = '\u2191';
+    top.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+    document.body.appendChild(top);
+    function sync() {
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      var y = window.scrollY || document.documentElement.scrollTop;
+      bar.style.width = (max > 0 ? Math.min(100, (y / max) * 100) : 0) + '%';
+      top.setAttribute('data-show', y > 900 ? '1' : '0');
+    }
+    window.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    sync();
+  })();
+
 })();
