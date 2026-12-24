@@ -138,13 +138,16 @@
 .sys-car .nav{ display:flex; gap:var(--sp-2); }
 .sys-car .nav .sys-btn{ height:34px; padding:0 12px; font-size:13.5px; }
 .sys-car .nav .sys-btn[disabled]{ opacity:.35; pointer-events:none; }
-.sys-car .track{ display:flex; gap:var(--sp-4); overflow-x:auto; scroll-snap-type:x mandatory;
-  scroll-behavior:smooth; padding-bottom:var(--sp-3); scrollbar-width:thin; scrollbar-color:var(--line2) transparent; }
+.sys-car .track{ display:flex; align-items:stretch; gap:var(--sp-4); overflow-x:auto; scroll-snap-type:x mandatory;
+  scroll-behavior:smooth; padding-bottom:var(--sp-2); scrollbar-width:thin; scrollbar-color:var(--line2) transparent; }
 .sys-car .track:focus-visible{ outline:2px solid var(--accent-ink); outline-offset:4px; }
-.sys-car .track>*{ flex:0 0 clamp(240px,30%,320px); scroll-snap-align:start; }
-.sys-car .prog{ margin-top:var(--sp-2); height:2px; background:var(--line); position:relative; overflow:hidden; }
-.sys-car .prog i{ position:absolute; top:0; bottom:0; left:0; width:30%; background:var(--accent-ink);
-  transition:transform .18s linear; }
+.sys-car .track>*{ flex:0 0 calc((100% - 2 * var(--sp-4)) / 3); scroll-snap-align:start; }
+.sys-car .dots{ margin-top:var(--sp-2); height:10px; display:flex; align-items:center; justify-content:center; gap:9px; }
+.sys-car .dots button{ width:10px; height:10px; padding:0; border-radius:50%; cursor:pointer;
+  border:1px solid var(--line2); background:transparent; }
+.sys-car .dots button[aria-current="true"]{ background:var(--accent-ink); border-color:var(--accent-ink); }
+.sys-car .dots button:focus-visible{ outline:2px solid var(--accent-ink); outline-offset:3px; }
+@media (max-width:640px){ .sys-car .track>*{ flex:0 0 100%; } }
 @media (prefers-reduced-motion: reduce){ .sys-car .track{ scroll-behavior:auto; } }
 
 /* --- a static strip: counts and names in a plain wrapped row, no motion --- */
@@ -239,7 +242,6 @@ html:not(.js) .sys-chips{ display:none; }
    claim rows, the verdict block, build-time facts, and the hero caveat.
    Same markup everywhere; colour comes from the theme.
    ========================================================================== */
-:root{ --ok:#2E6B4F; --bad:#A33A2A; }
 
 .sys-claims{ width:100%; border-collapse:collapse; font-size:var(--fs-2); }
 .sys-claims th{ text-align:left; font-family:var(--mono); font-size:13.5px; letter-spacing:.1em;
@@ -330,15 +332,9 @@ html.mo-done .mo,html.mo-done .mo-row,html.mo-done .mo-w,html.mo-done .mo-rule{
 .sys-center .sys-rule{ margin-inline:auto; }
 @media (max-width:900px){ .sys-center{ max-width:none; } }
 
-/* --- a screenshot band: full width image, caption beside a small art block --- */
-.shotband{ margin:0; border-block:var(--bw) solid var(--line); }
-.shotband > img{ display:block; width:100%; height:auto; background:#16211C; }
-.shotband .cap{ display:grid; grid-template-columns:300px 1fr; gap:var(--sp-4); align-items:center;
-  padding:4px 0; border-top:var(--bw) solid var(--line); }
-.shotband .cap .art{ display:block; width:100%; height:32px; object-fit:cover; }
-.shotband figcaption{ font-size:13.5px; line-height:1.6; color:var(--muted); margin:0; }
-@media (max-width:640px){ .shotband .cap{ grid-template-columns:1fr; gap:var(--sp-3); } }
-@media (max-width:640px){
-  .shotband{ overflow-x:auto; }
-  .shotband > img{ width:1000px; max-width:none; }
 }
+
+/* --- warm bloom: light in the page's own palette, painted inside the panel, never behind body copy --- */
+.sys-glow{ background-image:radial-gradient(115% 88% at 50% -12%, rgba(var(--glow),var(--glow-a,.13)), rgba(var(--glow),0) 64%); }
+.sys-glow--soft{ background-image:radial-gradient(130% 100% at 50% -18%, rgba(var(--glow),calc(var(--glow-a,.13) * .7)), rgba(var(--glow),0) 62%); }
+.sys-glow--edge{ box-shadow:inset 0 1px 0 rgba(var(--glow),.42); }

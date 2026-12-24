@@ -1,7 +1,17 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>keyhawk - preview</title>
+<title>keyhawk - secret scanning that publishes its own error rate</title>
+<meta name="description" content="keyhawk finds leaked credentials in a repository, a directory or a paste, gives every finding a confidence score, and publishes how often that score was wrong on real code.">
+<meta name="theme-color" content="#1C2A24">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="canonical" href="https://samrudh2006.github.io/keyhawk/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="keyhawk - secret scanning that publishes its own error rate">
+<meta property="og:description" content="Eight findings on 1,500 files, every one labelled by hand, and the precision of the three tools that ran. One line to install, no network calls.">
+<meta property="og:url" content="https://samrudh2006.github.io/keyhawk/">
+<meta property="og:image" content="https://samrudh2006.github.io/keyhawk/banner.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="system.css">
@@ -43,11 +53,11 @@ h1 em{font-style:normal;color:var(--accent-ink)}
 
 /* 3. evidence: a paper insert inside the dark page */
 .insert{background:#EDE7D9;color:#17181B;margin-top:var(--sp-7);padding:56px 0}
-.insert .sys-kicker{color:#6B6A5E}
+.insert .sys-kicker{color:#4E4D42}
 .insert h2{font-family:var(--display);font-weight:700;font-size:var(--fs-8);letter-spacing:-.03em;margin:0 0 var(--sp-4);color:#17181B}
 .insert .lede{color:#3A3A32;max-width:60ch;margin:0}
 .bench{width:100%;border-collapse:collapse;margin-top:var(--sp-5);font-size:var(--fs-2);table-layout:fixed}
-.bench th{text-align:left;font-family:var(--mono);font-size:13.5px;letter-spacing:.1em;text-transform:uppercase;color:#6B6A5E;padding:10px 12px 10px 0;border-bottom:1px solid #B9B2A2}
+.bench th{text-align:left;font-family:var(--mono);font-size:13.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:10px 12px 10px 0;border-bottom:1px solid #B9B2A2}
 .bench td{padding:13px 12px 13px 0;border-bottom:1px solid #CFC8B7;vertical-align:top}
 .bench th:nth-child(1),.bench td:nth-child(1){width:34%}
 .bench th:nth-child(2),.bench td:nth-child(2){width:17%}
@@ -55,13 +65,29 @@ h1 em{font-style:normal;color:var(--accent-ink)}
 .bench th:nth-child(4),.bench td:nth-child(4){width:15%}
 .bench th:nth-child(5),.bench td:nth-child(5){width:15%}
 .bench .n{font-family:var(--mono);font-size:13.5px;text-align:right}
-.bench .win{color:#8A4A1E;font-weight:600}
+.bench .win{color:var(--accent);font-weight:600}
 .bench tr.us td{background:rgba(185,110,66,.10)}
-.insert .note{color:#5A594E}
+.insert .note{color:#4E4D42}
+.insert .bench th{color:#4E4D42}
+.insert .bench .win{color:#6E3A16}
 .insert .shotband{border-color:#C9C1AE}
+
+/* --- a screenshot band: full width image, caption beside a small art block --- */
+.shotband{ margin:0; border-block:var(--bw) solid var(--line); }
+.shotband > img{ display:block; width:100%; height:auto; background:#16211C; }
+.shotband .cap{ display:grid; grid-template-columns:300px 1fr; gap:var(--sp-4); align-items:center;
+  padding:4px 0; border-top:var(--bw) solid var(--line); }
+.shotband .cap .art{ display:block; width:100%; height:32px; object-fit:cover; }
+.shotband figcaption{ font-size:13.5px; line-height:1.6; color:var(--muted); margin:0; }
+@media (max-width:640px){ .shotband .cap{ grid-template-columns:1fr; gap:var(--sp-3); } }
+@media (max-width:640px){
+  .shotband{ overflow-x:auto; }
+  .shotband > img{ width:1000px; max-width:none; }
+}
+
 .insert .shotband .cap{border-top-color:#C9C1AE}
-.insert .shotband figcaption{color:#5A594E}
-.shotband .artcell span{display:block;margin-top:6px;font-family:var(--mono);font-size:13.5px;letter-spacing:.04em;color:#5A594E}
+.insert .shotband figcaption{color:#4E4D42}
+.shotband .artcell span{display:block;margin-top:6px;font-family:var(--mono);font-size:13.5px;letter-spacing:.04em;color:#4E4D42}
 
 /* 4. measured: one giant figure and full-width bars */
 .fig{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:var(--sp-6);align-items:end;margin-top:var(--sp-5)}
@@ -146,7 +172,7 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
     <div><b data-count>0</b><span>network calls</span></div>
     <div><b data-count>3.8+</b><span>python, no build</span></div>
   </div>
-  <div class="term">
+  <div class="term sys-glow sys-glow--edge">
     <div class="bar"><span>keyhawk scan /tmp/kwsample &middot; real run</span><span>3 files &middot; 6 findings</span></div>
     <pre data-mo="type" class="wide-only"><span class="c">$ keyhawk scan /tmp/kwsample</span>
 SEVERITY  CONF  RULE                LOCATION          VALUE
@@ -200,7 +226,7 @@ MEDIUM    0.49  generic-secret-env  .env:2            wJal...Q4aT (40 chars)
   </table>
 </div></section>
 
-<section class="insert" id="bench"><div class="sys-wrap">
+<section class="insert sys-glow sys-glow--edge" id="bench"><div class="sys-wrap">
   <p class="sys-kicker">measured on the same corpus</p>
   <h2>Eight findings, every one labelled by hand.</h2>
   <p class="lede">1,500 files from six real public repositories (axios, django, express, fastapi, flask, requests
@@ -240,13 +266,9 @@ MEDIUM    0.49  generic-secret-env  .env:2            wJal...Q4aT (40 chars)
   <div class="sys-car" data-car>
     <div class="head">
       <span class="sys-kicker" style="margin:0">stdout, one card per finding</span>
-      <div class="nav">
-        <button class="sys-btn sys-btn--secondary" type="button" data-car-prev aria-label="previous findings">&larr;</button>
-        <button class="sys-btn sys-btn--secondary" type="button" data-car-next aria-label="next findings">&rarr;</button>
-      </div>
     </div>
     <div class="track" tabindex="0" role="group" aria-label="the six findings, scrollable"><article class="find sys-lift" data-tag="critical"><div class="fh"><span class="sev s-critical">critical</span><span class="cf">0.97</span></div><h3>private-key-block</h3><p class="loc">src/deploy.pem:1</p><details class="sys-more"><summary>why it fired</summary><p>A private key in the tree is a finding even when it is passphrase-protected.</p></details></article><article class="find sys-lift" data-tag="critical"><div class="fh"><span class="sev s-critical">critical</span><span class="cf">0.93</span></div><h3>aws-access-key-id</h3><p class="loc">.env:1</p><details class="sys-more"><summary>why it fired</summary><p>20-character key ID with an AWS-issued prefix.</p></details></article><article class="find sys-lift" data-tag="critical"><div class="fh"><span class="sev s-critical">critical</span><span class="cf">0.85</span></div><h3>database-url</h3><p class="loc">.env:3</p><details class="sys-more"><summary>why it fired</summary><p>Connection string with a user and a password embedded.</p></details></article><article class="find sys-lift" data-tag="critical"><div class="fh"><span class="sev s-critical">critical</span><span class="cf">0.85</span></div><h3>private-key-file</h3><p class="loc">src/deploy.pem</p><details class="sys-more"><summary>why it fired</summary><p>This file type should not be committed.</p></details></article><article class="find sys-lift" data-tag="high"><div class="fh"><span class="sev s-high">high</span><span class="cf">0.80</span></div><h3>env-file</h3><p class="loc">.env</p><details class="sys-more"><summary>why it fired</summary><p>Environment files hold live values; the repository should carry .env.example.</p></details></article><article class="find sys-lift" data-tag="medium"><div class="fh"><span class="sev s-medium">medium</span><span class="cf">0.49</span></div><h3>generic-secret-env</h3><p class="loc">.env:2</p><details class="sys-more"><summary>why it fired</summary><p>An env-style assignment whose name looks like a credential. Scoring: entropy above the rule floor.</p></details></article></div>
-    <div class="prog"><i></i></div>
+    <div class="dots" aria-label="carousel position"></div>
   </div>
   <div class="fwrap">
     <figure class="sys-chart">
@@ -268,7 +290,7 @@ MEDIUM    0.49  generic-secret-env  .env:2            wJal...Q4aT (40 chars)
 
 <section id="figures"><div class="sys-wrap">
   <p class="sys-kicker">the verdict, and its measurement time</p>
-  <div class="sys-verdict">
+  <div class="sys-verdict sys-glow sys-glow--soft">
     <div class="top">
       <div class="grade">8 / 8<span><small>precision on the eight real findings</small></span></div>
       <div class="stamp"><b>measured 2026-12-24, UTC</b>bench/RESULTS.md records the date; the sample run on this page is stamped 13:59:02Z</div>
@@ -291,7 +313,7 @@ MEDIUM    0.49  generic-secret-env  .env:2            wJal...Q4aT (40 chars)
     </div>
   </div>
   <p class="sys-kicker" style="margin-top:var(--sp-7)">the one number</p>
-  <div class="fig">
+  <div class="fig sys-glow">
     <div class="big" data-count>8/8<span>precision on the eight real findings</span></div>
     <div class="bars">
       <div class="bar"><span class="lbl">keyhawk &middot; 8 of 8 real</span><span class="trk"><i data-bar="100"></i></span><span class="val">8/8</span></div>
