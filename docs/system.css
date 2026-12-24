@@ -1,0 +1,344 @@
+/* ==========================================================================
+   system.css - the layer that must not drift across the twelve projects.
+   Structural only: type scale, spacing, radius, border, grid, buttons, focus.
+   Colour and display face live in that project's theme.css, never here.
+   Source of truth: design/sys/system.css. Published to every repo as
+   assets/system.css and hash-pinned by that repo's tests.
+   ========================================================================== */
+
+:root{
+  /* type scale */
+  --fs-1:13.5px; --fs-2:15px; --fs-3:17px; --fs-4:18px; --fs-5:21px;
+  --fs-6:27px; --fs-7:35px; --fs-8:46px; --fs-9:60px;
+  --lh-display:1.15; --lh-body:1.5; --measure:68ch;
+  /* spacing */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px;
+  --sp-6:32px; --sp-7:48px; --sp-8:64px; --sp-9:96px; --sp-10:128px;
+  /* shape */
+  --r-panel:0; --r-control:2px; --r-pill:999px;
+  --bw:1px;
+  /* grid */
+  --container:1120px; --gutter:32px;
+  /* motion */
+  --t-fast:200ms; --t-base:300ms; --t-slow:400ms; --ease:cubic-bezier(.2,.6,.2,1);
+}
+@media (max-width:640px){ :root{ --gutter:24px; } }
+
+*,*::before,*::after{ box-sizing:border-box; }
+
+.sys-wrap{ width:100%; max-width:var(--container); margin-inline:auto; padding-inline:var(--gutter); }
+.sys-grid{ display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:var(--sp-5); }
+.sys-band{ width:100%; }
+.sys-band--bleed{ margin-inline:calc(var(--gutter) * -1); }
+
+/* headings and the section rule */
+.sys-h1{ font-family:var(--display); font-size:var(--fs-9); line-height:var(--lh-display);
+  letter-spacing:-0.02em; margin:0; color:var(--ink); }
+.sys-h2{ font-family:var(--display); font-size:var(--fs-7); line-height:var(--lh-display);
+  letter-spacing:-0.02em; margin:0 0 var(--sp-4); color:var(--ink); }
+.sys-h3{ font-family:var(--sans); font-size:var(--fs-4); line-height:1.3; margin:0 0 var(--sp-2); color:var(--ink); }
+.sys-lede{ font-family:var(--sans); font-size:var(--fs-4); line-height:var(--lh-body);
+  max-width:var(--measure); color:var(--soft); margin:var(--sp-4) 0 0; }
+.sys-kicker{ font-family:var(--mono); font-size:var(--fs-1); letter-spacing:.14em;
+  text-transform:uppercase; color:var(--muted); margin:0 0 var(--sp-3); }
+.sys-rule{ border:0; border-top:2px solid var(--ink); margin:0 0 var(--sp-5); }
+
+/* buttons - identical everywhere, in every theme */
+.sys-btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:var(--sp-2);
+  height:44px; padding:0 18px; border-radius:var(--r-control);
+  font-family:var(--sans); font-size:14.5px; font-weight:600; line-height:1;
+  letter-spacing:.01em; text-decoration:none; cursor:pointer;
+  border:var(--bw) solid var(--ink); background:var(--ink); color:var(--paper);
+  transition:background var(--t-fast) var(--ease), color var(--t-fast) var(--ease),
+             transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+  -webkit-appearance:none; appearance:none;
+}
+.sys-btn svg,.sys-btn .ico{ width:14px; height:14px; flex:none; display:block; }
+.sys-btn:hover{ background:#2A2A20; border-color:#2A2A20; color:var(--paper); }
+.sys-btn:active,.sys-btn[aria-pressed="true"]{
+  background:#0B0B07; border-color:#0B0B07; color:var(--paper);
+  transform:translateY(1px); box-shadow:inset 0 1px 0 rgba(0,0,0,.4);
+}
+.sys-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.sys-btn[disabled],.sys-btn[aria-disabled="true"]{
+  background:#DDD6C8; border-color:#DDD6C8; color:#8C887C; cursor:default;
+  transform:none; box-shadow:none; pointer-events:none;
+}
+.sys-btn--secondary{ background:transparent; color:var(--ink); border-color:var(--ink); }
+.sys-btn--secondary:hover{ background:var(--ink); color:var(--paper); }
+.sys-btn--secondary:active{ background:#0B0B07; color:var(--paper); border-color:#0B0B07; }
+.sys-actions{ display:flex; flex-wrap:wrap; gap:var(--sp-3); margin-top:var(--sp-6); }
+
+/* one shared reveal, driven by system.js */
+@media (prefers-reduced-motion: no-preference){
+  html.mo-armed .mo{ opacity:0; transform:translateY(10px);
+       transition:opacity var(--t-base) var(--ease), transform var(--t-base) var(--ease); }
+  html.mo-armed .mo.in{ opacity:1; transform:none; }
+  html.mo-armed .mo-w{ display:inline-block; opacity:0; transform:translateY(6px);
+         transition:opacity 280ms var(--ease), transform 280ms var(--ease); }
+  html.mo-armed .mo-w.in{ opacity:1; transform:none; }
+}
+/* install block with its copy control */
+.sys-install{ border:var(--bw) solid var(--line2); background:var(--card); }
+.sys-install .bar{ display:flex; align-items:center; justify-content:space-between;
+  gap:var(--sp-3); padding:var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4);
+  border-bottom:var(--bw) solid var(--line); }
+.sys-install .bar span{ font-family:var(--mono); font-size:13.5px; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--muted); }
+.sys-install pre{ margin:0; border:0; background:transparent; padding:var(--sp-4);
+  font-family:var(--mono); font-size:var(--fs-2); line-height:1.7; overflow:auto; color:var(--ink); }
+.sys-copy{ height:32px; padding:0 12px; font-size:13.5px; }
+
+/* per-section motion hooks (system.js) */
+@media (prefers-reduced-motion: no-preference){
+  html.mo-armed .mo-fig{ opacity:0; transform:translateY(6px); transition:opacity .26s var(--ease), transform .26s var(--ease); }
+  html.mo-armed .mo-fig.in{ opacity:1; transform:none; }
+  html.mo-armed .mo-row{ opacity:0; transform:translateY(8px); }
+  html.mo-armed .mo-row.in{ opacity:1; transform:none; }
+  html.mo-armed .mo-sweep{ position:relative; }
+  html.mo-armed .mo-sweep:after{ content:""; position:absolute; inset:0; background:var(--accent);
+    opacity:.10; transform:scaleX(0); transform-origin:left; transition:transform .4s var(--ease); }
+  html.mo-armed .mo-sweep.in:after{ transform:scaleX(1); }
+}
+
+/* ==========================================================================
+   components added for the carousel / card / marquee / effect pass.
+   Same bytes in every repo; colour still comes only from theme.css.
+   ========================================================================== */
+
+/* --- four card shells, each with its own job --- */
+.sys-card{ border:var(--bw) solid var(--line2); background:var(--card); padding:var(--sp-5); }
+.sys-card h3{ font-family:var(--sans); font-size:var(--fs-4); font-weight:600; margin:0 0 var(--sp-2); }
+.sys-card p{ margin:0; font-size:var(--fs-2); line-height:1.55; color:var(--soft); }
+.sys-card--stat{ display:flex; flex-direction:column; gap:var(--sp-2); }
+.sys-card--stat .n{ font-family:var(--mono); font-size:var(--fs-8); line-height:1; letter-spacing:-.03em; color:var(--ink); }
+.sys-card--stat .l{ font-family:var(--mono); font-size:13.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+.sys-card--claim{ border:0; border-left:3px solid var(--accent); background:transparent; padding:var(--sp-1) 0 var(--sp-1) var(--sp-5); }
+.sys-card--claim blockquote{ margin:0; font-family:var(--display); font-size:var(--fs-5); line-height:1.35; color:var(--ink); }
+.sys-card--claim cite{ display:block; margin-top:var(--sp-3); font-family:var(--mono); font-size:13.5px; font-style:normal; letter-spacing:.06em; color:var(--muted); }
+.sys-card--art{ padding:0; overflow:hidden; }
+.sys-card--art .shot{ display:block; border-bottom:var(--bw) solid var(--line2); background:var(--paper); }
+.sys-card--art .shot img{ display:block; width:100%; height:auto; }
+.sys-card--art figcaption{ padding:var(--sp-3) var(--sp-4); font-family:var(--mono); font-size:13.5px; line-height:1.65; color:var(--muted); }
+.sys-card--art figcaption b{ color:var(--ink); font-weight:500; }
+
+/* --- hover lift, press, underline sweep --- */
+.sys-lift{ transition:transform var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease); }
+.sys-lift:hover{ transform:translateY(-3px); border-color:var(--ink); }
+.sys-lift:active{ transform:translateY(-1px); }
+.sys-link{ text-decoration:none; color:inherit; position:relative; }
+.sys-link:after{ content:""; position:absolute; left:0; right:0; bottom:-2px; height:1px;
+  background:currentColor; transform:scaleX(0); transform-origin:left; transition:transform var(--t-fast) var(--ease); }
+.sys-link:hover:after,.sys-link:focus-visible:after{ transform:scaleX(1); }
+
+/* --- carousel: native scroll snap, no library, keyboard reachable --- */
+.sys-car{ position:relative; margin-top:var(--sp-5); }
+.sys-car .head{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-4); margin-bottom:var(--sp-4); }
+.sys-car .nav{ display:flex; gap:var(--sp-2); }
+.sys-car .nav .sys-btn{ height:34px; padding:0 12px; font-size:13.5px; }
+.sys-car .nav .sys-btn[disabled]{ opacity:.35; pointer-events:none; }
+.sys-car .track{ display:flex; gap:var(--sp-4); overflow-x:auto; scroll-snap-type:x mandatory;
+  scroll-behavior:smooth; padding-bottom:var(--sp-3); scrollbar-width:thin; scrollbar-color:var(--line2) transparent; }
+.sys-car .track:focus-visible{ outline:2px solid var(--accent-ink); outline-offset:4px; }
+.sys-car .track>*{ flex:0 0 clamp(240px,30%,320px); scroll-snap-align:start; }
+.sys-car .prog{ margin-top:var(--sp-2); height:2px; background:var(--line); position:relative; overflow:hidden; }
+.sys-car .prog i{ position:absolute; top:0; bottom:0; left:0; width:30%; background:var(--accent-ink);
+  transition:transform .18s linear; }
+@media (prefers-reduced-motion: reduce){ .sys-car .track{ scroll-behavior:auto; } }
+
+/* --- a static strip: counts and names in a plain wrapped row, no motion --- */
+.sys-strip{ display:flex; flex-wrap:wrap; border-block:var(--bw) solid var(--line); }
+.sys-strip .it{ display:flex; align-items:baseline; gap:var(--sp-2); padding:12px var(--sp-4);
+  border-right:var(--bw) solid var(--line); white-space:nowrap;
+  font-family:var(--mono); font-size:13.5px; color:var(--soft); }
+.sys-strip .it:last-child{ border-right:0; }
+.sys-strip .it b{ color:var(--ink); font-weight:500; }
+@media (max-width:640px){ .sys-strip .it{ white-space:normal; padding:10px var(--sp-3) 10px 0; border-right:0; } }
+
+/* --- a rule that draws itself --- */
+html.mo-armed .mo-rule{ transform:scaleX(0); transform-origin:left; transition:transform .5s var(--ease); }
+html.mo-armed .mo-rule.in{ transform:scaleX(1); }
+
+/* ==========================================================================
+   charts and interactive components. Everything here enhances markup that is
+   already complete: with no JS the tabs and chips are hidden and the panels,
+   the rows and the table all render in full.
+   ========================================================================== */
+
+/* tabs: two views of one measurement */
+.sys-tabs{ display:flex; gap:var(--sp-5); border-bottom:var(--bw) solid var(--line2); margin:var(--sp-5) 0 var(--sp-4); }
+.sys-tabs [role="tab"]{ appearance:none; background:none; border:0; border-bottom:2px solid transparent;
+  margin-bottom:-1px; padding:10px 1px; font-family:var(--mono); font-size:13.5px; letter-spacing:.08em;
+  text-transform:uppercase; color:var(--muted); cursor:pointer;
+  transition:color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease); }
+.sys-tabs [role="tab"]:hover{ color:var(--ink); }
+.sys-tabs [role="tab"][aria-selected="true"]{ color:var(--ink); border-bottom-color:var(--accent); }
+.sys-tabs [role="tab"]:active{ transform:translateY(1px); }
+.sys-tabs [role="tab"]:focus-visible{ outline:2px solid var(--accent-ink); outline-offset:2px; }
+html:not(.js) .sys-tabs{ display:none; }
+
+/* filter chips */
+.sys-chips{ display:flex; flex-wrap:wrap; gap:var(--sp-2); margin:0 0 var(--sp-4); }
+.sys-chip{ appearance:none; background:transparent; border:var(--bw) solid var(--line2); border-radius:var(--r-pill);
+  padding:6px 13px; font-family:var(--mono); font-size:13.5px; letter-spacing:.06em; color:var(--soft);
+  cursor:pointer; transition:background var(--t-fast) var(--ease), color var(--t-fast) var(--ease),
+  border-color var(--t-fast) var(--ease); }
+.sys-chip:hover{ border-color:var(--ink); color:var(--ink); }
+.sys-chip[aria-pressed="true"]{ background:var(--ink); border-color:var(--ink); color:var(--paper); }
+.sys-chip:active{ transform:translateY(1px); }
+.sys-chip:focus-visible{ outline:2px solid var(--accent-ink); outline-offset:2px; }
+html:not(.js) .sys-chips{ display:none; }
+
+/* sortable table: the header button is added by system.js */
+.sys-sortable th .srt{ appearance:none; background:none; border:0; padding:0; font:inherit; color:inherit;
+  letter-spacing:inherit; text-transform:inherit; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+.sys-sortable th .srt:after{ content:"\2195"; opacity:.45; font-size:13.5px; }
+.sys-sortable th[aria-sort="ascending"] .srt:after{ content:"\2191"; opacity:1; }
+.sys-sortable th[aria-sort="descending"] .srt:after{ content:"\2193"; opacity:1; }
+.sys-sortable th .srt:hover{ color:var(--accent-ink); }
+.sys-sortable th .srt:focus-visible{ outline:2px solid var(--accent-ink); outline-offset:2px; }
+
+/* expandable detail inside a row or card: native, so it works with no JS at all */
+.sys-more{ border-top:var(--bw) solid var(--line); margin-top:var(--sp-3); }
+.sys-more summary{ cursor:pointer; padding-top:var(--sp-3); font-family:var(--mono); font-size:13.5px;
+  letter-spacing:.08em; text-transform:uppercase; color:var(--muted); list-style:none;
+  display:flex; align-items:center; gap:8px; }
+.sys-more summary::-webkit-details-marker{ display:none; }
+.sys-more summary:before{ content:"+"; color:var(--accent-ink); }
+.sys-more[open] summary:before{ content:"\2013"; }
+.sys-more summary:hover{ color:var(--ink); }
+.sys-more summary:focus-visible{ outline:2px solid var(--accent-ink); outline-offset:2px; }
+.sys-more p{ margin:var(--sp-2) 0 0; font-size:var(--fs-2); line-height:1.55; color:var(--soft); }
+
+/* a tooltip that names the file and date behind a figure */
+.sys-tt{ position:relative; display:inline-flex; }
+.sys-tt .tip{ position:absolute; left:0; bottom:calc(100% + 8px); z-index:5; width:max-content;
+  max-width:260px; padding:8px 10px; background:var(--ink); color:var(--paper);
+  font-family:var(--mono); font-size:13.5px; line-height:1.5; letter-spacing:.02em;
+  opacity:0; transform:translateY(4px); pointer-events:none;
+  transition:opacity var(--t-fast) var(--ease), transform var(--t-fast) var(--ease); }
+.sys-tt:hover .tip,.sys-tt:focus-within .tip{ opacity:1; transform:none; }
+.sys-tt .tip b{ color:var(--accent); font-weight:500; }
+
+/* a chart: static SVG, numbers printed into it, never animated into place */
+.sys-chart{ margin:var(--sp-5) 0 0; }
+.sys-chart svg{ display:block; width:100%; height:auto; }
+.sys-chart figcaption{ margin-top:var(--sp-3); font-family:var(--mono); font-size:13.5px;
+  line-height:1.6; color:var(--muted); }
+
+/* a chart keeps its labels readable on a phone: it scrolls, it never shrinks
+   below the size where the numbers can be read */
+@media (max-width:720px){
+  .sys-chart{ overflow-x:auto; }
+  .sys-chart svg{ min-width:600px; }
+  .sys-chart figcaption{ min-width:0; }
+}
+
+/* ==========================================================================
+   claim rows, the verdict block, build-time facts, and the hero caveat.
+   Same markup everywhere; colour comes from the theme.
+   ========================================================================== */
+:root{ --ok:#2E6B4F; --bad:#A33A2A; }
+
+.sys-claims{ width:100%; border-collapse:collapse; font-size:var(--fs-2); }
+.sys-claims th{ text-align:left; font-family:var(--mono); font-size:13.5px; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--muted); padding:0 var(--sp-4) var(--sp-2) 0;
+  border-bottom:1px solid var(--line2); font-weight:400; }
+.sys-claims td{ padding:var(--sp-3) var(--sp-4) var(--sp-3) 0; border-bottom:1px solid var(--line); vertical-align:top; }
+.sys-claims td.crit{ width:32%; color:var(--ink); }
+.sys-claims td.why{ color:var(--soft); }
+.sys-claims td.proof{ width:22%; }
+.sys-claims td.proof a{ font-family:var(--mono); font-size:13.5px; color:var(--accent-ink);
+  text-decoration:none; border-bottom:1px solid transparent; }
+.sys-claims td.proof a:hover{ border-bottom-color:currentColor; }
+.sys-claims .st{ font-family:var(--mono); font-size:13.5px; letter-spacing:.1em; text-transform:uppercase;
+  white-space:nowrap; display:inline-flex; align-items:center; gap:6px; }
+.sys-claims .st:before{ content:""; width:7px; height:7px; border-radius:50%; background:currentColor; }
+.sys-claims .st.met{ color:var(--ok); }
+.sys-claims .st.unmet{ color:var(--bad); }
+.sys-claims .st.nm{ color:var(--muted); }
+
+.sys-verdict{ border:var(--bw) solid var(--line2); background:var(--card); padding:var(--sp-5) var(--sp-5) var(--sp-4); }
+.sys-verdict .top{ display:flex; align-items:baseline; justify-content:space-between; gap:var(--sp-4); flex-wrap:wrap; }
+.sys-verdict .grade{ font-family:var(--display); font-size:var(--fs-7); line-height:1; letter-spacing:-.02em; color:var(--ink); }
+.sys-verdict .grade small{ display:block; font-family:var(--mono); font-size:13.5px; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--muted); margin-top:var(--sp-3); }
+.sys-verdict .stamp{ font-family:var(--mono); font-size:13.5px; color:var(--muted); text-align:right; }
+.sys-verdict .stamp b{ display:block; color:var(--ink); font-weight:500; }
+.sys-verdict table{ width:100%; border-collapse:collapse; margin-top:var(--sp-4); font-size:var(--fs-2); }
+.sys-verdict th{ text-align:left; font-family:var(--mono); font-size:13.5px; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--muted); padding:0 var(--sp-4) var(--sp-2) 0; font-weight:400; }
+.sys-verdict td{ padding:var(--sp-3) var(--sp-4) var(--sp-3) 0; border-top:1px solid var(--line); vertical-align:top; }
+.sys-verdict td.cost{ color:var(--soft); }
+.sys-facts{ display:flex; flex-wrap:wrap; gap:var(--sp-2) var(--sp-5); margin-top:var(--sp-4);
+  padding-top:var(--sp-3); border-top:1px solid var(--line); font-family:var(--mono);
+  font-size:13.5px; letter-spacing:.04em; color:var(--muted); }
+.sys-facts b{ color:var(--ink); font-weight:500; }
+
+.caveat{ margin:var(--sp-4) 0 0; padding:var(--sp-3) 0 0 var(--sp-4); border-left:2px solid var(--accent);
+  font-size:var(--fs-2); line-height:1.55; color:var(--soft); max-width:64ch; }
+.caveat b{ color:var(--ink); font-weight:600; }
+
+/* prerequisites and platform matrix, before the install command */
+.sys-prereq{ display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr); gap:var(--sp-6);
+  margin:0 0 var(--sp-5); padding-bottom:var(--sp-5); border-bottom:var(--bw) solid var(--line); }
+.sys-prereq table{ width:100%; border-collapse:collapse; font-size:var(--fs-2); }
+.sys-prereq th{ text-align:left; font-family:var(--mono); font-size:13.5px; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--muted); padding:0 var(--sp-4) var(--sp-2) 0; font-weight:400;
+  border-bottom:1px solid var(--line2); }
+.sys-prereq td{ padding:var(--sp-2) var(--sp-4) var(--sp-2) 0; border-bottom:1px solid var(--line); vertical-align:top; }
+.sys-prereq td.k{ font-family:var(--mono); font-size:13.5px; width:34%; color:var(--ink); }
+.sys-prereq .first p{ margin:var(--sp-2) 0 0; font-size:var(--fs-2); color:var(--soft); }
+.sys-prereq .first .mono{ font-family:var(--mono); font-size:13.5px; color:var(--ink); }
+@media (max-width:900px){ .sys-prereq{ grid-template-columns:1fr; gap:var(--sp-4); } }
+
+/* an ordered list used as a dated leaderboard */
+.sys-board{ list-style:none; margin:var(--sp-4) 0 0; padding:0; counter-reset:b; }
+.sys-board li{ counter-increment:b; display:grid; grid-template-columns:34px 1fr auto; gap:var(--sp-3);
+  padding:10px 0; border-bottom:1px solid var(--line); font-family:var(--mono); font-size:13.5px; }
+.sys-board li:before{ content:counter(b,decimal-leading-zero); color:var(--muted); }
+.sys-board .v{ color:var(--ok); }
+.sys-board .v.no{ color:var(--muted); }
+.sys-board .head{ display:flex; align-items:baseline; justify-content:space-between; gap:var(--sp-4); }
+.sys-board .head span{ font-family:var(--mono); font-size:13.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+
+/* a labelled list, used for the changelog */
+.sys-log{ list-style:none; margin:var(--sp-4) 0 0; padding:0; }
+.sys-log li{ display:grid; grid-template-columns:120px 84px 1fr; gap:var(--sp-4); padding:var(--sp-3) 0;
+  border-bottom:1px solid var(--line); font-size:var(--fs-2); }
+.sys-log .d{ font-family:var(--mono); font-size:13.5px; color:var(--muted); }
+.sys-log .tag{ font-family:var(--mono); font-size:13.5px; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--accent-ink); }
+@media (max-width:640px){ .sys-log li{ grid-template-columns:1fr; gap:4px; } }
+
+/* --- legibility floor: numbers in tables are mono and never below 15 px --- */
+.sys-claims td,.sys-verdict td,.sys-prereq td,.sys-board li,.sys-sortable td,.sys-more p{ font-size:15px; }
+.sys-claims td.proof a,.sys-board li,.sys-facts,.sys-verdict .stamp{ font-size:13.5px; }
+.sys-tt .tip{ font-size:13.5px; }
+.sys-claims .st,.sys-chip,.sys-tabs [role="tab"]{ font-size:13.5px; }
+.sys-chart figcaption,.sys-card--art figcaption,.caveat,.sys-card p,.sys-card--claim cite{ font-size:14px; }
+
+/* after the safety net fires, transitions are off so nothing can be caught
+   half-faded: the page is simply finished */
+html.mo-done .mo,html.mo-done .mo-row,html.mo-done .mo-w,html.mo-done .mo-rule{
+  transition:none !important; opacity:1 !important; transform:none !important; }
+
+/* a narrow content column centres inside the container instead of hanging left */
+.sys-center{ max-width:74ch; margin-inline:auto; }
+.sys-center .sys-h2,.sys-center .sys-kicker{ text-align:center; }
+.sys-center .sys-rule{ margin-inline:auto; }
+@media (max-width:900px){ .sys-center{ max-width:none; } }
+
+/* --- a screenshot band: full width image, caption beside a small art block --- */
+.shotband{ margin:0; border-block:var(--bw) solid var(--line); }
+.shotband > img{ display:block; width:100%; height:auto; background:#16211C; }
+.shotband .cap{ display:grid; grid-template-columns:300px 1fr; gap:var(--sp-4); align-items:center;
+  padding:4px 0; border-top:var(--bw) solid var(--line); }
+.shotband .cap .art{ display:block; width:100%; height:32px; object-fit:cover; }
+.shotband figcaption{ font-size:13.5px; line-height:1.6; color:var(--muted); margin:0; }
+@media (max-width:640px){ .shotband .cap{ grid-template-columns:1fr; gap:var(--sp-3); } }
+@media (max-width:640px){
+  .shotband{ overflow-x:auto; }
+  .shotband > img{ width:1000px; max-width:none; }
+}

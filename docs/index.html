@@ -1,296 +1,154 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>keyhawk - secret scanning that publishes its own error rate</title>
-<meta name="description" content="keyhawk finds leaked credentials in a repository, a directory or a paste, gives every finding a confidence score, and publishes how often that score was wrong on real code.">
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>keyhawk - preview</title>
 <link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="system.css">
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-:root{
- --bg:#f6f1e6; --bg2:#efe8d8; --panel:#fbf8f0; --fg:#1a1712; --soft:rgba(26,23,18,.86);
- --muted:rgba(26,23,18,.70); --rule:rgba(26,23,18,.14); --rule2:rgba(26,23,18,.30);
- --accent:#9c2f16; --amber:#7d5210; --ok:#245c42;
- --display:'Archivo',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
-}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--fg);font-family:var(--display);font-size:16px;line-height:1.6;
- -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-a{color:inherit;text-decoration:none}
-.wrap{max-width:1180px;margin:0 auto;padding:0 32px}
-.mono{font-family:var(--mono)}
-.k{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
-header{position:sticky;top:0;z-index:20;background:rgba(246,241,230,.94);backdrop-filter:blur(10px);
- border-bottom:1px solid var(--rule)}
-.hrow{height:64px;display:flex;align-items:center;justify-content:space-between}
-.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:19px;letter-spacing:-.01em}
-.brand svg{width:28px;height:28px;fill:none;stroke:var(--fg);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-nav{display:flex;align-items:center;gap:26px;font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;
- text-transform:uppercase;color:var(--soft)}
-nav a:hover{color:var(--fg)}
-.ghost{border:1px solid var(--rule2);padding:7px 12px;border-radius:2px;color:var(--fg)}
-.ghost:hover{border-color:var(--accent);color:var(--accent)}
-.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--rule)}
-.hero:before{content:"";position:absolute;inset:0;background:
- repeating-linear-gradient(135deg,transparent 0 22px,rgba(239,233,221,.028) 22px 23px);pointer-events:none}
-.hgrid{position:relative;display:grid;grid-template-columns:0.92fr 1.08fr;gap:48px;padding-top:64px;padding-bottom:56px;align-items:start}
-h1{font-size:58px;line-height:1.02;letter-spacing:-.032em;font-weight:700;margin:16px 0 20px}
-.lede{font-size:17px;line-height:1.62;color:var(--soft);max-width:46ch}
-.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
-.btn{font-family:var(--mono);font-size:12.5px;font-weight:600;padding:13px 18px;border-radius:2px;
- background:var(--accent);color:#140806;letter-spacing:.01em}
-.btn.alt{background:transparent;border:1px solid var(--rule2);color:var(--fg)}
-.inst{margin-top:16px;border:1px solid var(--rule);background:var(--bg2);display:flex;flex-wrap:wrap;align-items:center;
- justify-content:space-between;gap:12px;padding:11px 12px;border-radius:2px;font-family:var(--mono);font-size:11.5px;color:var(--soft)}
-.inst span{min-width:0;overflow-wrap:anywhere}
-.inst button{flex:none;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
- background:transparent;border:1px solid var(--rule2);color:var(--muted);padding:5px 8px;border-radius:2px;cursor:pointer}
-.inst button:hover{color:var(--accent);border-color:var(--accent)}
-.hgrid>*{min-width:0}
-.panel{min-width:0;background:var(--panel);border:1px solid var(--rule2);border-radius:3px;overflow:hidden;
- box-shadow:0 24px 60px rgba(0,0,0,.45);position:relative}
-.pbar{height:36px;display:flex;align-items:center;gap:8px;padding:0 13px;border-bottom:1px solid var(--rule);
- font-family:var(--mono);font-size:10.5px;color:var(--muted)}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--muted);opacity:.5}
-pre{font-family:var(--mono);font-size:11.4px;line-height:1.75;padding:16px 16px 18px;white-space:pre;overflow-x:auto;background:#14120e;color:#EFE9DD;border:1px solid #2a2620;border-radius:3px}
-pre .c{color:#E9B23C}pre .r{color:#F08060}pre .g{color:#7FC49B}pre .d{color:rgba(239,233,221,.62)}
-.stamp{position:absolute;top:-11px;right:16px;transform:rotate(-2.5deg);background:var(--accent);color:#140806;
- font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;padding:6px 10px;border:1px solid #140806}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--rule);background:var(--bg2)}
-.stat{padding:18px 0 20px;border-right:1px solid var(--rule)}
-.stat:last-child{border-right:none}
-.stat b{display:block;font-family:var(--mono);font-size:26px;font-weight:600;letter-spacing:-.02em}
-.stat span{display:block;margin-top:6px;font-size:11.5px;color:var(--muted);letter-spacing:.02em}
-section{padding:64px 0;border-bottom:1px solid var(--rule)}
-.shead{display:grid;grid-template-columns:200px 1fr;gap:36px;align-items:baseline;margin-bottom:28px}
-.shead h2{font-size:32px;line-height:1.15;letter-spacing:-.025em;font-weight:700;max-width:22ch}
-.shead p{color:var(--soft);font-size:15.5px;max-width:60ch;margin-top:10px}
-.tscroll{overflow-x:auto;border:1px solid var(--rule);border-radius:3px}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
- text-align:left;padding:12px 14px;border-bottom:1px solid var(--rule2);background:var(--bg2);white-space:nowrap}
-td{padding:13px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
-tr:last-child td{border-bottom:none}
-td.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
-.win{color:var(--fg);font-weight:700}
-.mut{color:var(--muted)}
-.note{margin-top:14px;font-size:13.5px;color:var(--muted);max-width:78ch}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--rule);border-radius:3px;overflow:hidden}
-.cell{padding:20px;border-right:1px solid var(--rule);background:var(--bg2)}
-.cell:last-child{border-right:none}
-.cell h3,.cell h4{margin-top:0;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
-.cell p{font-size:13.5px;color:var(--soft);overflow-wrap:anywhere}
-.cell code{font-family:var(--mono);font-size:12px;color:var(--accent)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.card{border:1px solid var(--rule);border-radius:3px;padding:22px;background:var(--bg2)}
-.card h3{font-size:17px;margin-bottom:10px;letter-spacing:-.01em}
-.card p{font-size:14px;color:var(--soft)}
-.card ul{list-style:none;font-size:14px;color:var(--soft)}
-.card li{padding-left:16px;position:relative;margin-bottom:7px}
-.card li:before{content:"";position:absolute;left:0;top:9px;width:6px;height:1px;background:var(--accent)}
-.formula{font-family:var(--mono);font-size:12.5px;line-height:1.9;background:var(--panel);border:1px solid var(--rule);
- padding:18px;border-radius:3px;white-space:pre;overflow-x:auto;color:var(--soft)}
-.grid2>*,.grid3>*,.dbody>*{min-width:0}
-.demo{border:1px solid var(--rule2);border-radius:3px;background:var(--bg2);overflow:hidden}
-.dhead{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--rule);
- font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.dbody{display:grid;grid-template-columns:1fr 300px;gap:0}
-.dform{padding:18px}
-.dform label{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
- color:var(--muted);margin:0 0 6px}
-.dform select{width:100%;background:var(--panel);color:var(--fg);border:1px solid var(--rule2);border-radius:2px;
- font-family:var(--mono);font-size:12px;padding:9px 10px;margin-bottom:16px}
-.dout{border-left:1px solid var(--rule);padding:18px;display:flex;flex-direction:column;justify-content:center;gap:10px}
-.dscore{font-family:var(--mono);font-size:38px;font-weight:600;letter-spacing:-.03em;line-height:1}
-.dverdict{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
-.dverdict.keep{color:var(--ok)}.dverdict.drop{color:var(--accent)}
-.dwhy{font-size:12.5px;color:var(--muted);line-height:1.5}
-.limits{border:1px solid var(--rule);border-left:3px solid var(--amber);border-radius:3px;padding:22px 24px;background:var(--bg2)}
-.limits h3{font-size:16px;margin-bottom:10px}
-.limits ul{list-style:none;font-size:14px;color:var(--soft)}
-.limits li{padding-left:18px;position:relative;margin-bottom:9px}
-.limits li:before{content:"-";position:absolute;left:0;color:var(--amber);font-family:var(--mono)}
-footer{padding:36px 0 44px;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
-.frow{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+section{padding:56px 0}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:var(--fs-3);line-height:var(--lh-body)}
+a{color:inherit}
+.topbar{border-bottom:1px solid var(--line)}
+.topbar .sys-wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;letter-spacing:-.01em}
+.brand svg{color:var(--accent)}
+nav a{color:var(--muted);text-decoration:none;font-size:var(--fs-2);margin-left:var(--sp-5)}
+nav a:hover{color:var(--ink)}
+
+/* 1. hero: full-width headline, terminal strip beneath, ledger as a rail */
+.hero{padding:64px 0 0}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(44px,6.6vw,86px);line-height:.98;letter-spacing:-.04em;margin:0;max-width:19ch}
+h1 em{font-style:normal;color:var(--accent-ink)}
+.hero .lede{max-width:56ch;margin-top:var(--sp-5)}
+.hero .cta{display:flex;gap:var(--sp-3);margin-top:var(--sp-5)}
+.rail2{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);margin-top:var(--sp-6)}
+.rail2 div{padding:var(--sp-4) 0;border-right:1px solid var(--line)}
+.rail2 div:last-child{border-right:0}
+.rail2 b{display:block;font-family:var(--mono);font-size:var(--fs-5)}
+.rail2 span{display:block;margin-top:4px;font-family:var(--mono);font-size:13.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.term{margin-top:var(--sp-6);border:1px solid var(--line2);border-left:0;background:#16211C;
+  margin-left:calc(-1 * (100vw - var(--container)) / 2 - var(--gutter));padding-left:calc((100vw - var(--container)) / 2 + var(--gutter))}
+.term .bar{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:13.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.term pre{margin:0;padding:var(--sp-4) 0;font-family:var(--mono);font-size:13.5px;line-height:1.75;color:var(--soft);white-space:pre;overflow-x:auto}
+.term .cap{padding:10px 0;border-top:1px solid var(--line);font-size:var(--fs-2);color:var(--muted)}
+
+/* 2. limits: wide numbered rows, not an inset card */
+.limits{border-top:2px solid var(--accent);margin-top:var(--sp-5);max-width:74ch;margin-inline:auto}
+.limits ol{list-style:none;margin:0;padding:0}
+.limits li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:var(--sp-5);padding:var(--sp-4) 0;border-bottom:1px solid var(--line)}
+.limits .n{font-family:var(--mono);font-size:13.5px;color:var(--accent-ink);padding-top:4px}
+.limits p{margin:0;color:var(--soft)}
+.limits b{color:var(--ink)}
+
+/* 3. evidence: a paper insert inside the dark page */
+.insert{background:#EDE7D9;color:#17181B;margin-top:var(--sp-7);padding:56px 0}
+.insert .sys-kicker{color:#6B6A5E}
+.insert h2{font-family:var(--display);font-weight:700;font-size:var(--fs-8);letter-spacing:-.03em;margin:0 0 var(--sp-4);color:#17181B}
+.insert .lede{color:#3A3A32;max-width:60ch;margin:0}
+.bench{width:100%;border-collapse:collapse;margin-top:var(--sp-5);font-size:var(--fs-2);table-layout:fixed}
+.bench th{text-align:left;font-family:var(--mono);font-size:13.5px;letter-spacing:.1em;text-transform:uppercase;color:#6B6A5E;padding:10px 12px 10px 0;border-bottom:1px solid #B9B2A2}
+.bench td{padding:13px 12px 13px 0;border-bottom:1px solid #CFC8B7;vertical-align:top}
+.bench th:nth-child(1),.bench td:nth-child(1){width:34%}
+.bench th:nth-child(2),.bench td:nth-child(2){width:17%}
+.bench th:nth-child(3),.bench td:nth-child(3){width:19%}
+.bench th:nth-child(4),.bench td:nth-child(4){width:15%}
+.bench th:nth-child(5),.bench td:nth-child(5){width:15%}
+.bench .n{font-family:var(--mono);font-size:13.5px;text-align:right}
+.bench .win{color:#8A4A1E;font-weight:600}
+.bench tr.us td{background:rgba(185,110,66,.10)}
+.insert .note{color:#5A594E}
+.insert .shotband{border-color:#C9C1AE}
+.insert .shotband .cap{border-top-color:#C9C1AE}
+.insert .shotband figcaption{color:#5A594E}
+.shotband .artcell span{display:block;margin-top:6px;font-family:var(--mono);font-size:13.5px;letter-spacing:.04em;color:#5A594E}
+
+/* 4. measured: one giant figure and full-width bars */
+.fig{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:var(--sp-6);align-items:end;margin-top:var(--sp-5)}
+.fig .big{font-family:var(--display);font-weight:700;font-size:clamp(72px,11vw,150px);line-height:.86;letter-spacing:-.05em}
+.fig .big span{display:block;font-family:var(--mono);font-size:13.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:var(--sp-3)}
+.bars .bar{display:grid;grid-template-columns:190px 1fr 84px;gap:var(--sp-4);align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.bars .lbl{font-family:var(--mono);font-size:13.5px;color:var(--soft)}
+.bars .trk{height:16px;background:rgba(237,231,217,.10)}
+.bars .trk i{display:block;height:100%;background:var(--accent)}
+.bars .dim .trk i{background:#4E6357}
+.bars .val{text-align:right;font-family:var(--mono);font-size:13.5px}
+
+/* 5. comparison: a face-off, rival demoted */
+.face{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--ink);margin-top:var(--sp-5)}
+.face .col{padding:var(--sp-4) 0}
+.face .them{padding-right:var(--sp-5);color:var(--muted)}
+.face .us{border-left:1px solid var(--line);padding-left:var(--sp-5)}
+.face .head{font-family:var(--mono);font-size:13.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 var(--sp-3)}
+.face ul{list-style:none;margin:0;padding:0}
+.face li{padding:var(--sp-3) 0;border-bottom:1px solid var(--line);font-size:var(--fs-2)}
+.face .them li{font-size:13.5px;opacity:.7}
+.face .us li{color:var(--ink)}
+
+/* 6. install: terminal bleeding off the right edge */
+.install{padding:56px 0 64px;overflow:hidden}
+.bleed{margin-right:calc(-1 * (100vw - var(--container)) / 2 - var(--gutter))}
+.t2{border:1px solid var(--line2);border-right:0;background:#16211C}
+.t2 .bar{display:flex;justify-content:space-between;padding:10px var(--sp-4);border-bottom:1px solid var(--line);font-family:var(--mono);font-size:13.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.t2 pre{margin:0;padding:var(--sp-4);font-family:var(--mono);font-size:13.5px;line-height:1.8;color:var(--soft)}
+.note{color:var(--muted);font-size:var(--fs-2);margin-top:var(--sp-4);max-width:76ch}
+/* 7. findings: a filtered carousel of what a run reports, plus the chart */
+.find{border:1px solid var(--line2);background:#22312A;padding:var(--sp-4) var(--sp-4) var(--sp-4);
+ display:flex;flex-direction:column;min-height:214px}
+.find .fh{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-4)}
+.find .sev{font-family:var(--mono);font-size:13.5px;letter-spacing:.1em;text-transform:uppercase;
+ padding:4px 7px;border:1px solid currentColor}
+.find .s-critical{color:#E8B9A4} .find .s-high{color:#D8C7A0} .find .s-medium{color:#A9B2A4}
+.find .cf{font-family:var(--mono);font-size:13.5px;color:var(--ink)}
+.find h3{font-family:var(--mono);font-size:13.5px;font-weight:500;margin:0 0 6px;letter-spacing:.01em}
+.find .loc{font-family:var(--mono);font-size:13.5px;color:var(--muted);margin:0}
+.find .sys-more{margin-top:auto}
+.fwrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--sp-6);align-items:start;margin-top:var(--sp-5)}
+.fwrap .sys-chart{margin:0}
+.fwrap aside{display:grid;gap:var(--sp-4)}
+.fwrap .sys-card--claim blockquote{font-size:var(--fs-4)}
+#findings hr.sys-rule{margin:var(--sp-4) 0 var(--sp-5);border-top-color:var(--line2)}
+.stripwrap{margin-top:var(--sp-6)}
+
+/* legibility overrides: mono numbers in tables at 15 px */
+.bench td.n,.find h3,.find .cf,.rail2 b,.bars .val,.bars .lbl,.limits .n{font-size:15px}
+.find .loc{font-size:13.5px}
+.t2 pre{font-size:14px}
+footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--mono);font-size:13.5px;color:var(--muted)}
 @media(max-width:900px){
- .wrap{padding:0 20px}
- .hgrid{grid-template-columns:1fr;gap:32px;padding-top:40px;padding-bottom:36px}
- h1{font-size:38px;letter-spacing:-.03em}
- .lede{font-size:15.5px}
- .stats{grid-template-columns:repeat(2,1fr)}
- .stat:nth-child(2){border-right:none}
- .stat:nth-child(1),.stat:nth-child(2){border-bottom:1px solid var(--rule)}
- .shead{grid-template-columns:1fr;gap:8px}
- .shead h2{font-size:25px}
- section{padding:44px 0}
- .grid3,.grid2,.dbody{grid-template-columns:1fr}
- .cell{border-right:none;border-bottom:1px solid var(--rule)}
- .cell:last-child{border-bottom:none}
- .dout{border-left:none;border-top:1px solid var(--rule)}
- nav{gap:14px}
- nav a:not(.ghost){display:none}
- .tscroll table{min-width:560px}
- .tscroll.wrap table{min-width:0}
- .tscroll.wrap td{overflow-wrap:anywhere}
- pre{font-size:10px}
- .formula{font-size:11.5px}
- .wide-only{display:none}
- .stamp{position:static;transform:none;display:block;margin:0;padding:7px 12px;
-  font-size:8.5px;letter-spacing:.14em;border:none;border-bottom:1px solid #140806}
+ .rail2{grid-template-columns:repeat(2,1fr)} .fig{grid-template-columns:1fr}
+ .bars .bar{grid-template-columns:1fr} .bars .val{text-align:left}
+ .face{grid-template-columns:1fr} .face .us{border-left:0;padding-left:0;border-top:1px solid var(--line)}
+ .term{margin-left:0;padding-left:0} .bleed{margin-right:calc(-1 * var(--gutter))}
+ .limits li{grid-template-columns:36px 1fr;gap:var(--sp-3)}
+ .fwrap{grid-template-columns:1fr}
 }
-@media(min-width:901px){ .narrow-only{display:none} }
-
-.cx-fig{margin:14px 0 0}
-.cx-fig .src{display:block;margin-top:9px;font:10.5px/1.5 var(--mono);color:var(--muted);letter-spacing:.03em}
-.cx-fig .cap{display:block;margin-top:4px;font-size:12.5px;color:var(--muted)}
-
-/* bars */
-.cx-bars{border:1px solid var(--line2,var(--rule2));background:var(--card,var(--bg2))}
-.cx-bar{display:grid;grid-template-columns:minmax(120px,1.1fr) minmax(0,3fr) 84px;gap:14px;
- align-items:center;padding:9px 14px;border-bottom:1px solid var(--line,var(--rule))}
-.cx-bar:last-child{border-bottom:none}
-.cx-bar .lbl{font:12px/1.35 var(--mono);color:var(--soft);overflow-wrap:anywhere}
-.cx-bar .trk{position:relative;height:9px;background:rgba(20,20,14,.07);overflow:hidden}
-.cx-bar .trk i{position:absolute;inset:0 auto 0 0;display:block;background:var(--accent)}
-.cx-bar .val{text-align:right;font:12.5px/1 var(--mono);color:var(--ink,var(--fg))}
-.cx-bar.dim .trk i{background:var(--ochre,#8a5a2b);opacity:.55}
-
-/* matrix */
-.cx-mx{display:grid;gap:2px;border:1px solid var(--line2,var(--rule2));background:var(--line,var(--rule));padding:2px}
-.cx-mx .h{background:var(--card,var(--bg2));font:10px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;
- color:var(--muted);padding:8px 9px;display:flex;align-items:center}
-.cx-mx .c{background:var(--card,var(--bg2));padding:11px 9px;text-align:center;font:13px/1 var(--mono)}
-.cx-mx .c.rh{text-align:left;font:11.5px/1.3 var(--mono);color:var(--soft);text-transform:none;letter-spacing:0}
-.cx-mx .c b{font-weight:600}
-.cx-legend{display:flex;align-items:center;gap:0;margin-top:8px;font:10.5px/1 var(--mono);color:var(--muted)}
-.cx-legend i{display:block;width:15px;height:9px}
-
-/* timeline */
-.cx-tl{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:1px solid var(--rule2,var(--line2));
- margin:6px 0 0}
-.cx-tl .st{padding:16px 18px 16px 0;border-right:1px solid var(--line,var(--rule));position:relative}
-.cx-tl .st:last-child{border-right:none;padding-right:0}
-.cx-tl .n{display:block;font:10.5px/1 var(--mono);color:var(--ochre,#8a5a2b);letter-spacing:.14em;margin-bottom:9px}
-.cx-tl .st:before{content:"";position:absolute;top:-4px;left:0;width:7px;height:7px;background:var(--accent)}
-.cx-tl h5{margin:0 0 5px;font:600 14px/1.3 var(--sans)}
-.cx-tl p{margin:0;font-size:12.5px;line-height:1.5;color:var(--muted)}
-.cx-tl.v{grid-auto-flow:row;border-top:none;border-left:1px solid var(--rule2,var(--line2));margin-left:6px}
-.cx-tl.v .st{border-right:none;border-bottom:1px solid var(--line,var(--rule));padding:0 0 18px 20px}
-.cx-tl.v .st:before{top:4px;left:-4px}
-.cx-tl.v .st:last-child{border-bottom:none}
-
-/* bento */
-.cx-bento{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.cx-bento .bt{border:1px solid var(--line2,var(--rule2));background:var(--card,var(--bg2));padding:15px 16px}
-.cx-bento .bt.w2{grid-column:span 2}
-.cx-bento .bt.h2{grid-row:span 2}
-.cx-bento .bt b{display:block;font:600 24px/1.1 var(--mono);letter-spacing:-.02em;margin-bottom:6px}
-.cx-bento .bt h5{margin:0 0 5px;font:600 13.5px/1.3 var(--sans)}
-.cx-bento .bt p{margin:0;font-size:12px;line-height:1.5;color:var(--muted)}
-
-/* marquee */
-.cx-mq{overflow:hidden;border-top:1px solid var(--rule2,var(--line2));border-bottom:1px solid var(--rule2,var(--line2));
- background:var(--bg2,var(--card));position:relative}
-.cx-mq:before,.cx-mq:after{content:"";position:absolute;top:0;bottom:0;width:56px;z-index:2;pointer-events:none}
-.cx-mq:before{left:0;background:linear-gradient(90deg,var(--bg2,var(--card)),transparent)}
-.cx-mq:after{right:0;background:linear-gradient(270deg,var(--bg2,var(--card)),transparent)}
-.cx-mq .track{display:flex;width:max-content;animation:cxmq 42s linear infinite}
-.cx-mq:hover .track,.cx-mq:focus-within .track{animation-play-state:paused}
-.cx-mq .it{display:flex;align-items:center;gap:10px;padding:14px 22px;border-right:1px solid var(--line,var(--rule));
- font:12px/1 var(--mono);color:var(--soft);white-space:nowrap}
-.cx-mq .it b{font-weight:600;color:var(--ink,var(--fg))}
-.cx-mq .it span{color:var(--muted)}
-@keyframes cxmq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media(prefers-reduced-motion:reduce){.cx-mq .track{animation:none;overflow-x:auto}}
-
-/* carousel */
-.cx-cr{position:relative}
-.cx-cr .rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 12px;scrollbar-width:thin}
-.cx-cr .sl{flex:0 0 min(420px,86%);scroll-snap-align:start;border:1px solid var(--line2,var(--rule2));
- background:var(--card,var(--bg2));padding:16px 17px}
-.cx-cr .sl .tag{display:inline-block;font:10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;
- color:var(--brick,#8a2f1d);border:1px solid currentColor;padding:4px 7px;margin-bottom:10px}
-.cx-cr .sl pre{margin:9px 0 0;font:11.5px/1.55 var(--mono);color:#EFE9DD;white-space:pre-wrap;overflow-wrap:anywhere}
-.cx-cr .sl p{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted)}
-.cx-cr .nav{display:flex;gap:7px;justify-content:flex-end;margin-top:2px}
-.cx-cr .nav button{font:11px/1 var(--mono);padding:7px 11px;background:transparent;color:var(--soft);
- border:1px solid var(--line2,var(--rule2));cursor:pointer}
-.cx-cr .nav button:hover{border-color:var(--accent);color:var(--accent)}
-
-/* card stack */
-.cx-stk{display:grid;gap:9px}
-.cx-stk .cd{border:1px solid var(--line2,var(--rule2));background:var(--card,var(--bg2));padding:16px 18px;
- display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start;position:relative}
-.cx-stk .cd:hover{border-color:var(--accent)}
-.cx-stk .cd .nm{font:600 14px/1.35 var(--sans);margin:0 0 5px}
-.cx-stk .cd .nm code{font:12.5px/1 var(--mono);color:var(--accent)}
-.cx-stk .cd p{margin:0;font-size:12.5px;line-height:1.5;color:var(--muted)}
-.cx-stk .cd .rt{text-align:right;font:11px/1.5 var(--mono);color:var(--muted);white-space:nowrap;min-width:84px}
-.cx-stk .cd .rt span{display:block;margin-top:3px}
-.cx-stk .cd .rt b{display:block;font:600 15px/1.2 var(--mono);color:var(--ink,var(--fg))}
-
-/* sticky pair + split scroll */
-.cx-pair{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:40px;align-items:start}
-.cx-pair.flip{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr)}
-.cx-stick{position:sticky;top:74px}
-.cx-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px;align-items:start}
-.cx-split .out{position:sticky;top:74px}
-
-/* glass: the one morphism, only ever over a live panel */
-.cx-glass{position:relative;border:1px solid var(--rule2,var(--line2));background:rgba(255,253,248,.55);
- -webkit-backdrop-filter:blur(9px) saturate(1.1);backdrop-filter:blur(9px) saturate(1.1);box-shadow:0 1px 0 rgba(20,20,14,.06)}
-[data-theme="B"] .cx-glass{background:rgba(16,17,20,.55)}
-
-@media(max-width:900px){
- .cx-bar{grid-template-columns:minmax(90px,1fr) minmax(0,2fr) 62px;gap:9px;padding:8px 11px}
- .cx-tl{grid-auto-flow:row;border-top:none;border-left:1px solid var(--rule2,var(--line2));margin-left:6px}
- .cx-tl .st{border-right:none;border-bottom:1px solid var(--line,var(--rule));padding:0 0 16px 18px}
- .cx-tl .st:before{top:4px;left:-4px}
- .cx-tl .st:last-child{border-bottom:none}
- .cx-bento{grid-template-columns:repeat(2,1fr)}
- .cx-bento .bt.w2{grid-column:span 2}
- .cx-pair,.cx-pair.flip,.cx-split{grid-template-columns:1fr;gap:24px}
- .cx-stick,.cx-split .out{position:static}
- .cx-mx .c{padding:9px 6px;font-size:12px}
- .cx-mx .h{padding:6px;font-size:9px}
-}
-
-.stat span{color:var(--muted)}
 </style>
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
-</head>
-<body>
-
-<header><div class="wrap hrow">
-  <a class="brand" href="#"><svg viewBox="0 0 32 32"><path d="M16 2.6a9 9 0 0 0-5 16.5L9.2 29.4h13.6L21 19.1A9 9 0 0 0 16 2.6z"/><path d="M11.2 13.6c2.8-2.1 6.8-2.1 9.6 0" stroke-width="2.2"/><circle cx="16" cy="18.4" r="1.7" fill="#EFE9DD" stroke="none"/></svg>keyhawk</a>
-  <nav>
-    <a href="#measured">Measured</a><a href="#scoring">Scoring</a><a href="#demo">Try it</a>
-    <a href="#install">Install</a><a href="#limits">Limits</a>
-    <a class="ghost" href="https://github.com/Samrudh2006/keyhawk">GitHub</a>
-  </nav>
-</div></header>
-<main id="main">
-
-<div class="hero"><div class="wrap hgrid">
-  <div>
-    <div class="k">Secret scanning · v1.0.0</div>
-    <h1>Find the leak.<br>Publish the<br>error rate.</h1>
-    <p class="lede">Point it at a repository, a directory or a paste. keyhawk reports leaked credentials with a
-    confidence score, then tells you how often that score was wrong on real code. Everyone ships a pattern list.
-    Almost nobody tells you how often it is wrong.</p>
-    <div class="cta">
-      <a class="btn" href="#install">Install in one line</a>
-      <a class="btn alt" href="https://github.com/Samrudh2006/keyhawk">Read the source</a>
-    </div>
-    <div class="inst"><span>pip install git+https://github.com/Samrudh2006/keyhawk.git</span>
-      <button id="copy">copy</button></div>
+</head><body>
+<div class="topbar"><div class="sys-wrap">
+  <a class="brand" href="#top"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 3a5 5 0 0 0-4.6 7L4 15.4V20h4.6l5.4-5.4A5 5 0 1 0 14 3Z" fill="none" stroke="currentColor" stroke-width="2"/></svg><b>keyhawk</b></a>
+  <nav><a href="#limits">error rate</a><a href="#claims">claims</a><a href="#bench">benchmark</a><a href="#figures">precision</a><a href="#compare">where it loses</a><a href="#install">install</a></nav>
+</div></div>
+<main id="top">
+<section class="hero"><div class="sys-wrap">
+  <p class="sys-kicker">secret scanning &middot; 76 content rules &middot; 10 file rules &middot; no network</p>
+  <h1>Find the leak. <em>Publish the error rate.</em></h1>
+  <p class="sys-lede lede">Point it at a repository, a directory or a paste. keyhawk reports leaked credentials with a
+  confidence score, then tells you how often that score was wrong on real code. Everyone ships a pattern list.
+  Almost nobody tells you how often it is wrong.</p>
+  <div class="cta">
+    <a class="sys-btn" href="#install">Install in one line</a>
+    <a class="sys-btn sys-btn--secondary" href="https://github.com/Samrudh2006/keyhawk">Read the source</a>
   </div>
-  <div class="panel">
-    <div class="stamp">MEASURED ON 1,500 FILES</div>
-    <div class="pbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
-      <span style="margin-left:6px">keyhawk scan . - real run</span></div>
-<pre class="wide-only"><span class="c">$ keyhawk scan /tmp/kwsample</span>
+  <div class="rail2">
+    <div><b data-count>1,500</b><span>files scanned</span></div>
+    <div><b data-count>8/8</b><span>precision</span></div>
+    <div><b data-count>0</b><span>network calls</span></div>
+    <div><b data-count>3.8+</b><span>python, no build</span></div>
+  </div>
+  <div class="term">
+    <div class="bar"><span>keyhawk scan /tmp/kwsample &middot; real run</span><span>3 files &middot; 6 findings</span></div>
+    <pre data-mo="type" class="wide-only"><span class="c">$ keyhawk scan /tmp/kwsample</span>
 SEVERITY  CONF  RULE                LOCATION          VALUE
 --------  ----  ------------------  ----------------  ----------------------
 CRITICAL  0.97  private-key-block   src/deploy.pem:1  ----...---- (31 chars)
@@ -302,244 +160,233 @@ MEDIUM    0.49  generic-secret-env  .env:2            wJal...Q4aT (40 chars)
 
 <span class="g">6 findings in 2 files (4 critical, 1 high, 1 medium)</span>
 <span class="d">values redacted by default - nothing leaves the machine</span></pre>
-<pre class="narrow-only"><span class="c">$ keyhawk scan /tmp/kwsample</span>
-CRITICAL 0.97  private-key-block  src/deploy.pem:1
-CRITICAL 0.93  aws-access-key-id  .env:1
-CRITICAL 0.85  database-url       .env:3
-CRITICAL 0.85  private-key-file   src/deploy.pem
-HIGH     0.80  env-file           .env
-MEDIUM   0.49  generic-secret-env .env:2
-
-<span class="g">6 findings in 2 files (4 critical, 1 high, 1 medium)</span>
-<span class="d">values column hidden for width; same run</span></pre>
+    <p class="caveat"><b>This is one small tree, 24 Dec 2026, 13:59:02 UTC.</b> Three files with a committed .env and a
+    key. The 8/8 figure comes from 1,500 files across six repositories, and eight findings is a small sample. Values
+    are redacted in the output itself, so the report can be pasted without leaking what it found.</p>
   </div>
-</div></div>
-
-<div class="wrap"><div class="stats" style="border-bottom:none">
-  <div class="stat"><b>1,500</b><span>files scanned in the benchmark</span></div>
-  <div class="stat"><b>8/8</b><span>precision on the eight real findings</span></div>
-  <div class="stat"><b>0</b><span>network calls, ever</span></div>
-  <div class="stat"><b>3.8+</b><span>Python, no compiled dependencies</span></div>
-</div></div>
-<section id="measured"><div class="wrap">
-  <div class="shead">
-    <div class="k">01 — Measured</div>
-    <div>
-      <h2>Eight findings, and every one of them labelled by hand.</h2>
-      <p>1,500 files from six real public repositories (axios, django, express, fastapi, flask, requests at
-      default-branch HEAD, 2026-12-24). Each tool in its default configuration. Every finding checked by a person.</p>
-    </div>
-  </div>
-  <div class="cx-pair"><div>
-<p class="note">Recall on the eight real findings: keyhawk reported all eight, gitleaks four, trufflehog's sample
-  contained one. <strong>Read the sample sizes.</strong> Eight findings is a small sample and the percentages are
-  indicative, not settled. The method, the corpus list, the exact commands and the labelled findings are in
-  bench/RESULTS.md, and the harness is in bench/run_bench.py so the run can be repeated.</p>
-  <div class="grid3" style="margin-top:26px;grid-template-columns:1fr">
-    <div class="cell"><h3>Why gitleaks lost 7</h3><p>Six of its seven false positives are the same
-      <code>SECRET_KEY = '192b9bdd…'</code> example repeated across Flask's documentation.</p></div>
-    <div class="cell"><h3>Why trufflehog lost 15</h3><p>Its verification step is its strength. Switched off, what
-      remains flags usernames, doc prose in five languages and a JSON slug.</p></div>
-    <div class="cell"><h3>What keyhawk suppresses</h3><p>Placeholder values, lines with example or sample wording,
-      documentation paths, and code expressions that only look like literals.</p></div>
-  </div></div>
-<div class="cx-stick"><div class="tscroll"><table>
-    <thead><tr><th>Tool</th><th>Findings</th><th>Real</th><th>False</th><th>Precision</th></tr></thead>
-    <tbody>
-      <tr><td class="win">keyhawk 1.0.0</td><td class="num">8</td><td class="num">8</td><td class="num">0</td><td class="num win">8/8</td></tr>
-      <tr><td>gitleaks 8.30.1</td><td class="num">11</td><td class="num">4</td><td class="num">7</td><td class="num">4/11</td></tr>
-      <tr><td>trufflehog 3.101.0 <span class="mut">--no-verification</span></td><td class="num">98</td><td class="num">1 of a 16 sample</td><td class="num">15 of 16</td><td class="num">1/16 sampled</td></tr>
-      <tr><td>detect-secrets</td><td class="num mut">did not complete</td><td class="num mut">-</td><td class="num mut">-</td><td class="num mut">-</td></tr>
-    </tbody>
-  </table></div><div class="cx-fig"><div class="cx-bars"><div class="cx-bar"><span class="lbl">keyhawk</span><span class="trk"><i style="width:100.00%"></i></span><span class="val">8/8</span></div><div class="cx-bar"><span class="lbl">gitleaks</span><span class="trk"><i style="width:36.36%"></i></span><span class="val">4/11</span></div><div class="cx-bar"><span class="lbl">trufflehog</span><span class="trk"><i style="width:6.25%"></i></span><span class="val">1/16 sampled</span></div></div><span class="src">source: bench/RESULTS.md</span><span class="cap">precision = real findings / findings reported, on 1,500 files from six public repositories. The trufflehog bar is a 16-finding sample of its 98, not the whole set, so it is drawn short and labelled rather than extrapolated.</span></div></div></div>
 </div></section>
 
-<section id="scoring"><div class="wrap">
-  <div class="shead">
-    <div class="k">02 — Scoring</div>
-    <div>
-      <h2>A finding is a number you can argue with.</h2>
-      <p>Every hit is scored before you see it. The floor is 0.4 by default: anything below it is dropped, not shown
-      greyed out.</p>
+<section id="limits"><div class="sys-wrap"><div class="sys-center">
+  <p class="sys-kicker">what this does not claim</p>
+  <h2 class="sys-h2">The error rate comes first, because it is the product.</h2>
+  <div class="limits"><ol data-mo="steps"><li><span class="n">01</span><p><b>Eight findings is a small sample.</b> The precision figure is indicative, not a benchmark result.</p></li><li><span class="n">02</span><p><b>The corpus is six public repositories at one commit each,</b> not a scan of the internet.</p></li><li><span class="n">03</span><p><b>detect-secrets did not complete in the harness,</b> so it has no row rather than a bad row.</p></li><li><span class="n">04</span><p><b>trufflehog was run with verification off</b> to keep the run offline and repeatable. That is a different tool from trufflehog with verification on, and it is labelled that way.</p></li><li><span class="n">05</span><p><b>keyhawk finds credentials in files.</b> It does not tell you whether they are still valid.</p></li></ol></div>
+</div></div></section>
+
+<section id="claims"><div class="sys-wrap">
+  <p class="sys-kicker">what this claims, and what proves it</p>
+  <h2 class="sys-h2">Every claim carries a status and a file.</h2>
+  <table class="sys-claims">
+    <thead><tr><th>claim</th><th>status</th><th>reason</th><th>proof</th></tr></thead>
+    <tbody>
+      <tr><td class="crit">Every finding on the corpus was real</td><td><span class="st met">met</span></td>
+        <td class="why">8 findings, 8 labelled real by hand: seven private keys and one committed .env.</td>
+        <td class="proof"><a href="https://github.com/Samrudh2006/keyhawk/blob/main/bench/RESULTS.md">bench/RESULTS.md</a></td></tr>
+      <tr><td class="crit">It reports fewer false positives than the tools it is compared with</td><td><span class="st met">met</span></td>
+        <td class="why">0 of 8 against gitleaks' 7 of 11 and trufflehog's 15 of a 16 sample, same corpus, same day.</td>
+        <td class="proof"><a href="https://github.com/Samrudh2006/keyhawk/blob/main/bench/RESULTS.md">bench/RESULTS.md</a></td></tr>
+      <tr><td class="crit">It finds secrets it has no rule for</td><td><span class="st unmet">unmet</span></td>
+        <td class="why">76 content rules and 10 file rules; a credential none of them matches is not reported.</td>
+        <td class="proof"><a href="https://github.com/Samrudh2006/keyhawk/blob/main/keyhawk/rules.py">keyhawk/rules.py</a></td></tr>
+      <tr><td class="crit">It says whether a credential is still live</td><td><span class="st unmet">unmet</span></td>
+        <td class="why">No network calls at all, by design. A key that was rotated still reads as a finding.</td>
+        <td class="proof"><a href="https://github.com/Samrudh2006/keyhawk/blob/main/bench/RESULTS.md">bench/RESULTS.md</a></td></tr>
+      <tr><td class="crit">Recall is measured</td><td><span class="st nm">not measured</span></td>
+        <td class="why">Recall is measured against the eight real findings any tool in the run surfaced; a secret no tool found is invisible.</td>
+        <td class="proof"><a href="https://github.com/Samrudh2006/keyhawk/blob/main/bench/RESULTS.md">bench/RESULTS.md</a></td></tr>
+      <tr><td class="crit">Eight findings is enough to call it a benchmark</td><td><span class="st nm">not measured</span></td>
+        <td class="why">The percentages are indicative. A larger corpus is the next step and the harness is published to extend it.</td>
+        <td class="proof"><a href="https://github.com/Samrudh2006/keyhawk/blob/main/bench/RESULTS.md">bench/RESULTS.md</a></td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="insert" id="bench"><div class="sys-wrap">
+  <p class="sys-kicker">measured on the same corpus</p>
+  <h2>Eight findings, every one labelled by hand.</h2>
+  <p class="lede">1,500 files from six real public repositories (axios, django, express, fastapi, flask, requests
+  at default-branch HEAD, 2026-12-24). Each tool in its default configuration. Every finding checked by a person.</p>
+  <table class="bench sys-sortable" data-mo="rows" data-sortable>
+    <thead><tr><th data-sort="text">tool</th><th data-sort="num">findings</th><th data-sort="num">real</th><th data-sort="num">false</th><th data-sort="num">precision</th></tr></thead>
+    <tbody><tr class="us"><td>keyhawk 1.0.0</td><td class="n" data-v="8">8</td><td class="n" data-v="8">8</td><td class="n" data-v="0">0</td><td class="n win" data-v="8">8/8</td></tr><tr><td>gitleaks 8.30.1</td><td class="n" data-v="11">11</td><td class="n" data-v="4">4</td><td class="n" data-v="7">7</td><td class="n " data-v="4">4/11</td></tr><tr><td>trufflehog 3.101.0 --no-verification</td><td class="n" data-v="98">98</td><td class="n" data-v="0">1 of a 16 sample</td><td class="n" data-v="0">15 of 16</td><td class="n " data-v="1">1/16 sampled</td></tr><tr><td>detect-secrets</td><td class="n" data-v="0">did not complete</td><td class="n" data-v="0">&mdash;</td><td class="n" data-v="0">&mdash;</td><td class="n " data-v="0">&mdash;</td></tr></tbody>
+  </table>
+  <p class="note">Source: bench/RESULTS.md. Precision = real findings / findings reported. Six of gitleaks' seven
+  false positives are the same SECRET_KEY example repeated across Flask's documentation; trufflehog with
+  verification off flags usernames, doc prose in five languages and a JSON slug.</p>
+  <p class="note" style="margin-top:var(--sp-3)"><b>Latest entry: 2026-12-24</b> &middot; keyhawk 1.0.0, 8 findings on
+  1,500 files, every one labelled by hand. The table above is the whole leaderboard: three tools ran, one did not produce
+  a report, and there is no fourth row to invent.</p>
+  <figure class="shotband">
+    <img src="art/stdout-band.png" alt="Screenshot of keyhawk's terminal output on a three-file test tree: a table headed severity, confidence, rule, location and value, with the private-key-block and aws-access-key-id rows underneath and every secret redacted." loading="lazy" width="1000" height="300">
+    <div class="cap">
+      <div class="artcell">
+        <img class="art" src="art/scanlines-band.svg" alt="Generated artwork, not a screenshot: clay-coloured scan lines of uneven length across a dark ground, with rule marks along the bottom edge." width="1200" height="104">
+        <span>generated artwork</span>
+      </div>
+      <figcaption><b>Screenshot of the real stdout, 24 Dec 2026 13:59:02Z.</b> All six findings, values redacted by default, so nothing leaves the machine even when the report is pasted into a ticket.</figcaption>
+    </div>
+  </figure>
+</div></section>
+
+<section id="findings"><div class="sys-wrap">
+  <p class="sys-kicker">what a run actually reports</p>
+  <h2 class="sys-h2">Six findings on a three-file tree, secrets redacted by default.</h2>
+  <hr class="sys-rule">
+  <div class="sys-chips" data-filter="#findings" role="group" aria-label="filter findings by severity">
+    <button class="sys-chip" type="button" data-f="all" aria-pressed="true">all six</button>
+    <button class="sys-chip" type="button" data-f="critical">critical 4</button>
+    <button class="sys-chip" type="button" data-f="high">high 1</button>
+    <button class="sys-chip" type="button" data-f="medium">medium 1</button>
+  </div>
+  <div class="sys-car" data-car>
+    <div class="head">
+      <span class="sys-kicker" style="margin:0">stdout, one card per finding</span>
+      <div class="nav">
+        <button class="sys-btn sys-btn--secondary" type="button" data-car-prev aria-label="previous findings">&larr;</button>
+        <button class="sys-btn sys-btn--secondary" type="button" data-car-next aria-label="next findings">&rarr;</button>
+      </div>
+    </div>
+    <div class="track" tabindex="0" role="group" aria-label="the six findings, scrollable"><article class="find sys-lift" data-tag="critical"><div class="fh"><span class="sev s-critical">critical</span><span class="cf">0.97</span></div><h3>private-key-block</h3><p class="loc">src/deploy.pem:1</p><details class="sys-more"><summary>why it fired</summary><p>A private key in the tree is a finding even when it is passphrase-protected.</p></details></article><article class="find sys-lift" data-tag="critical"><div class="fh"><span class="sev s-critical">critical</span><span class="cf">0.93</span></div><h3>aws-access-key-id</h3><p class="loc">.env:1</p><details class="sys-more"><summary>why it fired</summary><p>20-character key ID with an AWS-issued prefix.</p></details></article><article class="find sys-lift" data-tag="critical"><div class="fh"><span class="sev s-critical">critical</span><span class="cf">0.85</span></div><h3>database-url</h3><p class="loc">.env:3</p><details class="sys-more"><summary>why it fired</summary><p>Connection string with a user and a password embedded.</p></details></article><article class="find sys-lift" data-tag="critical"><div class="fh"><span class="sev s-critical">critical</span><span class="cf">0.85</span></div><h3>private-key-file</h3><p class="loc">src/deploy.pem</p><details class="sys-more"><summary>why it fired</summary><p>This file type should not be committed.</p></details></article><article class="find sys-lift" data-tag="high"><div class="fh"><span class="sev s-high">high</span><span class="cf">0.80</span></div><h3>env-file</h3><p class="loc">.env</p><details class="sys-more"><summary>why it fired</summary><p>Environment files hold live values; the repository should carry .env.example.</p></details></article><article class="find sys-lift" data-tag="medium"><div class="fh"><span class="sev s-medium">medium</span><span class="cf">0.49</span></div><h3>generic-secret-env</h3><p class="loc">.env:2</p><details class="sys-more"><summary>why it fired</summary><p>An env-style assignment whose name looks like a credential. Scoring: entropy above the rule floor.</p></details></article></div>
+    <div class="prog"><i></i></div>
+  </div>
+  <div class="fwrap">
+    <figure class="sys-chart">
+      <svg viewBox="0 0 780 150" role="img" aria-label="False positives per tool on the same 1,500 files: keyhawk none of its 8 findings, gitleaks 7 of 11, trufflehog 15 of a 16-finding sample of the 98 it reported."><text x="0" y="27" font-family="JetBrains Mono, monospace" font-size="12" fill="#D5D0C2">keyhawk</text><rect x="150" y="16" width="450" height="15" fill="rgba(237,231,217,.10)"/><text x="610" y="27" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#A9B2A4">0 of 8</text><text x="0" y="69" font-family="JetBrains Mono, monospace" font-size="12" fill="#D5D0C2">gitleaks</text><rect x="150" y="58" width="450" height="15" fill="rgba(237,231,217,.10)"/><rect x="150" y="58" width="196.9" height="15" fill="#B96E42"/><text x="610" y="69" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#A9B2A4">7 of 11</text><text x="0" y="111" font-family="JetBrains Mono, monospace" font-size="12" fill="#D5D0C2">trufflehog</text><rect x="150" y="100" width="450" height="15" fill="rgba(237,231,217,.10)"/><rect x="150" y="100" width="421.9" height="15" fill="#B96E42"/><text x="610" y="111" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#A9B2A4">15 of 16</text><line x1="600" y1="8" x2="600" y2="140" stroke="#3D5045" stroke-dasharray="3 3"/></svg>
+      <figcaption>False positives per tool on the same 1,500 files, measured 24 Dec 2026. Source: bench/RESULTS.md.
+      The label is false positives out of findings reported.
+      trufflehog reported 98 findings; a uniform random sample of 16 was labelled, so its bar is that sample and not
+      the 98. detect-secrets has no bar because it produced no report inside the harness. On a narrow screen the chart
+      scrolls sideways; the benchmark table above carries the same numbers as text.</figcaption>
+    </figure>
+    <aside>
+      <div class="sys-card sys-card--claim">
+        <blockquote>Eight findings is a small sample. The percentages are indicative; a larger corpus is the next step.</blockquote>
+        <cite>bench/RESULTS.md &middot; what this does and does not show</cite>
+      </div>
+    </aside>
+  </div>
+</div></section>
+
+<section id="figures"><div class="sys-wrap">
+  <p class="sys-kicker">the verdict, and its measurement time</p>
+  <div class="sys-verdict">
+    <div class="top">
+      <div class="grade">8 / 8<span><small>precision on the eight real findings</small></span></div>
+      <div class="stamp"><b>measured 2026-12-24, UTC</b>bench/RESULTS.md records the date; the sample run on this page is stamped 13:59:02Z</div>
+    </div>
+    <table>
+      <thead><tr><th>check</th><th>result</th><th>what it costs</th></tr></thead>
+      <tbody>
+        <tr><td>keyhawk, 1,500 files</td><td>8 findings, 8 real</td><td class="cost">nothing on this corpus; eight findings is a small sample and the page says so</td></tr>
+        <tr><td>gitleaks 8.30.1</td><td>4 of 11 real</td><td class="cost">seven false positives, six of them one Flask example repeated across documentation</td></tr>
+        <tr><td>trufflehog 3.101.0</td><td>1 of a 16 sample real</td><td class="cost">verification was off, so this measures its detectors and not its verifier; 82 findings were never labelled</td></tr>
+        <tr><td>detect-secrets</td><td>no report</td><td class="cost">the harness produced no JSON in that environment, so the comparison has three tools, not four</td></tr>
+        <tr><td>recall</td><td>not measured</td><td class="cost">a secret no tool found is invisible to this method; there is no recall number to quote</td></tr>
+      </tbody>
+    </table>
+    <div class="sys-facts">
+      <span>repo facts, fetched at build time <b>2026-12-24T13:52:32Z</b></span>
+      <span>licence <b>MIT</b></span>
+      <span>open issues <b>0</b></span>
+      <span>last commit <b>2026-12-24T09:21:29Z</b></span>
     </div>
   </div>
-  <div class="grid2">
-    <div>
-      <div class="formula wide-only">confidence = rule.base_confidence
-           * context multiplier      (placeholder, example wording,
-                                      doc path, comment)
-           + entropy bonus           (only when the rule sets a floor)
+  <p class="sys-kicker" style="margin-top:var(--sp-7)">the one number</p>
+  <div class="fig">
+    <div class="big" data-count>8/8<span>precision on the eight real findings</span></div>
+    <div class="bars">
+      <div class="bar"><span class="lbl">keyhawk &middot; 8 of 8 real</span><span class="trk"><i data-bar="100"></i></span><span class="val">8/8</span></div>
+      <div class="bar dim"><span class="lbl">gitleaks &middot; 4 of 11 reported</span><span class="trk"><i data-bar="36"></i></span><span class="val">4/11</span></div>
+      <div class="bar dim"><span class="lbl">trufflehog &middot; 1 of a 16 sample</span><span class="trk"><i data-bar="9"></i></span><span class="val">1/16</span></div>
+  </div>
+</div></section>
 
-floor      = 0.40  (--min-confidence)</div>
-      <div class="formula narrow-only" style="white-space:pre-wrap">confidence = rule.base_confidence
-     × context multiplier
-     + entropy bonus
-floor      = 0.40  (--min-confidence)</div>
-      <p class="note" style="margin-top:16px">Base confidence is how specific the format is: <span class="mono">ghp_</span>
-      plus 36 characters is 0.95, an anchored AWS key id 0.93, a generic <span class="mono">password = "…"</span> 0.45.
-      The context multiplier is where most false positives die.</p>
-    </div>
-    <div class="card">
-      <h3>Context multipliers</h3>
+<section id="compare"><div class="sys-wrap">
+  <p class="sys-kicker">where it loses</p>
+  <h2 class="sys-h2">It reads files. It cannot tell you the key is still live.</h2>
+  <div class="sys-card sys-card--claim" style="margin-top:var(--sp-5);max-width:72ch">
+    <blockquote>It shows that on ordinary application code, keyhawk's findings were all real while the other two produced
+    mostly noise.</blockquote>
+    <cite>bench/RESULTS.md, 24 Dec 2026 &middot; the position this page takes, in the project's own words</cite>
+  </div>
+  <div class="face">
+    <div class="col them">
+      <p class="head">the tool that does it better</p>
       <ul>
-        <li>placeholder value <span class="mono mut">× 0.05</span></li>
-        <li>example or sample wording on the line <span class="mono mut">× 0.55</span></li>
-        <li>documentation path <span class="mono mut">× 0.50</span></li>
-        <li>an expression such as <span class="mono">os.environ["X"]</span> <span class="mono mut">× 0.10</span></li>
+        <li>trufflehog verifies a credential against the provider, so it can say the key is live</li>
+        <li>gitleaks ships a wider rule set and the entropy heuristics that go with it</li>
+        <li>a larger corpus would settle the number; this one is indicative</li>
+        <li>a pass/fail finding with no error rate attached</li>
       </ul>
-      <h3 style="margin-top:18px">Inline suppression</h3>
-      <p class="mono" style="font-size:12.5px;color:var(--soft)">keyhawk:allow · gitleaks:allow ·
-      noseyparker:allow · pragma: allowlist secret</p>
+    </div>
+    <div class="col us">
+      <p class="head">keyhawk</p>
+      <ul>
+        <li>never calls out, so it cannot say whether a credential is still valid</li>
+        <li>76 content rules and 10 file rules, one commit each in the corpus</li>
+        <li>eight findings, six repositories</li>
+        <li>publishes the confidence score and the false positives behind it, by name</li>
+      </ul>
     </div>
   </div>
+  <p class="note">The first three rows are losses and they stay on the page. The benchmark is eight findings on
+  1,500 files, not a claim about all secret scanners.</p>
 </div></section>
 
-<section id="demo"><div class="wrap">
-  <div class="shead">
-    <div class="k">03 — Try it</div>
+<section class="install" id="install"><div class="sys-wrap">
+  <div class="sys-prereq">
     <div>
-      <h2>The whole tool, as one calculation.</h2>
-      <p>This is the scoring function from keyhawk/engine.py running in your browser. Change the three inputs and
-      watch a finding survive or get dropped before it reaches a report.</p>
+      <table>
+        <thead><tr><th>before you start</th><th>what it needs</th></tr></thead>
+        <tbody>
+          <tr><td class="k">windows (cmd, powershell)</td><td>Python 3.8 or newer, nothing compiled, no admin rights</td></tr>
+          <tr><td class="k">linux, including kali</td><td>Python 3.8 or newer; pip from the system packages is enough</td></tr>
+          <tr><td class="k">termux (android)</td><td>Python from <span class="mono">pkg install python</span>; the install line is the same</td></tr>
+          <tr><td class="k">docker, zeek, a database</td><td>not required. There is no service, no config file and no network call</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="first">
+      <p class="sys-kicker" style="margin:0 0 var(--sp-2)">the first thing you should see</p>
+      <p class="mono">six findings in two files on a small test tree.</p>
+      <p>Point it at a directory with a committed <span class="mono">.env</span> and a key and the table on this page is
+      what comes back: rule, confidence, path and line, with the value redacted.</p>
     </div>
   </div>
-  <div class="demo">
-    <div class="dhead"><span>confidence calculator</span><span>floor 0.40</span></div>
-    <div class="dbody">
-      <div class="dform">
-        <label for="base">Rule</label>
-        <select id="base">
-          <option value="0.95">GitHub token — ghp_ + 36 chars (0.95)</option>
-          <option value="0.93" selected>AWS access key id — anchored (0.93)</option>
-          <option value="0.85">Connection string with a password (0.85)</option>
-          <option value="0.45">Generic password = "…" (0.45)</option>
-        </select>
-        <label for="ctx">Where the string sits</label>
-        <select id="ctx">
-          <option value="1" selected>Real code, no context signal (× 1.00)</option>
-          <option value="0.55">Line marked example / sample (× 0.55)</option>
-          <option value="0.5">Documentation path (× 0.50)</option>
-          <option value="0.1">An os.environ expression (× 0.10)</option>
-          <option value="0.05">Placeholder value (× 0.05)</option>
-        </select>
-        <label for="ent">Entropy</label>
-        <select id="ent">
-          <option value="0" selected>Below the rule's entropy floor (+0.00)</option>
-          <option value="0.05">Above the rule's entropy floor (+0.05)</option>
-        </select>
-      </div>
-      <div class="dout">
-        <div class="dscore" id="score">0.93</div>
-        <div class="dverdict keep" id="verdict">Reported</div>
-        <div class="dwhy" id="why">0.93 × 1.00 + 0.00 = 0.93, above the 0.40 floor.</div>
-      </div>
+  <p class="sys-kicker">run it</p>
+  <h2 class="sys-h2">One line, then seven ways to point it.</h2>
+  <div class="bleed">
+    <div class="t2">
+      <div class="bar"><span>terminal</span><button class="sys-btn sys-btn--secondary sys-copy" data-copy type="button">Copy</button></div>
+      <pre>pip install git+https://github.com/Samrudh2006/keyhawk.git
+keyhawk scan .</pre>
     </div>
   </div>
-  <p class="note">The multipliers and the floor are the documented defaults. The calculator is the same arithmetic the
-  engine runs, not an illustration of it.</p>
-</div></section>
-
-<section><div class="wrap">
-  <div class="shead">
-    <div class="k">04 — Coverage</div>
-    <div>
-      <h2>76 content rules, 10 file rules, no network.</h2>
-      <p>Pure Python 3.8 or newer. No compiled dependencies, no API key, no config file, no account.</p>
-    </div>
-  </div>
-  <div class="grid2">
-    <div class="card"><h3>Provider credentials</h3><p>AWS, Google Cloud, Azure, GitHub, GitLab, npm, PyPI, Stripe,
-      Square, Slack, Discord, Telegram, Twilio, SendGrid, Mailgun, Mailchimp, OpenAI, Anthropic, Hugging Face,
-      Replicate, Groq, Perplexity, Notion, Airtable, Linear, Atlassian, Figma, Contentful, Shopify, Datadog,
-      Grafana, SonarQube, Okta, DigitalOcean, Cloudflare, HashiCorp Vault, Terraform Cloud, Docker Hub, Netlify,
-      Vercel, Supabase and more.</p></div>
-    <div class="card"><h3>Private keys</h3><p>By content (<span class="mono">BEGIN … PRIVATE KEY</span>, PuTTY) and by
-      file name (<span class="mono">.pem</span>, <span class="mono">.key</span>, <span class="mono">.p12</span>,
-      <span class="mono">.jks</span>).</p>
-      <h3 style="margin-top:16px">Connection strings</h3><p>postgres://, JDBC, Mongo, Redis and AMQP strings that
-      carry a password.</p></div>
-    <div class="card"><h3>Files that should never be committed</h3><p><span class="mono">.env</span>,
-      <span class="mono">.aws/credentials</span>, <span class="mono">.git-credentials</span>,
-      <span class="mono">.netrc</span>, <span class="mono">.pgpass</span>, <span class="mono">.htpasswd</span>,
-      <span class="mono">terraform.tfstate</span>.</p></div>
-    <div class="card"><h3>High entropy strings</h3><p>Reported only when the shape and the surrounding words agree,
-      so a base64 blob in a test fixture does not become a finding.</p>
-      <h3 style="margin-top:16px">Outputs</h3><p>table, json, sarif, markdown, csv. Values are redacted in every
-      format unless you ask otherwise.</p></div>
+  <p class="lede" style="max-width:66ch;margin-top:var(--sp-5)"><b>What it does not do:</b> keyhawk is not an active
+  defence and it does not verify. It makes no network calls, so a key that was rotated last week still reads as a finding,
+  and a secret that none of its 86 rules match is not reported at all. There is no daemon, no dashboard and no alerting:
+  it runs where you run it and exits.</p>
+  <table class="bench" data-mo="rows" style="margin-top:var(--sp-6)">
+    <thead><tr><th>command</th><th>what it does</th></tr></thead>
+    <tbody><tr><td class="cmd">keyhawk scan .</td><td>the current directory</td></tr><tr><td class="cmd">keyhawk scan /repo --git</td><td>every line ever added, per commit</td></tr><tr><td class="cmd">keyhawk scan &lt;url&gt;</td><td>shallow clone into a temp dir</td></tr><tr><td class="cmd">cat config.py | keyhawk scan -</td><td>a paste, straight from stdin</td></tr><tr><td class="cmd">keyhawk scan . --format sarif -o out.sarif</td><td>GitHub code scanning</td></tr><tr><td class="cmd">keyhawk scan . --min-confidence 0.7</td><td>only what is worth waking someone for</td></tr><tr><td class="cmd">keyhawk scan . --baseline old.json</td><td>suppress what you already know about</td></tr></tbody>
+  </table>
+  <div class="sys-actions">
+    <a class="sys-btn" href="https://github.com/Samrudh2006/keyhawk">Read the source</a>
+    <a class="sys-btn sys-btn--secondary" href="https://github.com/Samrudh2006/keyhawk/blob/main/bench/RESULTS.md">Open the benchmark</a>
   </div>
 </div></section>
-
-<section id="install"><div class="wrap">
-  <div class="shead">
-    <div class="k">05 — Install</div>
-    <div>
-      <h2>One line on every platform you actually use.</h2>
-      <p>Windows cmd or PowerShell, any Linux including Kali, and Termux on Android. The same two commands.</p>
-    </div>
-  </div>
-  <div class="grid3">
-    <div class="cell"><h3>Linux, macOS, Kali</h3><p class="mono" style="font-size:12px;line-height:1.9">pip install git+<wbr>https://github.com/<wbr>Samrudh2006/keyhawk.git<br>keyhawk scan .</p></div>
-    <div class="cell"><h3>Windows</h3><p class="mono" style="font-size:12px;line-height:1.9">pip install git+<wbr>https://github.com/<wbr>Samrudh2006/keyhawk.git<br>keyhawk scan .</p></div>
-    <div class="cell"><h3>Termux</h3><p class="mono" style="font-size:12px;line-height:1.9">pkg install python<br>pip install git+<wbr>https://github.com/<wbr>Samrudh2006/keyhawk.git<br>keyhawk scan .</p></div>
-  </div>
-  <div class="tscroll wrap" style="margin-top:22px"><table>
-    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
-    <tbody>
-      <tr><td class="num">keyhawk scan .</td><td>the current directory</td></tr>
-      <tr><td class="num">keyhawk scan /repo --git</td><td>every line ever added, per commit</td></tr>
-      <tr><td class="num">keyhawk scan &lt;url&gt;</td><td>shallow clone into a temp dir</td></tr>
-      <tr><td class="num">cat config.py | keyhawk scan -</td><td>a paste, straight from stdin</td></tr>
-      <tr><td class="num">keyhawk scan . --format sarif -o out.sarif</td><td>GitHub code scanning</td></tr>
-      <tr><td class="num">keyhawk scan . --min-confidence 0.7</td><td>only what is worth waking someone for</td></tr>
-      <tr><td class="num">keyhawk scan . --baseline old.json</td><td>suppress what you already know about</td></tr>
-      <tr><td class="num">keyhawk rules</td><td>every rule, with its severity</td></tr>
-    </tbody>
-  </table></div>
-  <p class="note">Exit status: <span class="mono">0</span> clean, <span class="mono">1</span> findings at or above
-  <span class="mono">--fail-on</span> (default high), <span class="mono">2</span> error. That is what makes it usable
-  as a pre-commit hook or a CI gate.</p>
-</div></section>
-
-<section id="limits"><div class="wrap">
-  <div class="shead">
-    <div class="k">06 — Limits</div>
-    <div><h2>What this does not claim.</h2></div>
-  </div>
-  <div class="limits">
-    <h3>Read these before you quote the table</h3>
-    <ul>
-      <li>Eight findings is a small sample. The precision figure is indicative, not a benchmark result.</li>
-      <li>The corpus is six public repositories at one commit each, not a scan of the internet.</li>
-      <li>detect-secrets did not complete in the harness, so it has no row rather than a bad row.</li>
-      <li>trufflehog was run with verification off to keep the run offline and repeatable. That is a different tool
-        from trufflehog with verification on, and it is labelled that way.</li>
-      <li>keyhawk finds credentials in files. It does not tell you whether they are still valid.</li>
-    </ul>
-  </div>
-</div></section>
-
 </main>
-<footer><div class="wrap frow">
-  <span>keyhawk 1.0.0 · MIT · Python 3.8+</span>
-  <span><a href="https://github.com/Samrudh2006/keyhawk">github.com/Samrudh2006/keyhawk</a> · bench/RESULTS.md</span>
-</div></footer>
+<section id="log"><div class="sys-wrap">
+  <p class="sys-kicker">what changed, and when</p>
+  <h2 class="sys-h2">One release, so one entry.</h2>
+  <ul class="sys-log">
+    <li><span class="d">2026-12-24</span><span class="tag">released</span>
+      <span>1.0.0: 76 content rules and 10 file rules, confidence scoring, git history and stdin inputs, table, JSON, SARIF,
+      Markdown and CSV output, baseline suppression, and the 1,500-file measurement that this page quotes.</span></li>
+  </ul>
+  <p class="note">CHANGELOG.md carries one version. When there is a second, it appears here with its own date; nothing is
+  written ahead of the release.</p>
+</div></section>
 
-<script>
-var base=document.getElementById('base'),ctx=document.getElementById('ctx'),ent=document.getElementById('ent');
-function calc(){
-  var b=parseFloat(base.value),c=parseFloat(ctx.value),e=parseFloat(ent.value);
-  var s=b*c+e;
-  document.getElementById('score').textContent=s.toFixed(2);
-  var v=document.getElementById('verdict'),why=document.getElementById('why');
-  if(s>=0.4){v.className='dverdict keep';v.textContent='Reported';}
-  else{v.className='dverdict drop';v.textContent='Dropped before the report';}
-  why.textContent=b.toFixed(2)+' × '+c.toFixed(2)+' + '+e.toFixed(2)+' = '+s.toFixed(2)+
-    (s>=0.4?' , above':' , below')+' the 0.40 floor.';
-}
-base.onchange=calc;ctx.onchange=calc;ent.onchange=calc;calc();
-document.getElementById('copy').onclick=function(){
-  navigator.clipboard.writeText('pip install git+https://github.com/Samrudh2006/keyhawk.git');
-  this.textContent='copied';var b=this;setTimeout(function(){b.textContent='copy';},1400);
-};
-</script>
+<footer><div class="sys-wrap">keyhawk &middot; preview &middot; bench/RESULTS.md &middot; corpus HEAD 2026-12-24</div></footer>
+<script src="system.js"></script>
 </body></html>

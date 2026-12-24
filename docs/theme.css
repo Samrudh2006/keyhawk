@@ -1,0 +1,16 @@
+:root{
+  --paper:#1C2A24;
+  --card:#24332C;
+  --ink:#EDE7D9;
+  --soft:#D5D0C2;
+  --muted:#BCC5B7;
+  --line:#2C3A32;
+  --line2:#3D5045;
+  --accent:#B96E42;
+  --accent-ink:#CE9E7E;
+  --display:'Archivo',system-ui,sans-serif;
+  --sans:'Archivo',system-ui,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+
+:root{ --ok:#9CCBAA; --bad:#EFB7A4; }
