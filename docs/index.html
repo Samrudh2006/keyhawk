@@ -197,7 +197,7 @@ MEDIUM    0.49  generic-secret-env  .env:2            wJal...Q4aT (40 chars)
 <section id="limits"><div class="sys-wrap"><div class="sys-center">
   <p class="sys-kicker">what this does not claim</p>
   <h2 class="sys-h2">The error rate comes first, because it is the product.</h2>
-  <div class="limits"><ol data-mo="steps"><li><span class="n">01</span><p><b>Eight findings is a small sample.</b> The precision figure is indicative, not a benchmark result.</p></li><li><span class="n">02</span><p><b>The corpus is six public repositories at one commit each,</b> not a scan of the internet.</p></li><li><span class="n">03</span><p><b>detect-secrets did not complete in the harness,</b> so it has no row rather than a bad row.</p></li><li><span class="n">04</span><p><b>trufflehog was run with verification off</b> to keep the run offline and repeatable. That is a different tool from trufflehog with verification on, and it is labelled that way.</p></li><li><span class="n">05</span><p><b>keyhawk finds credentials in files.</b> It does not tell you whether they are still valid.</p></li></ol></div>
+  <div class="limits"><ol data-mo="steps"><li><span class="n">01</span><p><b>Seventeen findings is a small sample.</b> Nine of them are unlabelled, so there is no precision figure to quote.</p></li><li><span class="n">02</span><p><b>The corpus is six public repositories at one commit each,</b> not a scan of the internet.</p></li><li><span class="n">03</span><p><b>detect-secrets did not complete in the harness,</b> so it has no row rather than a bad row.</p></li><li><span class="n">04</span><p><b>trufflehog was run with verification off</b> to keep the run offline and repeatable. That is a different tool from trufflehog with verification on, and it is labelled that way.</p></li><li><span class="n">05</span><p><b>keyhawk finds credentials in files.</b> It does not tell you whether they are still valid.</p></li></ol></div>
 </div></div></section>
 
 <section id="claims"><div class="sys-wrap">
@@ -247,9 +247,10 @@ MEDIUM    0.49  generic-secret-env  .env:2            wJal...Q4aT (40 chars)
   <span class="mono">template/base.py:874</span>, <span class="mono">views/decorators/debug.py:22</span>.
   The django and fastapi hits read like documentation examples and have not been judged.</p>
   <p class="note" style="margin-top:var(--sp-3)"><b>Latest entry: 2026-12-25</b> &middot; keyhawk 1.0.0, 17 findings on
-  11,428 files at recorded HEADs. An earlier version of this table said eight findings on 1,500 files, every one
-  labelled by hand, and compared them with gitleaks and trufflehog: that run had no harness and no result file in the
-  repository, so it could not be repeated, and it filtered files by a rule it did not record.</p>
+  11,428 files at recorded HEADs. An earlier version of this table said eight findings on a smaller set, every one
+  labelled by hand, and put two other scanners beside them. bench/results/public.json records only keyhawk, so no run
+  of those scanners was ever behind those rows in this repository: there is nothing to repeat, not merely nothing we
+  could re-run tonight. The earlier run also filtered files by a rule it did not record.</p>
   <figure class="shotband">
     <img src="art/stdout-band.png" alt="Screenshot of keyhawk's terminal output on a three-file test tree: a table headed severity, confidence, rule, location and value, with the private-key-block and aws-access-key-id rows underneath and every secret redacted." loading="lazy" width="1000" height="300">
     <div class="cap">
@@ -399,7 +400,7 @@ keyhawk scan .</pre>
   <ul class="sys-log">
     <li><span class="d">2026-12-24</span><span class="tag">released</span>
       <span>1.0.0: 76 content rules and 10 file rules, confidence scoring, git history and stdin inputs, table, JSON, SARIF,
-      Markdown and CSV output, baseline suppression, and the 1,500-file measurement that this page quotes.</span></li>
+      Markdown and CSV output, baseline suppression, and the 11,428-file measurement that this page quotes.</span></li>
   </ul>
   <p class="note">CHANGELOG.md carries one version. When there is a second, it appears here with its own date; nothing is
   written ahead of the release.</p>
