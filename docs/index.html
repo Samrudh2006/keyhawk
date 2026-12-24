@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://samrudh2006.github.io/keyhawk/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="keyhawk - secret scanning that publishes its own error rate">
-<meta property="og:description" content="Eight findings on 1,500 files, every one labelled by hand, and the precision of the three tools that ran. One line to install, no network calls.">
+<meta property="og:description" content="Seventeen findings on 11,428 files across six public repositories, eight of them known real and nine named by path. One line to install, no network calls.">
 <meta property="og:url" content="https://samrudh2006.github.io/keyhawk/">
 <meta property="og:image" content="https://samrudh2006.github.io/keyhawk/banner.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -169,8 +169,8 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
     <a class="sys-btn sys-btn--secondary" href="https://github.com/Samrudh2006/keyhawk">Read the source</a>
   </div>
   <div class="rail2">
-    <div><b data-count>1,500</b><span>files scanned</span></div>
-    <div><b data-count>8/8</b><span>precision</span></div>
+    <div><b data-count>11,428</b><span>files scanned</span></div>
+    <div><b data-count>17</b><span>findings, 8 known real</span></div>
     <div><b data-count>0</b><span>network calls</span></div>
     <div><b data-count>3.8+</b><span>python, no build</span></div>
   </div>
@@ -189,7 +189,7 @@ MEDIUM    0.49  generic-secret-env  .env:2            wJal...Q4aT (40 chars)
 <span class="g">6 findings in 2 files (4 critical, 1 high, 1 medium)</span>
 <span class="d">values redacted by default - nothing leaves the machine</span></pre>
     <p class="caveat"><b>This is one small tree, 24 Dec 2026, 13:59:02 UTC.</b> Three files with a committed .env and a
-    key. The 8/8 figure comes from 1,500 files across six repositories, and eight findings is a small sample. Values
+    key. The benchmark figure comes from 11,428 files across six repositories at recorded HEADs, and seventeen findings with nine unlabelled is a small sample. Values
     are redacted in the output itself, so the report can be pasted without leaking what it found.</p>
   </div>
 </div></section>
@@ -206,11 +206,11 @@ MEDIUM    0.49  generic-secret-env  .env:2            wJal...Q4aT (40 chars)
   <table class="sys-claims">
     <thead><tr><th>claim</th><th>status</th><th>reason</th><th>proof</th></tr></thead>
     <tbody>
-      <tr><td class="crit">Every finding on the corpus was real</td><td><span class="st met">met</span></td>
-        <td class="why">8 findings, 8 labelled real by hand: seven private keys and one committed .env.</td>
+      <tr><td class="crit">Every finding it reports is a real secret</td><td><span class="st nm">not measured</span></td>
+        <td class="why">17 findings on 11,428 files: eight are committed keys and certs, nine are unlabelled and named by path.</td>
         <td class="proof"><a href="https://github.com/Samrudh2006/keyhawk/blob/main/bench/RESULTS.md">bench/RESULTS.md</a></td></tr>
-      <tr><td class="crit">It reports fewer false positives than the tools it is compared with</td><td><span class="st met">met</span></td>
-        <td class="why">0 of 8 against gitleaks' 7 of 11 and trufflehog's 15 of a 16 sample, same corpus, same day.</td>
+      <tr><td class="crit">It reports fewer false positives than other tools</td><td><span class="st nm">not measured</span></td>
+        <td class="why">The other scanners cannot be run in the environment this page was measured in, so neither side of that comparison is repeatable. It comes back when both sides run from a recorded run.</td>
         <td class="proof"><a href="https://github.com/Samrudh2006/keyhawk/blob/main/bench/RESULTS.md">bench/RESULTS.md</a></td></tr>
       <tr><td class="crit">It finds secrets it has no rule for</td><td><span class="st unmet">unmet</span></td>
         <td class="why">76 content rules and 10 file rules; a credential none of them matches is not reported.</td>
@@ -230,19 +230,26 @@ MEDIUM    0.49  generic-secret-env  .env:2            wJal...Q4aT (40 chars)
 
 <section class="insert sys-glow sys-glow--edge" id="bench"><div class="sys-wrap">
   <p class="sys-kicker">measured on the same corpus</p>
-  <h2>Eight findings, every one labelled by hand.</h2>
-  <p class="lede">1,500 files from six real public repositories (axios, django, express, fastapi, flask, requests
-  at default-branch HEAD, 2026-12-24). Each tool in its default configuration. Every finding checked by a person.</p>
+  <h2>Seventeen findings, nine of them unlabelled.</h2>
+  <p class="lede">11,428 files from six real public repositories (axios, django, express, fastapi, flask, requests),
+  each cloned shallow at default-branch HEAD and its commit recorded. keyhawk in its default configuration.
+  Re-run it with <span class="mono">python3 bench/run_public.py</span>.</p>
   <table class="bench sys-sortable" data-mo="rows" data-sortable>
     <thead><tr><th data-sort="text">tool</th><th data-sort="num">findings</th><th data-sort="num">real</th><th data-sort="num">false</th><th data-sort="num">precision</th></tr></thead>
-    <tbody><tr class="us"><td>keyhawk 1.0.0</td><td class="n" data-v="8">8</td><td class="n" data-v="8">8</td><td class="n" data-v="0">0</td><td class="n win" data-v="8">8/8</td></tr><tr><td>gitleaks 8.30.1</td><td class="n" data-v="11">11</td><td class="n" data-v="4">4</td><td class="n" data-v="7">7</td><td class="n " data-v="4">4/11</td></tr><tr><td>trufflehog 3.101.0 --no-verification</td><td class="n" data-v="98">98</td><td class="n" data-v="0">1 of a 16 sample</td><td class="n" data-v="0">15 of 16</td><td class="n " data-v="1">1/16 sampled</td></tr><tr><td>detect-secrets</td><td class="n" data-v="0">did not complete</td><td class="n" data-v="0">&mdash;</td><td class="n" data-v="0">&mdash;</td><td class="n " data-v="0">&mdash;</td></tr></tbody>
+    <tbody><tr class="us"><td>keyhawk 1.0.0</td><td class="n" data-v="17">17</td><td class="n" data-v="8">8</td><td class="n" data-v="9">9</td><td class="n">8 of 17 known</td></tr></tbody>
   </table>
-  <p class="note">Source: bench/RESULTS.md. Precision = real findings / findings reported. Six of gitleaks' seven
-  false positives are the same SECRET_KEY example repeated across Flask's documentation; trufflehog with
-  verification off flags usernames, doc prose in five languages and a JSON slug.</p>
-  <p class="note" style="margin-top:var(--sp-3)"><b>Latest entry: 2026-12-24</b> &middot; keyhawk 1.0.0, 8 findings on
-  1,500 files, every one labelled by hand. The table above is the whole leaderboard: three tools ran, one did not produce
-  a report, and there is no fourth row to invent.</p>
+  <p class="note">Source: <span class="mono">bench/results/public.json</span>, written by that command. The eight known real ones are
+  flask's <span class="mono">tests/test_apps/.env</span> and the seven keys and certs under psf/requests
+  <span class="mono">tests/certs</span>. The nine unlabelled ones are three in axios
+  <span class="mono">tests/unit/adapters</span> (key.pem twice, cert.pem), two fastapi tutorial files
+  (<span class="mono">docs_src/dependencies/tutorial013.py:8</span>, <span class="mono">tutorial014.py:8</span>) and four in django:
+  <span class="mono">docs/topics/cache.txt:208</span>, <span class="mono">db/models/base.py:1601</span>,
+  <span class="mono">template/base.py:874</span>, <span class="mono">views/decorators/debug.py:22</span>.
+  The django and fastapi hits read like documentation examples and have not been judged.</p>
+  <p class="note" style="margin-top:var(--sp-3)"><b>Latest entry: 2026-12-25</b> &middot; keyhawk 1.0.0, 17 findings on
+  11,428 files at recorded HEADs. An earlier version of this table said eight findings on 1,500 files, every one
+  labelled by hand, and compared them with gitleaks and trufflehog: that run had no harness and no result file in the
+  repository, so it could not be repeated, and it filtered files by a rule it did not record.</p>
   <figure class="shotband">
     <img src="art/stdout-band.png" alt="Screenshot of keyhawk's terminal output on a three-file test tree: a table headed severity, confidence, rule, location and value, with the private-key-block and aws-access-key-id rows underneath and every secret redacted." loading="lazy" width="1000" height="300">
     <div class="cap">
@@ -273,14 +280,6 @@ MEDIUM    0.49  generic-secret-env  .env:2            wJal...Q4aT (40 chars)
     <div class="dots" aria-label="carousel position"></div>
   </div>
   <div class="fwrap">
-    <figure class="sys-chart">
-      <svg viewBox="0 0 780 150" role="img" aria-label="False positives per tool on the same 1,500 files: keyhawk none of its 8 findings, gitleaks 7 of 11, trufflehog 15 of a 16-finding sample of the 98 it reported."><text x="0" y="27" font-family="JetBrains Mono, monospace" font-size="12" fill="#D5D0C2">keyhawk</text><rect x="150" y="16" width="450" height="15" fill="rgba(237,231,217,.10)"/><text x="610" y="27" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#A9B2A4">0 of 8</text><text x="0" y="69" font-family="JetBrains Mono, monospace" font-size="12" fill="#D5D0C2">gitleaks</text><rect x="150" y="58" width="450" height="15" fill="rgba(237,231,217,.10)"/><rect x="150" y="58" width="196.9" height="15" fill="#B96E42"/><text x="610" y="69" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#A9B2A4">7 of 11</text><text x="0" y="111" font-family="JetBrains Mono, monospace" font-size="12" fill="#D5D0C2">trufflehog</text><rect x="150" y="100" width="450" height="15" fill="rgba(237,231,217,.10)"/><rect x="150" y="100" width="421.9" height="15" fill="#B96E42"/><text x="610" y="111" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#A9B2A4">15 of 16</text><line x1="600" y1="8" x2="600" y2="140" stroke="#3D5045" stroke-dasharray="3 3"/></svg>
-      <figcaption>False positives per tool on the same 1,500 files, measured 24 Dec 2026. Source: bench/RESULTS.md.
-      The label is false positives out of findings reported.
-      trufflehog reported 98 findings; a uniform random sample of 16 was labelled, so its bar is that sample and not
-      the 98. detect-secrets has no bar because it produced no report inside the harness. On a narrow screen the chart
-      scrolls sideways; the benchmark table above carries the same numbers as text.</figcaption>
-    </figure>
     <aside>
       <div class="sys-card sys-card--claim">
         <blockquote>Eight findings is a small sample. The percentages are indicative; a larger corpus is the next step.</blockquote>
@@ -300,10 +299,7 @@ MEDIUM    0.49  generic-secret-env  .env:2            wJal...Q4aT (40 chars)
     <table>
       <thead><tr><th>check</th><th>result</th><th>what it costs</th></tr></thead>
       <tbody>
-        <tr><td>keyhawk, 1,500 files</td><td>8 findings, 8 real</td><td class="cost">nothing on this corpus; eight findings is a small sample and the page says so</td></tr>
-        <tr><td>gitleaks 8.30.1</td><td>4 of 11 real</td><td class="cost">seven false positives, six of them one Flask example repeated across documentation</td></tr>
-        <tr><td>trufflehog 3.101.0</td><td>1 of a 16 sample real</td><td class="cost">verification was off, so this measures its detectors and not its verifier; 82 findings were never labelled</td></tr>
-        <tr><td>detect-secrets</td><td>no report</td><td class="cost">the harness produced no JSON in that environment, so the comparison has three tools, not four</td></tr>
+        <tr><td>keyhawk, 11,428 files</td><td>17 findings, 8 known real</td><td class="cost">nine are unlabelled; the four django and fastapi hits read like documentation examples and have not been judged</td></tr>
         <tr><td>recall</td><td>not measured</td><td class="cost">a secret no tool found is invisible to this method; there is no recall number to quote</td></tr>
       </tbody>
     </table>
@@ -316,11 +312,9 @@ MEDIUM    0.49  generic-secret-env  .env:2            wJal...Q4aT (40 chars)
   </div>
   <p class="sys-kicker" style="margin-top:var(--sp-7)">the one number</p>
   <div class="fig sys-glow">
-    <div class="big" data-count>8/8<span>precision on the eight real findings</span></div>
+    <div class="big" data-count>17<span>findings on 11,428 files, 8 of them known real</span></div>
     <div class="bars">
-      <div class="bar"><span class="lbl">keyhawk &middot; 8 of 8 real</span><span class="trk"><i data-bar="100"></i></span><span class="val">8/8</span></div>
-      <div class="bar dim"><span class="lbl">gitleaks &middot; 4 of 11 reported</span><span class="trk"><i data-bar="36"></i></span><span class="val">4/11</span></div>
-      <div class="bar dim"><span class="lbl">trufflehog &middot; 1 of a 16 sample</span><span class="trk"><i data-bar="9"></i></span><span class="val">1/16</span></div>
+      <div class="bar"><span class="lbl">keyhawk &middot; 8 of 17 known real</span><span class="trk"><i data-bar="47"></i></span><span class="val">8/17</span></div>
   </div>
 </div></section>
 
@@ -352,8 +346,8 @@ MEDIUM    0.49  generic-secret-env  .env:2            wJal...Q4aT (40 chars)
       </ul>
     </div>
   </div>
-  <p class="note">The first three rows are losses and they stay on the page. The benchmark is eight findings on
-  1,500 files, not a claim about all secret scanners.</p>
+  <p class="note">The first three rows are losses and they stay on the page. The benchmark is seventeen findings on
+  11,428 files, not a claim about all secret scanners.</p>
 </div></section>
 
 <section class="install" id="install"><div class="sys-wrap">
