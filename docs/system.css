@@ -217,7 +217,7 @@ html:not(.js) .sys-chips{ display:none; }
 /* a tooltip that names the file and date behind a figure */
 .sys-tt{ position:relative; display:inline-flex; }
 .sys-tt .tip{ position:absolute; left:0; bottom:calc(100% + 8px); z-index:5; width:max-content;
-  max-width:260px; padding:8px 10px; background:var(--ink); color:var(--paper);
+  max-width:260px; padding:8px 10px; background:var(--band-bg,var(--ink)); color:var(--band-ink,var(--paper));
   font-family:var(--mono); font-size:13.5px; line-height:1.5; letter-spacing:.02em;
   opacity:0; transform:translateY(4px); pointer-events:none;
   transition:opacity var(--t-fast) var(--ease), transform var(--t-fast) var(--ease); }
@@ -349,10 +349,9 @@ html.mo-done .mo,html.mo-done .mo-row,html.mo-done .mo-w,html.mo-done .mo-rule{
   background:var(--card); color:var(--ink); border:1px solid var(--line2); }
 .sys-top[data-show="1"]{ display:flex; }
 .sys-top:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
-.topbar{ position:sticky; top:0; z-index:50; background:var(--paper); }
 @media (prefers-reduced-motion: reduce){ .sys-top{ transition:none; } }
 @media print{
-  .topbar, footer, .sys-top, .sys-prog, .sys-skip, .sys-car .dots, .sys-actions, .sys-car .track{ display:none !important; }
+  header, footer, .sys-top, .sys-prog, .sys-skip, .sys-car .dots, .sys-actions, .sys-car .track{ display:none !important; }
   .sys-car .track{ display:block !important; }
   .sys-car .track>*{ display:block; margin-bottom:12px; }
   body, section, .insert{ background:#fff !important; color:#000 !important; }
@@ -360,3 +359,10 @@ html.mo-done .mo,html.mo-done .mo-row,html.mo-done .mo-w,html.mo-done .mo-rule{
   h1,h2,h3{ break-after:avoid; }
   figure, table{ break-inside:avoid; }
 }
+
+/* --- the real header element is .topbar, not <header> --- */
+.topbar{ position:sticky; top:0; z-index:50; background:var(--paper); }
+.sys-theme{ margin-left:var(--sp-4); width:34px; height:34px; display:inline-flex; align-items:center; justify-content:center;
+  background:transparent; border:1px solid var(--line2); color:var(--ink); cursor:pointer; font-size:15px; line-height:1; }
+.sys-theme:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+@media print{ .topbar{ display:none !important; } }
