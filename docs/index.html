@@ -140,6 +140,122 @@ footer{padding:36px 0 44px;font-family:var(--mono);font-size:11.5px;color:var(--
   font-size:8.5px;letter-spacing:.14em;border:none;border-bottom:1px solid #140806}
 }
 @media(min-width:901px){ .narrow-only{display:none} }
+
+.cx-fig{margin:14px 0 0}
+.cx-fig .src{display:block;margin-top:9px;font:10.5px/1.5 var(--mono);color:var(--muted);letter-spacing:.03em}
+.cx-fig .cap{display:block;margin-top:4px;font-size:12.5px;color:var(--muted)}
+
+/* bars */
+.cx-bars{border:1px solid var(--line2,var(--rule2));background:var(--card,var(--bg2))}
+.cx-bar{display:grid;grid-template-columns:minmax(120px,1.1fr) minmax(0,3fr) 84px;gap:14px;
+ align-items:center;padding:9px 14px;border-bottom:1px solid var(--line,var(--rule))}
+.cx-bar:last-child{border-bottom:none}
+.cx-bar .lbl{font:12px/1.35 var(--mono);color:var(--soft);overflow-wrap:anywhere}
+.cx-bar .trk{position:relative;height:9px;background:rgba(20,20,14,.07);overflow:hidden}
+.cx-bar .trk i{position:absolute;inset:0 auto 0 0;display:block;background:var(--accent)}
+.cx-bar .val{text-align:right;font:12.5px/1 var(--mono);color:var(--ink,var(--fg))}
+.cx-bar.dim .trk i{background:var(--ochre,#8a5a2b);opacity:.55}
+
+/* matrix */
+.cx-mx{display:grid;gap:2px;border:1px solid var(--line2,var(--rule2));background:var(--line,var(--rule));padding:2px}
+.cx-mx .h{background:var(--card,var(--bg2));font:10px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;
+ color:var(--muted);padding:8px 9px;display:flex;align-items:center}
+.cx-mx .c{background:var(--card,var(--bg2));padding:11px 9px;text-align:center;font:13px/1 var(--mono)}
+.cx-mx .c.rh{text-align:left;font:11.5px/1.3 var(--mono);color:var(--soft);text-transform:none;letter-spacing:0}
+.cx-mx .c b{font-weight:600}
+.cx-legend{display:flex;align-items:center;gap:0;margin-top:8px;font:10.5px/1 var(--mono);color:var(--muted)}
+.cx-legend i{display:block;width:15px;height:9px}
+
+/* timeline */
+.cx-tl{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:1px solid var(--rule2,var(--line2));
+ margin:6px 0 0}
+.cx-tl .st{padding:16px 18px 16px 0;border-right:1px solid var(--line,var(--rule));position:relative}
+.cx-tl .st:last-child{border-right:none;padding-right:0}
+.cx-tl .n{display:block;font:10.5px/1 var(--mono);color:var(--ochre,#8a5a2b);letter-spacing:.14em;margin-bottom:9px}
+.cx-tl .st:before{content:"";position:absolute;top:-4px;left:0;width:7px;height:7px;background:var(--accent)}
+.cx-tl h5{margin:0 0 5px;font:600 14px/1.3 var(--sans)}
+.cx-tl p{margin:0;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.cx-tl.v{grid-auto-flow:row;border-top:none;border-left:1px solid var(--rule2,var(--line2));margin-left:6px}
+.cx-tl.v .st{border-right:none;border-bottom:1px solid var(--line,var(--rule));padding:0 0 18px 20px}
+.cx-tl.v .st:before{top:4px;left:-4px}
+.cx-tl.v .st:last-child{border-bottom:none}
+
+/* bento */
+.cx-bento{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.cx-bento .bt{border:1px solid var(--line2,var(--rule2));background:var(--card,var(--bg2));padding:15px 16px}
+.cx-bento .bt.w2{grid-column:span 2}
+.cx-bento .bt.h2{grid-row:span 2}
+.cx-bento .bt b{display:block;font:600 24px/1.1 var(--mono);letter-spacing:-.02em;margin-bottom:6px}
+.cx-bento .bt h5{margin:0 0 5px;font:600 13.5px/1.3 var(--sans)}
+.cx-bento .bt p{margin:0;font-size:12px;line-height:1.5;color:var(--muted)}
+
+/* marquee */
+.cx-mq{overflow:hidden;border-top:1px solid var(--rule2,var(--line2));border-bottom:1px solid var(--rule2,var(--line2));
+ background:var(--bg2,var(--card));position:relative}
+.cx-mq:before,.cx-mq:after{content:"";position:absolute;top:0;bottom:0;width:56px;z-index:2;pointer-events:none}
+.cx-mq:before{left:0;background:linear-gradient(90deg,var(--bg2,var(--card)),transparent)}
+.cx-mq:after{right:0;background:linear-gradient(270deg,var(--bg2,var(--card)),transparent)}
+.cx-mq .track{display:flex;width:max-content;animation:cxmq 42s linear infinite}
+.cx-mq:hover .track,.cx-mq:focus-within .track{animation-play-state:paused}
+.cx-mq .it{display:flex;align-items:center;gap:10px;padding:14px 22px;border-right:1px solid var(--line,var(--rule));
+ font:12px/1 var(--mono);color:var(--soft);white-space:nowrap}
+.cx-mq .it b{font-weight:600;color:var(--ink,var(--fg))}
+.cx-mq .it span{color:var(--muted)}
+@keyframes cxmq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.cx-mq .track{animation:none;overflow-x:auto}}
+
+/* carousel */
+.cx-cr{position:relative}
+.cx-cr .rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 12px;scrollbar-width:thin}
+.cx-cr .sl{flex:0 0 min(420px,86%);scroll-snap-align:start;border:1px solid var(--line2,var(--rule2));
+ background:var(--card,var(--bg2));padding:16px 17px}
+.cx-cr .sl .tag{display:inline-block;font:10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;
+ color:var(--brick,#8a2f1d);border:1px solid currentColor;padding:4px 7px;margin-bottom:10px}
+.cx-cr .sl pre{margin:9px 0 0;font:11.5px/1.55 var(--mono);color:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere}
+.cx-cr .sl p{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.cx-cr .nav{display:flex;gap:7px;justify-content:flex-end;margin-top:2px}
+.cx-cr .nav button{font:11px/1 var(--mono);padding:7px 11px;background:transparent;color:var(--soft);
+ border:1px solid var(--line2,var(--rule2));cursor:pointer}
+.cx-cr .nav button:hover{border-color:var(--accent);color:var(--accent)}
+
+/* card stack */
+.cx-stk{display:grid;gap:9px}
+.cx-stk .cd{border:1px solid var(--line2,var(--rule2));background:var(--card,var(--bg2));padding:16px 18px;
+ display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start;position:relative}
+.cx-stk .cd:hover{border-color:var(--accent)}
+.cx-stk .cd .nm{font:600 14px/1.35 var(--sans);margin:0 0 5px}
+.cx-stk .cd .nm code{font:12.5px/1 var(--mono);color:var(--accent)}
+.cx-stk .cd p{margin:0;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.cx-stk .cd .rt{text-align:right;font:11px/1.5 var(--mono);color:var(--muted);white-space:nowrap;min-width:84px}
+.cx-stk .cd .rt span{display:block;margin-top:3px}
+.cx-stk .cd .rt b{display:block;font:600 15px/1.2 var(--mono);color:var(--ink,var(--fg))}
+
+/* sticky pair + split scroll */
+.cx-pair{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:40px;align-items:start}
+.cx-pair.flip{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr)}
+.cx-stick{position:sticky;top:74px}
+.cx-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px;align-items:start}
+.cx-split .out{position:sticky;top:74px}
+
+/* glass: the one morphism, only ever over a live panel */
+.cx-glass{position:relative;border:1px solid var(--rule2,var(--line2));background:rgba(255,253,248,.55);
+ -webkit-backdrop-filter:blur(9px) saturate(1.1);backdrop-filter:blur(9px) saturate(1.1);box-shadow:0 1px 0 rgba(20,20,14,.06)}
+[data-theme="B"] .cx-glass{background:rgba(16,17,20,.55)}
+
+@media(max-width:900px){
+ .cx-bar{grid-template-columns:minmax(90px,1fr) minmax(0,2fr) 62px;gap:9px;padding:8px 11px}
+ .cx-tl{grid-auto-flow:row;border-top:none;border-left:1px solid var(--rule2,var(--line2));margin-left:6px}
+ .cx-tl .st{border-right:none;border-bottom:1px solid var(--line,var(--rule));padding:0 0 16px 18px}
+ .cx-tl .st:before{top:4px;left:-4px}
+ .cx-tl .st:last-child{border-bottom:none}
+ .cx-bento{grid-template-columns:repeat(2,1fr)}
+ .cx-bento .bt.w2{grid-column:span 2}
+ .cx-pair,.cx-pair.flip,.cx-split{grid-template-columns:1fr;gap:24px}
+ .cx-stick,.cx-split .out{position:static}
+ .cx-mx .c{padding:9px 6px;font-size:12px}
+ .cx-mx .h{padding:6px;font-size:9px}
+}
+
 </style>
 </head>
 <body>
@@ -211,7 +327,20 @@ MEDIUM   0.49  generic-secret-env .env:2
       default-branch HEAD, 2026-12-24). Each tool in its default configuration. Every finding checked by a person.</p>
     </div>
   </div>
-  <div class="tscroll"><table>
+  <div class="cx-pair"><div>
+<p class="note">Recall on the eight real findings: keyhawk reported all eight, gitleaks four, trufflehog's sample
+  contained one. <strong>Read the sample sizes.</strong> Eight findings is a small sample and the percentages are
+  indicative, not settled. The method, the corpus list, the exact commands and the labelled findings are in
+  bench/RESULTS.md, and the harness is in bench/run_bench.py so the run can be repeated.</p>
+  <div class="grid3" style="margin-top:26px;grid-template-columns:1fr">
+    <div class="cell"><h4>Why gitleaks lost 7</h4><p>Six of its seven false positives are the same
+      <code>SECRET_KEY = '192b9bdd…'</code> example repeated across Flask's documentation.</p></div>
+    <div class="cell"><h4>Why trufflehog lost 15</h4><p>Its verification step is its strength. Switched off, what
+      remains flags usernames, doc prose in five languages and a JSON slug.</p></div>
+    <div class="cell"><h4>What keyhawk suppresses</h4><p>Placeholder values, lines with example or sample wording,
+      documentation paths, and code expressions that only look like literals.</p></div>
+  </div></div>
+<div class="cx-stick"><div class="tscroll"><table>
     <thead><tr><th>Tool</th><th>Findings</th><th>Real</th><th>False</th><th>Precision</th></tr></thead>
     <tbody>
       <tr><td class="win">keyhawk 1.0.0</td><td class="num">8</td><td class="num">8</td><td class="num">0</td><td class="num win">8/8</td></tr>
@@ -219,19 +348,7 @@ MEDIUM   0.49  generic-secret-env .env:2
       <tr><td>trufflehog 3.101.0 <span class="mut">--no-verification</span></td><td class="num">98</td><td class="num">1 of a 16 sample</td><td class="num">15 of 16</td><td class="num">1/16 sampled</td></tr>
       <tr><td>detect-secrets</td><td class="num mut">did not complete</td><td class="num mut">-</td><td class="num mut">-</td><td class="num mut">-</td></tr>
     </tbody>
-  </table></div>
-  <p class="note">Recall on the eight real findings: keyhawk reported all eight, gitleaks four, trufflehog's sample
-  contained one. <strong>Read the sample sizes.</strong> Eight findings is a small sample and the percentages are
-  indicative, not settled. The method, the corpus list, the exact commands and the labelled findings are in
-  bench/RESULTS.md, and the harness is in bench/run_bench.py so the run can be repeated.</p>
-  <div class="grid3" style="margin-top:26px">
-    <div class="cell"><h4>Why gitleaks lost 7</h4><p>Six of its seven false positives are the same
-      <code>SECRET_KEY = '192b9bdd…'</code> example repeated across Flask's documentation.</p></div>
-    <div class="cell"><h4>Why trufflehog lost 15</h4><p>Its verification step is its strength. Switched off, what
-      remains flags usernames, doc prose in five languages and a JSON slug.</p></div>
-    <div class="cell"><h4>What keyhawk suppresses</h4><p>Placeholder values, lines with example or sample wording,
-      documentation paths, and code expressions that only look like literals.</p></div>
-  </div>
+  </table></div><div class="cx-fig"><div class="cx-bars"><div class="cx-bar"><span class="lbl">keyhawk</span><span class="trk"><i style="width:100.00%"></i></span><span class="val">8/8</span></div><div class="cx-bar"><span class="lbl">gitleaks</span><span class="trk"><i style="width:36.36%"></i></span><span class="val">4/11</span></div><div class="cx-bar"><span class="lbl">trufflehog</span><span class="trk"><i style="width:6.25%"></i></span><span class="val">1/16 sampled</span></div></div><span class="src">source: bench/RESULTS.md</span><span class="cap">precision = real findings / findings reported, on 1,500 files from six public repositories. The trufflehog bar is a 16-finding sample of its 98, not the whole set, so it is drawn short and labelled rather than extrapolated.</span></div></div></div>
 </div></section>
 
 <section id="scoring"><div class="wrap">
