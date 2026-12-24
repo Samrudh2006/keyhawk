@@ -1,0 +1,14 @@
+{
+  "_comment": "Hand judgements on the findings bench/run_public.py records. A page must read these rather than derive them; anything not listed here is unlabelled by definition.",
+  "labels": {
+    "pallets__flask/tests/test_apps/.env": {"label": "known-real", "reason": "a committed environment file with live-looking values; one of the findings the corpus is known for"},
+    "psf__requests/tests/certs/expired/ca/ca-private.key": {"label": "known-real", "reason": "a committed private key, expired, and still a real credential"},
+    "psf__requests/tests/certs/expired/server/server.key": {"label": "known-real", "reason": "a committed private key, expired, and still a real credential"},
+    "psf__requests/tests/certs/expired/server/server.pem": {"label": "known-real", "reason": "a committed certificate carrying its private key"},
+    "psf__requests/tests/certs/mtls/client/client.key": {"label": "known-real", "reason": "a committed private key for a mutual-TLS test client"},
+    "psf__requests/tests/certs/mtls/client/client.pem": {"label": "known-real", "reason": "a committed certificate carrying its private key"},
+    "psf__requests/tests/certs/valid/server/server.key": {"label": "known-real", "reason": "a committed private key, still valid"},
+    "psf__requests/tests/certs/valid/server/server.pem": {"label": "known-real", "reason": "a committed certificate carrying its private key"}
+  },
+  "unlabelled_reason": "not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence"
+}
