@@ -3,67 +3,83 @@
  "labels": {
   "pallets__flask/tests/test_apps/.env": {
    "label": "known-real",
-   "reason": "a committed environment file with live-looking values; one of the findings the corpus is known for"
+   "reason": "a committed environment file with live-looking values; one of the findings the corpus is known for",
+   "short": "known real"
   },
   "psf__requests/tests/certs/expired/ca/ca-private.key": {
    "label": "known-real",
-   "reason": "a committed private key, expired, and still a real credential"
+   "reason": "a committed private key, expired, and still a real credential",
+   "short": "known real"
   },
   "psf__requests/tests/certs/expired/server/server.key": {
    "label": "known-real",
-   "reason": "a committed private key, expired, and still a real credential"
+   "reason": "a committed private key, expired, and still a real credential",
+   "short": "known real"
   },
   "psf__requests/tests/certs/expired/server/server.pem": {
    "label": "known-real",
-   "reason": "a committed certificate carrying its private key"
+   "reason": "a committed certificate carrying its private key",
+   "short": "known real"
   },
   "psf__requests/tests/certs/mtls/client/client.key": {
    "label": "known-real",
-   "reason": "a committed private key for a mutual-TLS test client"
+   "reason": "a committed private key for a mutual-TLS test client",
+   "short": "known real"
   },
   "psf__requests/tests/certs/mtls/client/client.pem": {
    "label": "known-real",
-   "reason": "a committed certificate carrying its private key"
+   "reason": "a committed certificate carrying its private key",
+   "short": "known real"
   },
   "psf__requests/tests/certs/valid/server/server.key": {
    "label": "known-real",
-   "reason": "a committed private key, still valid"
+   "reason": "a committed private key, still valid",
+   "short": "known real"
   },
   "psf__requests/tests/certs/valid/server/server.pem": {
    "label": "known-real",
-   "reason": "a committed certificate carrying its private key"
+   "reason": "a committed certificate carrying its private key",
+   "short": "known real"
   },
   "axios__axios/tests/unit/adapters/key.pem": {
    "label": "known-real",
-   "reason": "a committed RSA private key used as a TLS test fixture: a real key, test-scoped, and the same category as the requests keys"
+   "reason": "a committed RSA private key used as a TLS test fixture: a real key, test-scoped, and the same category as the requests keys",
+   "short": "known real: test private key"
   },
   "axios__axios/tests/unit/adapters/cert.pem": {
    "label": "not-a-secret",
-   "reason": "a public certificate with no private key in the file; the key is the secret, a certificate is published by design"
+   "reason": "a public certificate with no private key in the file; the key is the secret, a certificate is published by design",
+   "short": "not a secret: public certificate, no private key"
   },
   "tiangolo__fastapi/docs_src/dependencies/tutorial013.py": {
    "label": "not-a-secret",
-   "reason": "a tutorial line pointing at localhost with postgres/postgres, the default credentials of a throwaway local database"
+   "reason": "a tutorial line pointing at localhost with postgres/postgres, the default credentials of a throwaway local database",
+   "short": "not a secret: documentation example, default local database credentials"
   },
   "tiangolo__fastapi/docs_src/dependencies/tutorial014.py": {
    "label": "not-a-secret",
-   "reason": "the same tutorial line in a second file, localhost with the default local credentials"
+   "reason": "the same tutorial line in a second file, localhost with the default local credentials",
+   "short": "not a secret: documentation example, default local database credentials"
   },
   "django__django/docs/topics/cache.txt": {
    "label": "not-a-secret",
-   "reason": "a documentation placeholder: the URL literally reads username:password"
+   "reason": "a documentation placeholder: the URL literally reads username:password",
+   "short": "not a secret: documentation placeholder that literally reads username:password"
   },
   "django__django/django/db/models/base.py": {
    "label": "false-positive",
-   "reason": "nothing secret-shaped at this location: the line is errors.setdefault(key, []) and the finding is on the variable name"
+   "reason": "nothing secret-shaped at this location: the line is errors.setdefault(key, []) and the finding is on the variable name",
+   "short": "false positive: nothing secret-shaped, the finding is on a variable name"
   },
   "django__django/django/template/base.py": {
    "label": "not-a-secret",
-   "reason": "a doctest example string: token = 'variable|default:\"Default value\"|date:\"Y-m-d\"'"
+   "reason": "a doctest example string: token = 'variable|default:\"Default value\"|date:\"Y-m-d\"'",
+   "short": "not a secret: doctest example string"
   },
   "django__django/django/views/decorators/debug.py": {
    "label": "not-a-secret",
-   "reason": "a docstring example showing how to read request.user.pass_word; there is no credential in it"
+   "reason": "a docstring example showing how to read request.user.pass_word; there is no credential in it",
+   "short": "not a secret: docstring example showing request.user.pass_word"
   }
  },
  "unlabelled_reason": "not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence",

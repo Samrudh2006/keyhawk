@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://samrudh2006.github.io/keyhawk/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="keyhawk - secret scanning that publishes its own error rate">
-<meta property="og:description" content="Seventeen findings on 11,428 files across six public repositories, eight of them known real and nine named by path. One line to install, no network calls.">
+<meta property="og:description" content="Seventeen findings on 11,428 files across six public repositories: ten real credentials, six that are not secrets at all and one false positive, each named by path. One line to install, no network calls.">
 <meta property="og:url" content="https://samrudh2006.github.io/keyhawk/">
 <meta property="og:image" content="https://samrudh2006.github.io/keyhawk/banner.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -161,6 +161,7 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
 .inv tr.grp th .mono{font-weight:400;color:inherit}
 .inv td.none{color:inherit;opacity:.85;font:12px/1.5 var(--mono);padding:6px 10px 12px}
 </style>
+<style>.sev{color:inherit;font:11px/1.6 var(--mono);letter-spacing:.08em;text-transform:uppercase}.jd b{font-weight:600}</style>
 </head><body>
 <div class="topbar"><div class="sys-wrap">
   <a class="brand" href="#main"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 3a5 5 0 0 0-4.6 7L4 15.4V20h4.6l5.4-5.4A5 5 0 1 0 14 3Z" fill="none" stroke="currentColor" stroke-width="2"/></svg><b>keyhawk</b></a>
@@ -180,7 +181,7 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
   </div>
   <div class="rail2">
     <div><b data-count>11,428</b><span>files scanned</span></div>
-    <div><b data-count>17</b><span>findings, 8 known real</span></div>
+    <div><b data-count>17</b><span>findings, 10 real</span></div>
     <div><b data-count>0</b><span>network calls</span></div>
     <div><b data-count>3.8+</b><span>python, no build</span></div>
   </div>
@@ -199,7 +200,7 @@ MEDIUM    0.49  generic-secret-env  .env:2            wJal...Q4aT (40 chars)
 <span class="g">6 findings in 2 files (4 critical, 1 high, 1 medium)</span>
 <span class="d">values redacted by default - nothing leaves the machine</span></pre>
     <p class="caveat"><b>This is one small tree, 24 Dec 2026, 13:59:02 UTC.</b> Three files with a committed .env and a
-    key. The benchmark figure comes from 11,428 files across six repositories at recorded HEADs, and seventeen findings with nine unlabelled is a small sample. Values
+    key. The benchmark figure comes from 11,428 files across six repositories at recorded HEADs, and seventeen findings judged one by one is a small sample. Values
     are redacted in the output itself, so the report can be pasted without leaking what it found.</p>
   </div>
 </div></section>
@@ -207,7 +208,7 @@ MEDIUM    0.49  generic-secret-env  .env:2            wJal...Q4aT (40 chars)
 <section id="limits"><div class="sys-wrap"><div class="sys-center">
   <p class="sys-kicker">what this does not claim</p>
   <h2 class="sys-h2">The error rate comes first, because it is the product.</h2>
-  <div class="limits"><ol data-mo="steps"><li><span class="n">01</span><p><b>Seventeen findings is a small sample.</b> Nine of them are unlabelled, so there is no precision figure to quote.</p></li><li><span class="n">02</span><p><b>The corpus is six public repositories at one commit each,</b> not a scan of the internet.</p></li><li><span class="n">03</span><p><b>detect-secrets did not complete in the harness,</b> so it has no row rather than a bad row.</p></li><li><span class="n">04</span><p><b>trufflehog was run with verification off</b> to keep the run offline and repeatable. That is a different tool from trufflehog with verification on, and it is labelled that way.</p></li><li><span class="n">05</span><p><b>keyhawk finds credentials in files.</b> It does not tell you whether they are still valid.</p></li></ol></div>
+  <div class="limits"><ol data-mo="steps"><li><span class="n">01</span><p><b>Seventeen findings is a small sample.</b> Ten are real, six are not secrets and one is a false positive, so the precision on this corpus is 10 of 17 and rests on seventeen judgements.</p></li><li><span class="n">02</span><p><b>The corpus is six public repositories at one commit each,</b> not a scan of the internet.</p></li><li><span class="n">03</span><p><b>detect-secrets did not complete in the harness,</b> so it has no row rather than a bad row.</p></li><li><span class="n">04</span><p><b>trufflehog was run with verification off</b> to keep the run offline and repeatable. That is a different tool from trufflehog with verification on, and it is labelled that way.</p></li><li><span class="n">05</span><p><b>keyhawk finds credentials in files.</b> It does not tell you whether they are still valid.</p></li></ol></div>
 </div></div></section>
 
 <section id="claims"><div class="sys-wrap">
@@ -217,7 +218,7 @@ MEDIUM    0.49  generic-secret-env  .env:2            wJal...Q4aT (40 chars)
     <thead><tr><th>claim</th><th>status</th><th>reason</th><th>proof</th></tr></thead>
     <tbody>
       <tr><td class="crit">Every finding it reports is a real secret</td><td><span class="st nm">not measured</span></td>
-        <td class="why">17 findings on 11,428 files: eight are committed keys and certs, nine are unlabelled and named by path.</td>
+        <td class="why">17 findings on 11,428 files: 10 are real credentials, 6 are not secrets at all, 1 is a false positive on a variable name. Every one is named below.</td>
         <td class="proof"><a href="https://github.com/Samrudh2006/keyhawk/blob/main/bench/RESULTS.md">bench/RESULTS.md</a></td></tr>
       <tr><td class="crit">It reports fewer false positives than other tools</td><td><span class="st nm">not measured</span></td>
         <td class="why">The other scanners cannot be run in the environment this page was measured in, so neither side of that comparison is repeatable. It comes back when both sides run from a recorded run.</td>
@@ -240,22 +241,21 @@ MEDIUM    0.49  generic-secret-env  .env:2            wJal...Q4aT (40 chars)
 
 <section class="insert sys-glow sys-glow--edge" id="bench"><div class="sys-wrap">
   <p class="sys-kicker">measured on the same corpus</p>
-  <h2>Seventeen findings, nine of them unlabelled, every one named.</h2>
+  <h2>Seventeen findings, every one opened and named.</h2>
   <p class="lede">11,428 files from six real public repositories (axios, django, express, fastapi, flask, requests),
   each cloned shallow at default-branch HEAD and its commit recorded. keyhawk in its default configuration.
   Re-run it with <span class="mono">python3 bench/run_public.py</span>.</p>
-  <table class="bench inv"><thead><tr><th>file</th><th>line</th><th>severity</th><th>judged</th></tr></thead><tbody><tr class="grp"><th colspan="4"><b>psf/requests</b> <span class="mono">76dfda3</span> &middot; 109 files &middot; 7 findings</th></tr><tr><td class="fp">tests/certs/expired/ca/ca-private.key</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd" title="a committed private key, expired, and still a real credential">known real</td></tr><tr><td class="fp">tests/certs/expired/server/server.key</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd" title="a committed private key, expired, and still a real credential">known real</td></tr><tr><td class="fp">tests/certs/expired/server/server.pem</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd" title="a committed certificate carrying its private key">known real</td></tr><tr><td class="fp">tests/certs/mtls/client/client.key</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd" title="a committed private key for a mutual-TLS test client">known real</td></tr><tr><td class="fp">tests/certs/mtls/client/client.pem</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd" title="a committed certificate carrying its private key">known real</td></tr><tr><td class="fp">tests/certs/valid/server/server.key</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd" title="a committed private key, still valid">known real</td></tr><tr><td class="fp">tests/certs/valid/server/server.pem</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd" title="a committed certificate carrying its private key">known real</td></tr><tr class="grp"><th colspan="4"><b>django/django</b> <span class="mono">bb4be85</span> &middot; 7,079 files &middot; 4 findings</th></tr><tr><td class="fp">docs/topics/cache.txt</td><td class="ln">208</td><td><span class="sev">critical</span></td><td class="jd" title="not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence">unlabelled</td></tr><tr><td class="fp">django/db/models/base.py</td><td class="ln">1601</td><td><span class="sev">medium</span></td><td class="jd" title="not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence">unlabelled</td></tr><tr><td class="fp">django/template/base.py</td><td class="ln">874</td><td><span class="sev">medium</span></td><td class="jd" title="not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence">unlabelled</td></tr><tr><td class="fp">django/views/decorators/debug.py</td><td class="ln">22</td><td><span class="sev">medium</span></td><td class="jd" title="not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence">unlabelled</td></tr><tr class="grp"><th colspan="4"><b>axios/axios</b> <span class="mono">c044b62</span> &middot; 524 files &middot; 3 findings</th></tr><tr><td class="fp">tests/unit/adapters/key.pem</td><td class="ln">1</td><td><span class="sev">critical</span></td><td class="jd" title="not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence">unlabelled</td></tr><tr><td class="fp">tests/unit/adapters/cert.pem</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd" title="not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence">unlabelled</td></tr><tr><td class="fp">tests/unit/adapters/key.pem</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd" title="not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence">unlabelled</td></tr><tr class="grp"><th colspan="4"><b>tiangolo/fastapi</b> <span class="mono">1144dfe</span> &middot; 3,279 files &middot; 2 findings</th></tr><tr><td class="fp">docs_src/dependencies/tutorial013.py</td><td class="ln">8</td><td><span class="sev">high</span></td><td class="jd" title="not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence">unlabelled</td></tr><tr><td class="fp">docs_src/dependencies/tutorial014.py</td><td class="ln">8</td><td><span class="sev">high</span></td><td class="jd" title="not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence">unlabelled</td></tr><tr class="grp"><th colspan="4"><b>pallets/flask</b> <span class="mono">49943b5</span> &middot; 227 files &middot; 1 finding</th></tr><tr><td class="fp">tests/test_apps/.env</td><td class="ln">&ndash;</td><td><span class="sev">high</span></td><td class="jd" title="a committed environment file with live-looking values; one of the findings the corpus is known for">known real</td></tr><tr class="grp"><th colspan="4"><b>expressjs/express</b> <span class="mono">43fca52</span> &middot; 210 files &middot; 0 findings</th></tr><tr><td colspan="4" class="none">no findings in 210 files</td></tr></tbody></table>
-  <p class="note"><b>Every row is a finding, grouped by the repository it came from.</b> The judged column comes from
-  the <span class="mono">judged</span> field in the run file, with its reason on hover. No rule id was recorded for
-  any of the seventeen, so the column that would have carried it carries severity instead. The run file records the judgement per finding, so the table has no precision column: nine of the seventeen are
-  unlabelled and no precision figure can be quoted from them. Source: <span class="mono">bench/results/public.json</span>, written by that command. The eight known real ones are
-  flask's <span class="mono">tests/test_apps/.env</span> and the seven keys and certs under psf/requests
-  <span class="mono">tests/certs</span>. The nine unlabelled ones are three in axios
-  <span class="mono">tests/unit/adapters</span> (key.pem twice, cert.pem), two fastapi tutorial files
-  (<span class="mono">docs_src/dependencies/tutorial013.py:8</span>, <span class="mono">tutorial014.py:8</span>) and four in django:
-  <span class="mono">docs/topics/cache.txt:208</span>, <span class="mono">db/models/base.py:1601</span>,
-  <span class="mono">template/base.py:874</span>, <span class="mono">views/decorators/debug.py:22</span>.
-  The django and fastapi hits read like documentation examples and have not been judged.</p>
+  <table class="bench inv"><thead><tr><th>file</th><th>line</th><th>severity</th><th>judged</th></tr></thead><tbody><tr class="grp"><th colspan="4"><b>psf/requests</b> <span class="mono">76dfda3</span> &middot; 109 files &middot; 7 findings</th></tr><tr><td class="fp">tests/certs/expired/ca/ca-private.key</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real</b></td></tr><tr><td class="fp">tests/certs/expired/server/server.key</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real</b></td></tr><tr><td class="fp">tests/certs/expired/server/server.pem</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real</b></td></tr><tr><td class="fp">tests/certs/mtls/client/client.key</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real</b></td></tr><tr><td class="fp">tests/certs/mtls/client/client.pem</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real</b></td></tr><tr><td class="fp">tests/certs/valid/server/server.key</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real</b></td></tr><tr><td class="fp">tests/certs/valid/server/server.pem</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real</b></td></tr><tr class="grp"><th colspan="4"><b>pallets/flask</b> <span class="mono">49943b5</span> &middot; 227 files &middot; 1 finding</th></tr><tr><td class="fp">tests/test_apps/.env</td><td class="ln">&ndash;</td><td><span class="sev">high</span></td><td class="jd"><b>known real</b></td></tr><tr class="grp"><th colspan="4"><b>axios/axios</b> <span class="mono">c044b62</span> &middot; 524 files &middot; 3 findings</th></tr><tr><td class="fp">tests/unit/adapters/key.pem</td><td class="ln">1</td><td><span class="sev">critical</span></td><td class="jd"><b>known real: test private key</b></td></tr><tr><td class="fp">tests/unit/adapters/cert.pem</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>not a secret: public certificate, no private key</b></td></tr><tr><td class="fp">tests/unit/adapters/key.pem</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real: test private key</b></td></tr><tr class="grp"><th colspan="4"><b>tiangolo/fastapi</b> <span class="mono">1144dfe</span> &middot; 3,279 files &middot; 2 findings</th></tr><tr><td class="fp">docs_src/dependencies/tutorial013.py</td><td class="ln">8</td><td><span class="sev">high</span></td><td class="jd"><b>not a secret: documentation example, default local database credentials</b></td></tr><tr><td class="fp">docs_src/dependencies/tutorial014.py</td><td class="ln">8</td><td><span class="sev">high</span></td><td class="jd"><b>not a secret: documentation example, default local database credentials</b></td></tr><tr class="grp"><th colspan="4"><b>django/django</b> <span class="mono">bb4be85</span> &middot; 7,079 files &middot; 4 findings</th></tr><tr><td class="fp">docs/topics/cache.txt</td><td class="ln">208</td><td><span class="sev">critical</span></td><td class="jd"><b>not a secret: documentation placeholder that literally reads username:password</b></td></tr><tr><td class="fp">django/db/models/base.py</td><td class="ln">1601</td><td><span class="sev">medium</span></td><td class="jd"><b>false positive: nothing secret-shaped, the finding is on a variable name</b></td></tr><tr><td class="fp">django/template/base.py</td><td class="ln">874</td><td><span class="sev">medium</span></td><td class="jd"><b>not a secret: doctest example string</b></td></tr><tr><td class="fp">django/views/decorators/debug.py</td><td class="ln">22</td><td><span class="sev">medium</span></td><td class="jd"><b>not a secret: docstring example showing request.user.pass_word</b></td></tr></tbody></table>
+  <p class="note"><b>Every row is a finding, grouped by the repository it came from, and every one was opened
+  at the recorded commit rather than judged by its path.</b> Ten are real credentials: the committed
+  <span class="mono">.env</span> in flask, the seven keys and certs under psf/requests
+  <span class="mono">tests/certs</span>, and two in axios's TLS test fixtures. Six are not secrets at all: a public
+  certificate with no private key, two FastAPI tutorial lines carrying the default credentials of a throwaway local
+  database, a Django documentation placeholder whose URL literally reads <span class="mono">username:password</span>,
+  a doctest example string and a docstring example. One is a false positive:
+  <span class="mono">django/db/models/base.py:1601</span> is <span class="mono">errors.setdefault(key, [])</span> and the
+  finding is on the variable name. Precision on this corpus is 10 of 17, and the seven that are not credentials are
+  named rather than folded into a rate. No rule id was recorded for any of the seventeen in this run, so the column beside the line number carries severity instead.</p>
   <p class="note" style="margin-top:var(--sp-3)"><b>Latest entry: 2026-12-25</b> &middot; keyhawk 1.0.0, 17 findings on
   11,428 files at recorded HEADs. An earlier version of this table said eight findings on a smaller set, every one
   labelled by hand, and put two other scanners beside them. bench/results/public.json records only keyhawk, so no run
@@ -293,7 +293,7 @@ MEDIUM    0.49  generic-secret-env  .env:2            wJal...Q4aT (40 chars)
   <div class="fwrap">
     <aside>
       <div class="sys-card sys-card--claim">
-        <blockquote>Seventeen findings on 11,428 files is a small sample, and nine of them are unlabelled. A larger corpus and a judgement on each finding are the next step.</blockquote>
+        <blockquote>Seventeen findings on 11,428 files is a small sample. Every one is judged, and the six that are not secrets are named. A larger corpus is the next step.</blockquote>
         <cite>bench/RESULTS.md &middot; what this does and does not show</cite>
       </div>
     </aside>
@@ -310,7 +310,7 @@ MEDIUM    0.49  generic-secret-env  .env:2            wJal...Q4aT (40 chars)
     <table>
       <thead><tr><th>check</th><th>result</th><th>what it costs</th></tr></thead>
       <tbody>
-        <tr><td>keyhawk, 11,428 files</td><td>17 findings, 8 known real</td><td class="cost">nine are unlabelled; the four django and fastapi hits read like documentation examples and have not been judged</td></tr>
+        <tr><td>keyhawk, 11,428 files</td><td>17 findings, 10 real</td><td class="cost">six are not secrets (a public certificate, two tutorial lines, a documentation placeholder, a doctest and a docstring) and one is a false positive on a variable name</td></tr>
         <tr><td>recall</td><td>not measured</td><td class="cost">a secret no tool found is invisible to this method; there is no recall number to quote</td></tr>
       </tbody>
     </table>
@@ -323,9 +323,9 @@ MEDIUM    0.49  generic-secret-env  .env:2            wJal...Q4aT (40 chars)
   </div>
   <p class="sys-kicker" style="margin-top:var(--sp-7)">the one number</p>
   <div class="fig sys-glow">
-    <div class="big" data-count>17<span>findings on 11,428 files, 8 of them known real</span></div>
+    <div class="big" data-count>17<span>findings on 11,428 files, 10 of them real</span></div>
     <div class="bars">
-      <div class="bar"><span class="lbl">keyhawk &middot; 8 of 17 known real</span><span class="trk"><i data-bar="47"></i></span><span class="val">8/17</span></div>
+      <div class="bar"><span class="lbl">keyhawk &middot; 10 of 17 real</span><span class="trk"><i data-bar="59"></i></span><span class="val">10/17</span></div>
   </div>
 </div></section>
 

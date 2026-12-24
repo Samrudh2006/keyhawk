@@ -7,13 +7,24 @@ below shallow at their default-branch HEAD, records each commit, scans with keyh
 default configuration and writes every finding as a path and line.
 
 The run recorded in `bench/results/public.json`: **17 findings on 11,428 files** across the
-six repositories. Eight are the committed keys and certs this corpus is known for
-(flask's `tests/test_apps/.env` and the seven under psf/requests `tests/certs`). Nine are
-unlabelled: three in axios `tests/unit/adapters` (key.pem twice, cert.pem), two fastapi
-tutorial files (`docs_src/dependencies/tutorial013.py:8`, `tutorial014.py:8`), and four in
-django (`docs/topics/cache.txt:208`, `db/models/base.py:1601`, `template/base.py:874`,
-`views/decorators/debug.py:22`). The django and fastapi hits read like documentation
-examples and have not been judged.
+six repositories, every one opened at the recorded commit and judged, with the judgement and
+its reason in `bench/labels.json`.
+
+**10 are real credentials**: flask's `tests/test_apps/.env`, the seven keys and certs under
+psf/requests `tests/certs`, and two in axios `tests/unit/adapters` (`key.pem` twice).
+
+**6 are not secrets at all**: axios `cert.pem` (a public certificate with no private key in
+the file), fastapi `docs_src/dependencies/tutorial013.py:8` and `tutorial014.py:8` (the same
+tutorial line, default credentials for a throwaway local database), django
+`docs/topics/cache.txt:208` (a documentation placeholder whose URL literally reads
+`username:password`), `django/template/base.py:874` (a doctest example string) and
+`django/views/decorators/debug.py:22` (a docstring example showing `request.user.pass_word`).
+
+**1 is a false positive**: `django/db/models/base.py:1601` is `errors.setdefault(key, [])`
+and the finding is on the variable name.
+
+Precision on this corpus is therefore 10 of 17, and the seven findings that are not
+credentials are named rather than folded into a rate.
 
 What this file no longer claims: a precision figure for keyhawk on this corpus, and any
 comparison against gitleaks, trufflehog, detect-secrets or noseyparker. The comparison
