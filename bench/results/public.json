@@ -1,5 +1,6 @@
 {
   "cloned_at_head": true,
+  "labels_source": "bench/labels.json",
   "repos": [
     {
       "commit": "49943b5a94413a530761350f04e896f76e8d620e",
@@ -7,6 +8,8 @@
       "finding_count": 1,
       "findings": [
         {
+          "judged": "known-real",
+          "judged_reason": "a committed environment file with live-looking values; one of the findings the corpus is known for",
           "line": 0,
           "path": "tests/test_apps/.env",
           "rule": null,
@@ -21,42 +24,56 @@
       "finding_count": 7,
       "findings": [
         {
+          "judged": "known-real",
+          "judged_reason": "a committed private key, expired, and still a real credential",
           "line": 0,
           "path": "tests/certs/expired/ca/ca-private.key",
           "rule": null,
           "severity": "critical"
         },
         {
+          "judged": "known-real",
+          "judged_reason": "a committed private key, expired, and still a real credential",
           "line": 0,
           "path": "tests/certs/expired/server/server.key",
           "rule": null,
           "severity": "critical"
         },
         {
+          "judged": "known-real",
+          "judged_reason": "a committed certificate carrying its private key",
           "line": 0,
           "path": "tests/certs/expired/server/server.pem",
           "rule": null,
           "severity": "critical"
         },
         {
+          "judged": "known-real",
+          "judged_reason": "a committed private key for a mutual-TLS test client",
           "line": 0,
           "path": "tests/certs/mtls/client/client.key",
           "rule": null,
           "severity": "critical"
         },
         {
+          "judged": "known-real",
+          "judged_reason": "a committed certificate carrying its private key",
           "line": 0,
           "path": "tests/certs/mtls/client/client.pem",
           "rule": null,
           "severity": "critical"
         },
         {
+          "judged": "known-real",
+          "judged_reason": "a committed private key, still valid",
           "line": 0,
           "path": "tests/certs/valid/server/server.key",
           "rule": null,
           "severity": "critical"
         },
         {
+          "judged": "known-real",
+          "judged_reason": "a committed certificate carrying its private key",
           "line": 0,
           "path": "tests/certs/valid/server/server.pem",
           "rule": null,
@@ -78,18 +95,24 @@
       "finding_count": 3,
       "findings": [
         {
+          "judged": "unlabelled",
+          "judged_reason": "not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence",
           "line": 1,
           "path": "tests/unit/adapters/key.pem",
           "rule": null,
           "severity": "critical"
         },
         {
+          "judged": "unlabelled",
+          "judged_reason": "not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence",
           "line": 0,
           "path": "tests/unit/adapters/cert.pem",
           "rule": null,
           "severity": "critical"
         },
         {
+          "judged": "unlabelled",
+          "judged_reason": "not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence",
           "line": 0,
           "path": "tests/unit/adapters/key.pem",
           "rule": null,
@@ -104,12 +127,16 @@
       "finding_count": 2,
       "findings": [
         {
+          "judged": "unlabelled",
+          "judged_reason": "not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence",
           "line": 8,
           "path": "docs_src/dependencies/tutorial013.py",
           "rule": null,
           "severity": "high"
         },
         {
+          "judged": "unlabelled",
+          "judged_reason": "not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence",
           "line": 8,
           "path": "docs_src/dependencies/tutorial014.py",
           "rule": null,
@@ -124,24 +151,32 @@
       "finding_count": 4,
       "findings": [
         {
+          "judged": "unlabelled",
+          "judged_reason": "not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence",
           "line": 208,
           "path": "docs/topics/cache.txt",
           "rule": null,
           "severity": "critical"
         },
         {
+          "judged": "unlabelled",
+          "judged_reason": "not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence",
           "line": 1601,
           "path": "django/db/models/base.py",
           "rule": null,
           "severity": "medium"
         },
         {
+          "judged": "unlabelled",
+          "judged_reason": "not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence",
           "line": 874,
           "path": "django/template/base.py",
           "rule": null,
           "severity": "medium"
         },
         {
+          "judged": "unlabelled",
+          "judged_reason": "not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence",
           "line": 22,
           "path": "django/views/decorators/debug.py",
           "rule": null,
@@ -151,6 +186,7 @@
       "repo": "django/django"
     }
   ],
+  "rule_note": "keyhawk's JSON report carries no rule id, so .rule is null on every finding",
   "tools": [
     "keyhawk"
   ],

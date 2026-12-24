@@ -50,6 +50,21 @@ def keyhawk_findings(corpus: str) -> list:
              "severity": f.get("severity")} for f in data.get("findings", [])]
 
 
+def apply_labels(findings: list, labels: dict, unlabelled_reason: str) -> None:
+    """Record the hand judgement with its reason, so a page reads it instead of guessing."""
+    for f in findings:
+        key = f"{f['path'].split('/')[0]}/{f['path']}" if False else f["path"]
+        hit = None
+        for k, v in labels.items():
+            if k.split("/", 1)[1] == f["path"]:
+                hit = v
+                break
+        if hit:
+            f["judged"], f["judged_reason"] = hit["label"], hit["reason"]
+        else:
+            f["judged"], f["judged_reason"] = "unlabelled", unlabelled_reason
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
@@ -57,8 +72,11 @@ def main() -> int:
     ap.add_argument("--keep", action="store_true", help="keep the clones for inspection")
     args = ap.parse_args()
 
+    labels = json.load(open(os.path.join(HERE, "bench", "labels.json")))
     root = tempfile.mkdtemp(prefix="keyhawk-public-")
-    result = {"cloned_at_head": True, "repos": [], "tools": ["keyhawk"]}
+    result = {"cloned_at_head": True, "repos": [], "tools": ["keyhawk"],
+              "rule_note": "keyhawk's JSON report carries no rule id, so .rule is null on every finding",
+              "labels_source": "bench/labels.json"}
     try:
         for name in args.repos.split(","):
             name = name.strip()
@@ -73,6 +91,7 @@ def main() -> int:
             files = [os.path.join(dp, f) for dp, _, fs in os.walk(dest) for f in fs
                      if ".git" not in dp]
             findings = keyhawk_findings(dest)
+            apply_labels(findings, labels.get("labels", {}), labels.get("unlabelled_reason", ""))
             result["repos"].append({
                 "repo": name, "commit": commit, "files": len(files),
                 "findings": findings, "finding_count": len(findings),
