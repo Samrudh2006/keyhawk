@@ -197,15 +197,15 @@
    the carousel controls, they just move without animation.
    --------------------------------------------------------------------------- */
 (function () {
-  /* 10. carousel: native scroll, one control per direction, a progress hairline.
-     No autoplay: a carousel that moves on its own takes the reader's place away. */
+  /* 10. carousel: native scroll, auto-advance every 5.5 s, dots for position.
+     No arrow buttons. It pauses on hover and on keyboard focus, never runs under
+     prefers-reduced-motion, and the first card is in place before anything moves. */
   var cars = document.querySelectorAll('[data-car]');
+  var reduceQ = window.matchMedia('(prefers-reduced-motion: reduce)');
   for (var ci = 0; ci < cars.length; ci++) {
     (function (car) {
       var track = car.querySelector('.track');
-      var prev = car.querySelector('[data-car-prev]');
-      var next = car.querySelector('[data-car-next]');
-      var prog = car.querySelector('.prog i');
+      var dotwrap = car.querySelector('.dots');
       if (!track) return;
       function step() {
         var first = track.firstElementChild;
@@ -213,22 +213,64 @@
         var gap = parseFloat(getComputedStyle(track).columnGap || '16') || 16;
         return first.getBoundingClientRect().width + gap;
       }
-      function sync() {
-        var max = track.scrollWidth - track.clientWidth;
-        var x = track.scrollLeft;
-        if (prev) prev.disabled = x <= 2;
-        if (next) next.disabled = x >= max - 2;
-        if (prog) {
-          var frac = track.clientWidth / track.scrollWidth;
-          var room = 1 - frac;
-          prog.style.width = (frac * 100) + '%';
-          prog.style.transform = 'translateX(' + (max > 0 ? (x / max) * (room / frac) * 100 : 0) + '%)';
+      var per = 1;
+      var pages = 1;
+      var dots = [];
+      function build() {
+        if (!dotwrap) return;
+        var st = step();
+        per = Math.max(1, Math.round((track.clientWidth + 1) / st));
+        pages = Math.max(1, track.children.length - per + 1);
+        dotwrap.innerHTML = '';
+        dots = [];
+        for (var i = 0; i < pages; i++) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.setAttribute('aria-label', 'position ' + (i + 1) + ' of ' + pages);
+          b.addEventListener('click', (function (n) {
+            return function () { go(n); hold(); };
+          })(i));
+          dotwrap.appendChild(b);
+          dots.push(b);
         }
       }
-      if (prev) prev.addEventListener('click', function () { track.scrollLeft -= step(); });
-      if (next) next.addEventListener('click', function () { track.scrollLeft += step(); });
+      function at() {
+        var st = step();
+        return st > 0 ? Math.round(track.scrollLeft / st) : 0;
+      }
+      function sync() {
+        var i = Math.min(at(), pages - 1);
+        for (var k = 0; k < dots.length; k++) {
+          dots[k].setAttribute('aria-current', k === i ? 'true' : 'false');
+        }
+      }
+      function go(i) {
+        var st = step();
+        track.scrollTo({ left: Math.max(0, i) * st, behavior: reduceQ.matches ? 'auto' : 'smooth' });
+      }
+      var paused = false;
+      var held = 0;
+      function hold() { held = Date.now(); }
+      function canRun() {
+        return !reduceQ.matches && !paused && !document.hidden && (Date.now() - held > 9000);
+      }
+      var timer = setInterval(function () {
+        if (!canRun()) return;
+        var next = at() + 1;
+        if (next > pages - 1) next = 0;
+        go(next);
+      }, 5500);
+      car.addEventListener('pointerenter', function () { paused = true; });
+      car.addEventListener('pointerleave', function () { paused = false; });
+      car.addEventListener('focusin', function () { paused = true; });
+      car.addEventListener('focusout', function () { paused = false; });
       track.addEventListener('scroll', sync, { passive: true });
-      window.addEventListener('resize', sync);
+      track.addEventListener('pointerdown', hold, { passive: true });
+      window.addEventListener('resize', function () { build(); sync(); });
+      if (reduceQ.addEventListener) {
+        reduceQ.addEventListener('change', function () { if (reduceQ.matches) clearInterval(timer); });
+      }
+      build();
       sync();
     })(cars[ci]);
   }
