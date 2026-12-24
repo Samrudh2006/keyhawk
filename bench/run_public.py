@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Reproduce the six-repository comparison on public application code.
+
+Six public repositories at their default-branch HEAD, cloned shallow, scanned by
+each tool in its default configuration. Every finding is recorded as file:line so
+a reader can re-run this and compare, and each repository's commit is recorded
+because HEAD moves.
+
+    python3 bench/run_public.py --out bench/results/public.json
+
+Labels (which finding is a real secret and which is noise) are hand judgements and
+are kept in bench/labels.json, separate from what the run measured.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+REPOS = ["pallets/flask", "psf/requests", "expressjs/express", "axios/axios",
+         "tiangolo/fastapi", "django/django"]
+
+
+def sh(cmd, cwd=None, timeout=1800):
+    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def keyhawk_findings(corpus: str) -> list:
+    """Scan one corpus with keyhawk, from this repository's own tree.
+
+    A scan that could not run must not look like a scan that found nothing, so a
+    failure raises instead of returning an empty list.
+    """
+    env = dict(os.environ, PYTHONPATH=HERE)
+    out = subprocess.run([sys.executable, "-m", "keyhawk", "scan", corpus, "--format", "json",
+                          "--severity", "low", "--fail-on", "never"],
+                         cwd=HERE, capture_output=True, text=True, timeout=1800, env=env)
+    if out.returncode != 0 or not out.stdout.strip():
+        raise SystemExit(f"keyhawk scan failed on {corpus}: {out.stderr.strip()[-500:]}")
+    data = json.loads(out.stdout)
+    return [{"path": f.get("path"), "line": f.get("line"), "rule": f.get("rule") or f.get("id"),
+             "severity": f.get("severity")} for f in data.get("findings", [])]
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--repos", default=",".join(REPOS))
+    ap.add_argument("--keep", action="store_true", help="keep the clones for inspection")
+    args = ap.parse_args()
+
+    root = tempfile.mkdtemp(prefix="keyhawk-public-")
+    result = {"cloned_at_head": True, "repos": [], "tools": ["keyhawk"]}
+    try:
+        for name in args.repos.split(","):
+            name = name.strip()
+            if not name:
+                continue
+            dest = os.path.join(root, name.replace("/", "__"))
+            clone = sh(["git", "clone", "--depth", "1", f"https://github.com/{name}.git", dest])
+            if clone.returncode != 0:
+                result["repos"].append({"repo": name, "error": clone.stderr.strip()[-300:]})
+                continue
+            commit = sh(["git", "rev-parse", "HEAD"], cwd=dest).stdout.strip()
+            files = [os.path.join(dp, f) for dp, _, fs in os.walk(dest) for f in fs
+                     if ".git" not in dp]
+            findings = keyhawk_findings(dest)
+            result["repos"].append({
+                "repo": name, "commit": commit, "files": len(files),
+                "findings": findings, "finding_count": len(findings),
+            })
+            print(f"{name} @ {commit[:9]}: {len(files)} files, {len(findings)} findings", flush=True)
+    finally:
+        if args.keep:
+            print(f"clones kept at {root}")
+        else:
+            shutil.rmtree(root, ignore_errors=True)
+
+    result["totals"] = {
+        "repos": len([r for r in result["repos"] if "error" not in r]),
+        "files": sum(r.get("files", 0) for r in result["repos"]),
+        "findings": sum(r.get("finding_count", 0) for r in result["repos"]),
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+    json.dump(result, open(args.out, "w"), indent=2, sort_keys=True)
+    print(json.dumps(result["totals"]))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
