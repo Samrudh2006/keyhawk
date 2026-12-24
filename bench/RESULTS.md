@@ -1,3 +1,30 @@
+# keyhawk on public application code
+
+## Reproduced, 2026-12-25
+
+`python3 bench/run_public.py --out bench/results/public.json` clones the six repositories
+below shallow at their default-branch HEAD, records each commit, scans with keyhawk in its
+default configuration and writes every finding as a path and line.
+
+The run recorded in `bench/results/public.json`: **17 findings on 11,428 files** across the
+six repositories. Eight are the committed keys and certs this corpus is known for
+(flask's `tests/test_apps/.env` and the seven under psf/requests `tests/certs`). Nine are
+unlabelled: three in axios `tests/unit/adapters` (key.pem twice, cert.pem), two fastapi
+tutorial files (`docs_src/dependencies/tutorial013.py:8`, `tutorial014.py:8`), and four in
+django (`docs/topics/cache.txt:208`, `db/models/base.py:1601`, `template/base.py:874`,
+`views/decorators/debug.py:22`). The django and fastapi hits read like documentation
+examples and have not been judged.
+
+What this file no longer claims: a precision figure for keyhawk on this corpus, and any
+comparison against gitleaks, trufflehog, detect-secrets or noseyparker. The comparison
+below came from a run on 2026-12-24 that left no harness and no result file in the
+repository, counted 1,500 files by a filtering rule it did not record, and used scanners
+that are not installed in the environment this page is measured in. It is kept for the
+record and is not reproducible. It comes back when both sides run the same way on the same
+day.
+
+---
+
 # Measured accuracy, 2026-12-24
 
 This file is the evidence behind the numbers in the README. Re-run it yourself with
