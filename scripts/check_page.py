@@ -21,7 +21,9 @@ PAGE = os.path.join(ROOT, "docs", "index.html")
 RESULTS = os.path.join(ROOT, "bench", "results", "public.json")
 
 # Claims the recorded run does not support, in every form they took on this page.
-FORBIDDEN = ["8 of 8", "4 of 11", "15 of 16", "1,500-file", "eight findings on 1,500"]
+FORBIDDEN = ["8 of 8", "4 of 11", "15 of 16", "1,500-file", "eight findings on 1,500",
+             "9 unlabelled", "nine are unlabelled", "8 known real", "8 of 17",
+             "0 false positives", "zero false positives"]
 # A tool name may appear only where the page describes that tool, never beside a
 # number attributed to it.
 TOOLS = ["gitleaks", "trufflehog", "detect-secrets", "noseyparker"]
@@ -47,6 +49,26 @@ def main() -> int:
         checks += 1
         if text not in page:
             failures.append(f"page is missing {text!r} ({why})")
+
+    # The total is made of a breakdown, and the page states it: the counts it prints
+    # must be the counts the run file's judged field produces.
+    from collections import Counter
+    counts = Counter(f.get("judged") for r in data["repos"] for f in r["findings"])
+    words = {1: "One", 6: "Six", 7: "Seven", 8: "Eight", 9: "Nine", 10: "Ten", 11: "Eleven"}
+    breakdown = [
+        (counts["known-real"], f"{counts['known-real']} are real", "real credentials"),
+        (counts["not-a-secret"], f"{words.get(counts['not-a-secret'], counts['not-a-secret'])} are not secrets",
+         "findings that are not secrets"),
+        (counts["false-positive"], f"{words.get(counts['false-positive'], counts['false-positive'])} is a false positive",
+         "false positives"),
+    ]
+    for count, phrase, what in breakdown:
+        checks += 1
+        if phrase not in page:
+            failures.append(f"page does not state the run's {what} as {phrase!r}")
+    checks += 1
+    if sum(counts.values()) != totals["findings"]:
+        failures.append("the judged labels do not account for every finding")
 
     for text in FORBIDDEN:
         checks += 1
