@@ -70,6 +70,32 @@ trufflehog's sample contained one.
 method, the corpus list, the exact commands and the labelled findings are in [`bench/RESULTS.md`](bench/RESULTS.md),
 and the harness is in [`bench/run_bench.py`](bench/run_bench.py) so you can re-run it and get your own numbers.
 
+## Rebuild the measurement
+
+```bash
+# 1. the corpus: six public repositories at default-branch HEAD, shallow-cloned
+mkdir -p corpus/real && cd corpus/real
+for r in pallets/flask psf/requests expressjs/express axios/axios tiangolo/fastapi django/django; do
+  git clone --depth 1 "https://github.com/$r" "$(basename $r)"
+done
+cd ../..
+
+# 2. the truth labels, then the run
+python3 bench/run_bench.py --corpus corpus/real --index /path/to/creddata_index.json \
+    --bin /path/to/tool/binaries --out bench/results
+```
+
+`bench/run_bench.py` scans the same tree once with each tool in its default configuration, normalises every
+output to `(file, line)` pairs, and scores it against the label index: a tool is credited with a label when it
+reports a finding on that exact file and line. The index is a JSON array of
+`{"repo_id": ..., "labels": [{"path": ..., "line": ..., "gt": "T" | "F"}]}`, taken from CredData's own
+line-level labels (Samsung Research, `creddata` on GitHub).
+
+One honest gap: that label index was built in a scratch directory and the conversion script is not in this
+repository, so step 2 needs an index you build or supply. The scoring code, the corpus list and the tool
+invocations are all here; the labels are the one input you have to bring. Pass `--tools keyhawk` to score
+keyhawk alone, which needs no third-party binaries.
+
 | Why the other tools score the way they do | |
 | --- | --- |
 | gitleaks | Six of its seven false positives are the same `SECRET_KEY = '192b9bdd...'` example repeated across Flask's documentation. |
