@@ -6,7 +6,7 @@
   --muted:#BCC5B7;
   --line:#2C3A32;
   --line2:#3D5045;
-  --accent:#B96E42;
+  --accent:#DE9B6C;
   --accent-ink:#CE9E7E;
   --display:'Archivo',system-ui,sans-serif;
   --sans:'Archivo',system-ui,sans-serif;
@@ -14,3 +14,10 @@
 }
 
 :root{ --ok:#9CCBAA; --bad:#EFB7A4; }
+
+/* dark mode: keyhawk's ink ground is already its night; the toggle gives it the
+   bone-paper variant instead, drawn from the same clay family. */
+html[data-theme="dark"]{ --glow-a:.10; --glow:185,110,66;
+  --paper:#0F1613; --card:#16201B; --ink:#F0EADC; --soft:#DCD6C6; --muted:#B4BDAF;
+  --line:#243029; --line2:#33443A; --accent:#D08758; --accent-ink:#EDBE97;
+  --ok:#9CCBAA; --bad:#EFB7A4; }
