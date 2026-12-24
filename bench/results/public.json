@@ -95,24 +95,24 @@
       "finding_count": 3,
       "findings": [
         {
-          "judged": "unlabelled",
-          "judged_reason": "not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence",
+          "judged": "known-real",
+          "judged_reason": "a committed RSA private key used as a TLS test fixture: a real key, test-scoped, and the same category as the requests keys",
           "line": 1,
           "path": "tests/unit/adapters/key.pem",
           "rule": null,
           "severity": "critical"
         },
         {
-          "judged": "unlabelled",
-          "judged_reason": "not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence",
+          "judged": "not-a-secret",
+          "judged_reason": "a public certificate with no private key in the file; the key is the secret, a certificate is published by design",
           "line": 0,
           "path": "tests/unit/adapters/cert.pem",
           "rule": null,
           "severity": "critical"
         },
         {
-          "judged": "unlabelled",
-          "judged_reason": "not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence",
+          "judged": "known-real",
+          "judged_reason": "a committed RSA private key used as a TLS test fixture: a real key, test-scoped, and the same category as the requests keys",
           "line": 0,
           "path": "tests/unit/adapters/key.pem",
           "rule": null,
@@ -127,16 +127,16 @@
       "finding_count": 2,
       "findings": [
         {
-          "judged": "unlabelled",
-          "judged_reason": "not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence",
+          "judged": "not-a-secret",
+          "judged_reason": "a tutorial line pointing at localhost with postgres/postgres, the default credentials of a throwaway local database",
           "line": 8,
           "path": "docs_src/dependencies/tutorial013.py",
           "rule": null,
           "severity": "high"
         },
         {
-          "judged": "unlabelled",
-          "judged_reason": "not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence",
+          "judged": "not-a-secret",
+          "judged_reason": "the same tutorial line in a second file, localhost with the default local credentials",
           "line": 8,
           "path": "docs_src/dependencies/tutorial014.py",
           "rule": null,
@@ -151,32 +151,32 @@
       "finding_count": 4,
       "findings": [
         {
-          "judged": "unlabelled",
-          "judged_reason": "not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence",
+          "judged": "not-a-secret",
+          "judged_reason": "a documentation placeholder: the URL literally reads username:password",
           "line": 208,
           "path": "docs/topics/cache.txt",
           "rule": null,
           "severity": "critical"
         },
         {
-          "judged": "unlabelled",
-          "judged_reason": "not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence",
+          "judged": "false-positive",
+          "judged_reason": "nothing secret-shaped at this location: the line is errors.setdefault(key, []) and the finding is on the variable name",
           "line": 1601,
           "path": "django/db/models/base.py",
           "rule": null,
           "severity": "medium"
         },
         {
-          "judged": "unlabelled",
-          "judged_reason": "not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence",
+          "judged": "not-a-secret",
+          "judged_reason": "a doctest example string: token = 'variable|default:\"Default value\"|date:\"Y-m-d\"'",
           "line": 874,
           "path": "django/template/base.py",
           "rule": null,
           "severity": "medium"
         },
         {
-          "judged": "unlabelled",
-          "judged_reason": "not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence",
+          "judged": "not-a-secret",
+          "judged_reason": "a docstring example showing how to read request.user.pass_word; there is no credential in it",
           "line": 22,
           "path": "django/views/decorators/debug.py",
           "rule": null,
