@@ -186,7 +186,7 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
     <div><b data-count>3.8+</b><span>python, no build</span></div>
   </div>
   <div class="term sys-glow sys-glow--edge">
-    <div class="bar"><span>keyhawk scan /tmp/kwsample &middot; real run</span><span>3 files &middot; 6 findings</span></div>
+    <div class="bar"><span>keyhawk scan ./sample &middot; captured output</span><span>3 files &middot; 6 findings</span></div>
     <pre data-mo="type" class="wide-only"><span class="c">$ keyhawk scan /tmp/kwsample</span>
 SEVERITY  CONF  RULE                LOCATION          VALUE
 --------  ----  ------------------  ----------------  ----------------------
@@ -200,7 +200,8 @@ MEDIUM    0.49  generic-secret-env  .env:2            wJal...Q4aT (40 chars)
 <span class="g">6 findings in 2 files (4 critical, 1 high, 1 medium)</span>
 <span class="d">values redacted by default - nothing leaves the machine</span></pre>
     <p class="caveat"><b>This is one small tree, 24 Dec 2026, 13:59:02 UTC.</b> Three files with a committed .env and a
-    key. The benchmark figure comes from 11,428 files across six repositories at recorded HEADs, and seventeen findings judged one by one is a small sample. Values
+    key. The tree is not part of this repository, so the output above is a capture from that run and not something a
+    reader can reproduce from the source; every figure this page measures comes from bench/results/public.json. The benchmark figure comes from 11,428 files across six repositories at recorded HEADs, and seventeen findings judged one by one is a small sample. Values
     are redacted in the output itself, so the report can be pasted without leaking what it found.</p>
   </div>
 </div></section>

@@ -54,5 +54,15 @@ class PageNumberTests(unittest.TestCase):
         self.assert_fails(self.page.replace("the one number", "the one number 412", 1), "412")
 
 
+    def test_the_guard_fails_when_the_console_block_is_called_a_real_run(self):
+        """The sample tree is not committed, so the page may not imply it is repeatable."""
+        self.assertIn("captured output", self.page)
+        self.assert_fails(self.page.replace("captured output", "real run", 1), "real run")
+
+    def test_the_guard_fails_when_the_reproducibility_note_is_dropped(self):
+        self.assert_fails(
+            self.page.replace("not something a\n    reader can reproduce", "not something", 1),
+            "cannot be reproduced")
+
 if __name__ == "__main__":
     unittest.main()
