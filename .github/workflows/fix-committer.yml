@@ -1,0 +1,29 @@
+name: fix-committer
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Keep a backup ref, rewrite one committer, force-push
+        run: |
+          set -euo pipefail
+          TARGET=d4c5649a
+          git branch -f backup-pre-committer-fix HEAD
+          git push origin backup-pre-committer-fix
+          export FILTER_BRANCH_SQUELCH_WARNING=1
+          git filter-branch -f --env-filter '
+            short=$(git rev-parse --short=8 "$GIT_COMMIT")
+            if [ "$short" = "'"$TARGET"'" ]; then
+              export GIT_COMMITTER_NAME="Samrudh2006"
+              export GIT_COMMITTER_EMAIL="samrudhdwivedula12@gmail.com"
+            fi
+          ' -- --all
+          git push --force origin main
+          echo "--- rewritten commit"
+          NEW=$(git log --format='%H %an <%ae> | %cn <%ce> | %s' -1 --grep='Record the judgement in the run file' main)
+          echo "$NEW"
