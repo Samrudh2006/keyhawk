@@ -24,7 +24,10 @@ RESULTS = os.path.join(ROOT, "bench", "results", "public.json")
 # Claims the recorded run does not support, in every form they took on this page.
 FORBIDDEN = ["8 of 8", "4 of 11", "15 of 16", "1,500-file", "eight findings on 1,500",
              "9 unlabelled", "nine are unlabelled", "8 known real", "8 of 17",
-             "0 false positives", "zero false positives"]
+             "0 false positives", "zero false positives",
+             # The console block is a capture from a tree that is not committed, so the
+             # page must not call it a run a reader could repeat.
+             "real run"]
 # A tool name may appear only where the page describes that tool, never beside a
 # number attributed to it.
 TOOLS = ["gitleaks", "trufflehog", "detect-secrets", "noseyparker"]
@@ -167,6 +170,18 @@ def main(argv: list[str] | None = None) -> int:
     if f"{len(RULES) + len(FILE_RULES)} rules" not in page:
         failures.append("page does not state the package's %d rules in total"
                         % (len(RULES) + len(FILE_RULES)))
+
+    # The console block is a capture from a sample tree that is not in the repository.
+    # Saying so is a claim like any other, so it is checked rather than left to the
+    # caption: a page that drops the disclaimer would otherwise pass silently.
+    flat = re.sub(r"\s+", " ", page)
+    checks += 1
+    if "captured output" not in flat:
+        failures.append("the console block no longer says it is captured output")
+    checks += 1
+    if "not something a reader can reproduce" not in flat:
+        failures.append("the page no longer says the console block cannot be reproduced "
+                        "from the source")
 
     # Every number on the page must be one the committed files produce, or the rule
     # counts imported above, or named in ALLOWED with its reason. A presence check
