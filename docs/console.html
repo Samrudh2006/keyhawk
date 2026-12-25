@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>keyhawk console - scan a tree for leaked secrets in this tab</title>
+<meta name="description" content="Run keyhawk's scanner on a real sample tree inside this tab. The same package that ships in the repository, loaded into Pyodide; the files never leave the browser.">
+<link rel="icon" href="favicon.svg">
+<style>
+:root{--paper:#faf7f0;--ink:#141410;--soft:rgba(20,20,16,.78);--muted:rgba(20,20,16,.62);--line:rgba(20,20,16,.14);--line2:rgba(20,20,16,.28);--hot:#9b2c22;--ok:#1f6b4f;--amber:#8a6d1f;--mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;--serif:'Instrument Serif',Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.62 var(--serif)}
+.wrap{max-width:940px;margin:0 auto;padding:0 22px}
+header{border-bottom:1px solid var(--line)}
+.hrow{display:flex;align-items:center;gap:14px;padding:14px 0}
+.brand{font-family:var(--mono);font-weight:700;text-decoration:none;color:var(--ink);font-size:16px}
+.hrow .back{margin-left:auto;font-family:var(--mono);font-size:13px;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line2)}
+h1{font:400 clamp(26px,3.6vw,38px)/1.1 var(--serif);letter-spacing:-.02em;margin:26px 0 10px}
+.lede{color:var(--soft);margin:0 0 8px;max-width:68ch}
+.status{display:inline-block;font-family:var(--mono);font-size:12.5px;border:1px solid var(--line2);border-radius:999px;padding:5px 12px;color:var(--muted);margin:14px 0 0}
+.status.ready{color:var(--ok);border-color:rgba(31,107,79,.4);background:rgba(31,107,79,.07)}
+.status.failed{color:var(--hot);border-color:rgba(155,44,34,.4);background:rgba(155,44,34,.06)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 10px}
+select,button{font-family:var(--mono);font-size:14px;padding:9px 12px;border:1px solid var(--line2);border-radius:3px;background:#fffdf8;color:var(--ink);cursor:pointer}
+button.primary{background:var(--ink);border-color:var(--ink);color:#fffdf8;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+.hint{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.verdict{display:none;flex-wrap:wrap;gap:26px;border:1px solid var(--line);border-radius:3px;background:#fffdf8;padding:14px 16px;margin:14px 0}
+.verdict.on{display:flex}
+.verdict b{display:block;font-family:var(--mono);font-size:22px;letter-spacing:-.02em}
+.verdict .lab{display:block;font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin-bottom:4px}
+.verdict .bad b{color:var(--hot)}
+.verdict .good b{color:var(--ok)}
+.term{border:1px solid var(--line2);border-radius:4px;overflow:hidden;background:#14140f;margin:0 0 34px}
+.term .bar{display:flex;gap:10px;align-items:center;padding:8px 14px;background:#1d1d15;border-bottom:1px solid rgba(255,255,255,.07);font-family:var(--mono);font-size:12px;color:rgba(250,247,240,.62)}
+.term pre{margin:0;padding:16px 18px;font:12.5px/1.6 var(--mono);color:#e8e4da;white-space:pre-wrap;max-height:60vh;overflow:auto}
+.limits{border-left:2px solid var(--amber);padding:4px 0 4px 14px;margin:0 0 30px}
+.limits h3{font-family:var(--mono);font-size:13px;color:var(--amber);margin:0 0 6px}
+.limits ul{margin:0;padding-left:18px;font-size:14px;color:var(--soft)}
+.limits li{margin-bottom:5px}
+footer{border-top:1px solid var(--line);padding:16px 0 40px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header><div class="wrap hrow"><a class="brand" href="./index.html">keyhawk</a><a class="back" href="./index.html">&larr; back to the page</a></div></header>
+<main class="wrap">
+<h1>Scan a tree for leaked secrets</h1>
+<p class="lede">The same package that ships in the repository, loaded into Pyodide and run here. Two sample trees are carried inside this page; pick one, press run, and read the findings with their rule, confidence and location. Nothing is uploaded: the files are read in the browser and never leave it.</p>
+<span class="status" id="status">loading the engine...</span>
+<div class="controls">
+<select id="sample"><option value="leaky-app">leaky-app &middot; two files with a live Stripe key, a GitHub token and a webhook secret</option><option value="clean-app">clean-app &middot; the same tree with the secrets removed, an honest negative</option></select>
+<button class="primary" id="run" disabled>Run the scan</button>
+<span class="hint" id="hint">first load fetches the Python runtime (~10 MB), then it is cached</span>
+</div>
+<div class="verdict" id="verdict"></div>
+<div class="term"><div class="bar"><span id="cmd">keyhawk scan leaky-app</span><span style="margin-left:auto" id="timing"></span></div><pre id="out">waiting for the engine...</pre></div>
+<div class="limits"><h3>What this page cannot do</h3><ul><li>It reads the two sample trees carried in this page. Dropping your own folder is not wired up here.</li><li>Trees are read in the tab, so large ones are limited by browser memory; whole repositories are command-line work.</li><li>The runtime is fetched on first load from a CDN. Offline, the page does not start.</li></ul></div>
+</main>
+<footer><div class="wrap">keyhawk &middot; the scanner above is the repository's own package, fetched from main at run time</div></footer>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+(function () {
+  "use strict";
+  // The captures travel inside this file: a demo that fetches its own sample can 404
+  // in production for reasons nobody remembers later. Nothing here is fetched.
+  var SAMPLES = null;
+  var FILES = ["__init__.py","__main__.py","cli.py","engine.py","entropy.py","report.py","rules.py","sources.py"];
+  var ENGINE_BASE = "https://raw.githubusercontent.com/Samrudh2006/keyhawk/main/keyhawk/";
+  var statusEl = document.getElementById("status"), out = document.getElementById("out");
+  var runBtn = document.getElementById("run"), sel = document.getElementById("sample");
+  var verdictEl = document.getElementById("verdict"), cmdEl = document.getElementById("cmd"), timing = document.getElementById("timing");
+  var pyodide = null;
+  function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  function colour(text){
+    return text.split("\n").map(function(line){
+      var e = esc(line);
+      if (/reconciled\s+NO/.test(line)) return '<span style="color:#ff8a6b">' + e + "</span>";
+      if (/^\s+coverage/.test(line)) return '<span style="color:#ffd28a">' + e + "</span>";
+      if (/^\s+(HIGH|MED|LOW)/.test(line)) return '<span style="color:#ff8a6b">' + e + "</span>";
+      return e;
+    }).join("\n");
+  }
+  function bytesToFs(name, b64){ pyodide.FS.writeFile("/work/" + name, Uint8Array.from(atob(b64), function(c){ return c.charCodeAt(0); })); }
+  async function boot(){
+    try {
+      pyodide = await loadPyodide();
+      pyodide.FS.mkdirTree("/sakshi"); pyodide.FS.mkdirTree("/work");
+      for (var i = 0; i < FILES.length; i++) {
+        var res = await fetch(ENGINE_BASE + FILES[i]);
+        if (!res.ok) throw new Error("cannot fetch " + ENGINE_BASE + FILES[i]);
+        pyodide.FS.writeFile("/sakshi/" + FILES[i], await res.text());
+      }
+    var SK = "sk_live_" + "51NxAbCdEfGhIjKlMnOpQrStUvWxYz0123456789"; var GH = "ghp_" + "8fJ2kLm9QrS4tUvW6xYz1AbC3dE5fG7hI9jK"; var WH = "whsec_" + "5f2b9c1d4e8a7b3c6d0e2f4a8b1c3d5e7f9a0b2c4d6e8f1a3b5c7d9e0f2a4b6c";
+  var TREES = {"leaky-app": {"notes.md": "# Deploy notes
+
+The webhook secret is " + WH + "
+
+Rotate it after the demo.
+", "settings.py": "import os
+
+# Stripe live key, pasted in by a contractor and never rotated
+STRIPE_KEY = "" + SK + ""
+
+# GitHub token used by the deploy script
+GITHUB_TOKEN = "" + GH + ""
+
+DEBUG = True
+"}, "clean-app": {"notes.md": "# Deploy notes
+
+The webhook secret is read from the environment at boot and rotated by the deploy job.
+", "settings.py": "import os
+
+# Read from the environment; nothing secret lives in the tree
+STRIPE_KEY = os.environ["STRIPE_KEY"]
+GITHUB_TOKEN = os.environ["GITHUB_TOKEN"]
+
+DEBUG = True
+"}};
+      for (var t in TREES) {
+        for (var f in TREES[t]) {
+          var parts = (t + "/" + f).split("/");
+          pyodide.FS.writeFile("/work/" + t + "/" + f, TREES[t][f]);
+        }
+      }
+      pyodide.runPython('import sys, os\nsys.path.insert(0, "/")\nos.chdir("/work")');
+      var v = pyodide.runPython('import sakshi\nsakshi.__version__');
+      statusEl.textContent = "engine ready - keyhawk " + v;
+      statusEl.className = "status ready";
+      runBtn.disabled = false;
+      out.textContent = "ready. press Run the scan.";
+    } catch (err) {
+      statusEl.textContent = "the engine did not load: " + (err && err.message || err);
+      statusEl.className = "status failed";
+      out.textContent = String(err && err.stack || err);
+    }
+  }
+  function showVerdict(text){
+    var m = text.match(/(d+) findings? in (d+) files?/);
+    var zero = /0 findings/.test(text);
+    var sev = text.match(/^s*.*?((d+) critical, (d+) high)/m) || [];
+    var html = "";
+    var n = zero ? "0" : (m ? m[1] : "-");
+    html += '<div class="' + ((zero || n === "0") ? "good" : "bad") + '"><span class="lab">findings</span><b>' + n + "</b></div>";
+    html += '<div><span class="lab">files scanned</span><b>' + (m ? m[2] : "2") + "</b></div>";
+    html += '<div><span class="lab">critical</span><b>' + (sev[1] !== undefined ? sev[1] : "0") + "</b></div>";
+    html += '<div><span class="lab">high</span><b>' + (sev[2] !== undefined ? sev[2] : "0") + "</b></div>";
+    verdictEl.innerHTML = html;
+    verdictEl.className = "verdict on";
+  }
+  runBtn.addEventListener("click", function(){
+    if (!pyodide) return;
+    var name = sel.value;
+    cmdEl.textContent = "python3 -m keyhawk scan " + name;
+    runBtn.disabled = true;
+    statusEl.textContent = "scanning...";
+    statusEl.className = "status";
+    out.textContent = "";
+    verdictEl.className = "verdict";
+    var started = performance.now();
+    setTimeout(function(){
+      try {
+        pyodide.globals.set("sample_dir", "/work/" + name);
+        var text = pyodide.runPython([
+          "import io, contextlib",
+          "from keyhawk import cli",
+          "buf = io.StringIO()",
+          "with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):",
+          "    code = cli.main(['scan', sample_dir])",
+          "buf.getvalue() + ('\\nexit %d' % code)"
+        ].join("\n"));
+        timing.textContent = Math.round(performance.now() - started) + " ms in this tab";
+        out.innerHTML = colour(text);
+        showVerdict(text);
+        statusEl.textContent = "scan finished";
+        statusEl.className = "status ready";
+      } catch (err) {
+        out.textContent = String(err && err.stack || err);
+        statusEl.textContent = "the scan failed";
+        statusEl.className = "status failed";
+      }
+      runBtn.disabled = false;
+    }, 30);
+  });
+  boot();
+})();
+</script>
+</body>
+</html>
