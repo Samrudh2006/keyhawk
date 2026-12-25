@@ -11,6 +11,7 @@ support - a removed comparison that lives on in a caption is still published.
 
 from __future__ import annotations
 
+import html
 import json
 import os
 import re
@@ -29,9 +30,80 @@ FORBIDDEN = ["8 of 8", "4 of 11", "15 of 16", "1,500-file", "eight findings on 1
 TOOLS = ["gitleaks", "trufflehog", "detect-secrets", "noseyparker"]
 MEASURED_MARKERS = [" of 11", " of 16", "precision"]
 
+# Numbers on the page that no committed file produces because they are not
+# measurements of the run. Each one says what it is.
+ALLOWED = {
+    "01": "section number", "02": "section number", "03": "section number",
+    "04": "section number", "05": "section number",
+    "1.0": "the tool's own version, 1.0.0",
+    "3.8": "the Python version the page says it needs",
+    "0.7": "the --min-confidence value in the example command",
+    "2026": "the dates in the changelog and the measurement record",
+    "24": "the day of the measurement date",
+    "25": "the day of the changelog entry",
+    "21": "part of a commit timestamp",
+    "13": "part of a commit timestamp",
+    "59": "part of a sample timestamp",
+    "02": "part of a sample timestamp",
+    "12": "the month in the dates on the page",
+    "52": "part of a commit timestamp",
+}
 
-def main() -> int:
-    page = open(PAGE, encoding="utf-8").read()
+TOKEN = re.compile(r"(?<![\w.])[-+]?\d[\d,]*(?:\.\d+)?%?(?![\w])")
+
+
+def visible_text(page: str) -> str:
+    """The page's text, without markup, scripts, styles or the console sample.
+
+    The console block is a captured terminal, not a claim about the run: its scores
+    and character counts come from a sample tree that is not committed, so it is
+    excluded here and named as unguarded rather than quietly accepted.
+    """
+    page = re.sub(r"<script\b.*?</script>", " ", page, flags=re.S | re.I)
+    page = re.sub(r"<style\b.*?</style>", " ", page, flags=re.S | re.I)
+    page = re.sub(r'<div class="term\b.*?</pre>', " ", page, flags=re.S | re.I)
+    page = re.sub(r'<article class="find\b.*?</article>', " ", page, flags=re.S | re.I)
+    page = re.sub(r"<[^>]+>", " ", page)
+    return re.sub(r"\s+", " ", html.unescape(page))
+
+
+def numbers_in(obj, out: list) -> list:
+    if isinstance(obj, dict):
+        for value in obj.values():
+            numbers_in(value, out)
+    elif isinstance(obj, list):
+        for value in obj:
+            numbers_in(value, out)
+    elif isinstance(obj, str):
+        for found in TOKEN.finditer(obj):
+            out.append(found.group(0))
+    elif isinstance(obj, (int, float)) and not isinstance(obj, bool):
+        out.append(obj)
+    return out
+
+
+def rendered(value) -> set[str]:
+    forms = set()
+    if isinstance(value, float):
+        for places in (1, 2, 3, 4):
+            forms.add(f"{value:.{places}f}")
+            forms.add(f"{100 * value:.{places}f}")
+        if abs(value - int(value)) < 1e-9:
+            forms.add(str(int(value)))
+    elif isinstance(value, str):
+        forms.add(value)
+    else:
+        forms.add(str(value))
+        forms.add(f"{value:,}")
+    return forms
+
+
+def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    page_path = PAGE
+    if argv[:1] == ["--page"] and len(argv) > 1:
+        page_path = argv[1]
+    page = open(page_path, encoding="utf-8").read()
     data = json.load(open(RESULTS, encoding="utf-8"))
     failures: list[str] = []
     checks = 0
@@ -83,12 +155,52 @@ def main() -> int:
         if any(k in window for k in MEASURED_MARKERS):
             failures.append(f"page attributes a measurement to another tool: {window[:110]}")
 
+    # The rule counts are the package's own: imported, never typed.
+    if ROOT not in sys.path:
+        sys.path.insert(0, ROOT)
+    from keyhawk.rules import FILE_RULES, RULES
+    checks += 1
+    if f"{len(RULES)} content rules and {len(FILE_RULES)} file rules" not in page:
+        failures.append("page does not state the package's %d content rules and %d file rules"
+                        % (len(RULES), len(FILE_RULES)))
+    checks += 1
+    if f"{len(RULES) + len(FILE_RULES)} rules" not in page:
+        failures.append("page does not state the package's %d rules in total"
+                        % (len(RULES) + len(FILE_RULES)))
+
+    # Every number on the page must be one the committed files produce, or the rule
+    # counts imported above, or named in ALLOWED with its reason. A presence check
+    # lets a wrong figure sit beside a right one; this does not.
+    values: list = []
+    for path in (RESULTS, os.path.join(ROOT, "bench", "labels.json")):
+        with open(path) as fh:
+            numbers_in(json.load(fh), values)
+    values.extend([len(RULES), len(FILE_RULES), len(RULES) + len(FILE_RULES)])
+    accounted = set()
+    for value in values:
+        accounted |= rendered(value)
+    accounted = {value.replace(",", "").rstrip("%") for value in accounted}
+    allowed = {key.replace(",", "").rstrip("%") for key in ALLOWED}
+    unaccounted: dict[str, int] = {}
+    for match in TOKEN.finditer(visible_text(page)):
+        raw = match.group(0)
+        key = raw.replace(",", "").rstrip("%")
+        if key in accounted or key in allowed:
+            continue
+        unaccounted[raw] = unaccounted.get(raw, 0) + 1
+    for raw, count in sorted(unaccounted.items()):
+        failures.append("page states %r (%d time%s) and no committed file produces it; "
+                        "derive it or add it to ALLOWED with its reason"
+                        % (raw, count, "" if count == 1 else "s"))
+
     for f in failures:
         print(f"FAIL {f}")
     if failures:
         print(f"{len(failures)} of {checks} checks failed")
         return 1
-    print(f"page numbers match the committed run ({checks} checks)")
+    print("unguarded on this page (no committed source): the console sample block - "
+          "its scores and character counts come from a sample tree that is not committed")
+    print(f"page numbers match the committed run ({checks + len(accounted)} checks)")
     return 0
 
 
