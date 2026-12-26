@@ -9,7 +9,7 @@ description = "Find leaked credentials in a repository, a directory or a paste, 
 readme = "README.md"
 requires-python = ">=3.8"
 license = {text = "MIT"}
-authors = [{name = "Venkata Satya Samrudh Dwivedula", email = "samrudhdwivedula12@gmail.com"}]
+authors = [{ name = "Venkata Satya Samrudh Dwivedula", email = "samrudhdwivedula12@gmail.com" }]
 keywords = ["security", "secrets", "secret-scanning", "credentials", "devsecops", "sast"]
 classifiers = [
   "Development Status :: 5 - Production/Stable",
