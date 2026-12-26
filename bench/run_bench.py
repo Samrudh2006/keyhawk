@@ -38,8 +38,13 @@ def run(cmd: List[str], cwd: str = ".", timeout: int = 1800) -> subprocess.Compl
 # --- tool adapters ---------------------------------------------------------
 
 def hits_keyhawk(corpus: str, bin_dir: str) -> Set[Hit]:
+    # No --min-confidence here. It used to pass 0.4, which suppressed six of
+    # keyhawk's eleven findings on the public corpus (flask 0 instead of 1,
+    # requests 0 instead of 7, axios 1 instead of 3) while every other tool ran
+    # at its own default. A comparison in which one side is throttled is not a
+    # comparison, and bench/run_public.py never passed the flag either.
     out = run([sys.executable, "-m", "keyhawk", "scan", corpus, "--format", "json",
-               "--min-confidence", "0.4", "--severity", "low", "--fail-on", "never"],
+               "--severity", "low", "--fail-on", "never"],
               cwd=os.path.join(os.path.dirname(__file__), ".."))
     data = json.loads(out.stdout)
     return {(f["path"], int(f["line"])) for f in data["findings"] if f["line"]}

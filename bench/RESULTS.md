@@ -31,8 +31,34 @@ comparison against gitleaks, trufflehog, detect-secrets or noseyparker. The comp
 below came from a run on 2026-12-24 that left no harness and no result file in the
 repository, counted 1,500 files by a filtering rule it did not record, and used scanners
 that are not installed in the environment this page is measured in. It is kept for the
-record and is not reproducible. It comes back when both sides run the same way on the same
-day.
+record and is not reproducible.
+
+## The comparison, run the same way on the same day
+
+2026-12-26. Six public repositories cloned shallow at their default-branch HEAD (11,428
+files), each tool scanning the identical tree once in its default configuration, every
+finding normalised to a file and line. Results: `bench/results/comparison-2026-12-26.json`.
+
+On the four repositories where all four tools finished (1,060 files):
+
+| Tool | Findings | Files | Known-real found | Recall | Noise files |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| keyhawk | 11 | 10 | 9 | 9/9 | 1 |
+| gitleaks | 11 | 7 | 5 | 5/9 | 0 |
+| detect-secrets | 151 | 65 | 5 | 5/9 | 0 |
+| trufflehog | 52 | 29 | 5 | 5/9 | 0 |
+
+All three others miss the same four files: flask's committed `tests/test_apps/.env` and
+three of the seven committed private keys under `psf/requests/tests/certs/`. keyhawk finds
+all nine and pays one noise file, axios `cert.pem`.
+
+Read that table with its own limit: the labels in `bench/labels.json` were drawn from
+keyhawk's findings, so a file keyhawk flagged and a human called not-a-secret counts
+against keyhawk and costs the others nothing, because they never fired there. The number
+that is not skewed by that is recall over the nine known-real files.
+
+detect-secrets did not finish django (7,079 files) inside 115 seconds and has no number
+there; the cell is missing, not zero.
 
 ---
 
