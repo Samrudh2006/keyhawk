@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="system.css">
 <style>
-section{padding:56px 0}
+section{padding:56px 0}section#limits{padding-bottom:24px}section#claims{padding-top:24px}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:var(--fs-3);line-height:var(--lh-body)}
 a{color:inherit}
 .topbar{border-bottom:1px solid var(--line)}
@@ -188,7 +188,7 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
   </div>
   <div class="term sys-glow sys-glow--edge">
     <div class="bar"><span>keyhawk scan ./sample &middot; captured output</span><span>3 files &middot; 6 findings</span></div>
-    <pre data-mo="type" class="wide-only"><span class="c">$ keyhawk scan /tmp/kwsample</span>
+    <pre class="wide-only"><span class="c">$ keyhawk scan /tmp/kwsample</span>
 SEVERITY  CONF  RULE                LOCATION          VALUE
 --------  ----  ------------------  ----------------  ----------------------
 CRITICAL  0.97  private-key-block   src/deploy.pem:1  ----...---- (31 chars)
