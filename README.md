@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/Samrudh2006/keyhawk/actions/workflows/ci.yml"><img src="https://github.com/Samrudh2006/keyhawk/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
   <img src="https://img.shields.io/badge/python-3.8%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="python 3.8+">
-  <img src="https://img.shields.io/badge/tests-19%20passing-2ea043?style=flat-square" alt="19 tests">
+  <img src="https://img.shields.io/badge/tests-27%20passing-2ea043?style=flat-square" alt="27 tests">
   <img src="https://img.shields.io/badge/precision-8%2F8%20on%20real%20findings-E2542B?style=flat-square" alt="precision 8/8">
   <img src="https://img.shields.io/badge/network%20calls-0-EFE9DD?style=flat-square&labelColor=101114" alt="no network">
   <img src="https://img.shields.io/badge/license-MIT-6e7681?style=flat-square" alt="MIT">
@@ -184,7 +184,7 @@ as a pre-commit hook or a CI gate.
 ## Tests and CI
 
 ```bash
-python3 -m unittest discover -s tests -v     # 19 tests
+python3 -m unittest discover -s tests -v     # 27 tests
 ```
 
 CI runs the unit tests on **ubuntu-latest, windows-latest and macos-latest** across **Python 3.8, 3.11 and
