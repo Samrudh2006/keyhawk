@@ -61,3 +61,5 @@ jobs:
           python scripts/check_cited_sources.py
       - name: the README test count matches the suite
         run: python3 scripts/check_test_count.py
+      - name: the README rule counts match the code
+        run: python3 scripts/check_rule_counts.py
