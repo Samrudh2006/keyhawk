@@ -126,6 +126,31 @@ def main(argv=None) -> int:
     if "engine/" not in page:
         failures.append("the console does not say that the engine ships beside the page")
 
+    # 8c. The limits the page states are the limits the code enforces.
+    checks += 1
+    m = re.search(r"MAX_FILE\s*=\s*(\d+)\s*\*\s*1024\s*\*\s*1024", page)
+    t = re.search(r"MAX_TOTAL\s*=\s*(\d+)\s*\*\s*1024\s*\*\s*1024", page)
+    if not m or not t:
+        failures.append("the console's size limits are not readable from its own script, so the "
+                        "numbers it states cannot be checked")
+    else:
+        # The hint is the sentence a visitor reads; the error strings repeat the numbers,
+        # so checking the whole page would pass on an error message while the hint lied.
+        hint = re.search(r'<span class="hint" id="hint">(.*?)</span>', page, re.S)
+        checks += 1
+        if not hint:
+            failures.append("the console has no hint line, so the limits it states cannot be checked")
+        else:
+            stated = re.sub(r"<[^>]+>", " ", hint.group(1))
+            checks += 1
+            if "%s MB per file" % m.group(1) not in stated:
+                failures.append("the console's hint states a per-file limit that is not its MAX_FILE "
+                                "(%s MB): %r" % (m.group(1), stated.strip()))
+            checks += 1
+            if "%s MB in total" % t.group(1) not in stated:
+                failures.append("the console's hint states a total limit that is not its MAX_TOTAL "
+                                "(%s MB): %r" % (t.group(1), stated.strip()))
+
     # 9. The landing page describes what the console now does.
     checks += 1
     if index:

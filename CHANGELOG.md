@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- The console's stated size limits are checked against its own constants. The first version of that
+  check passed a wrong hint, because the same numbers appear in the error strings - the page still said
+  "2 MB per file" in the message it prints when you exceed the limit. The check now reads the hint
+  element itself: changing it to "3 MB per file" fails with "the console's hint states a per-file
+  limit that is not its MAX_FILE (2 MB)". That is the same shape as a guard that validates a rebuilt
+  artefact instead of the committed one, and it took the failing test to see it.
 - "Every finding carries a verdict and the reason it got one" was true and unguarded: the label
   accounting only required every finding to carry some judgement, and "unlabelled" is a judgement.
   `scripts/check_page.py` now fails when any finding in the committed run is unlabelled, proven by
