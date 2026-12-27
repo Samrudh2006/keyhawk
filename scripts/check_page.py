@@ -21,6 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, "docs", "index.html")
 RESULTS = os.path.join(ROOT, "bench", "results", "public.json")
 COVERAGE = os.path.join(ROOT, "bench", "results", "coverage-2026-12-27.json")
+REMOVAL = os.path.join(ROOT, "bench", "results", "removal-2026-12-27.json")
 
 # Claims the recorded run does not support, in every form they took on this page.
 FORBIDDEN = ["8 of 8", "4 of 11", "15 of 16", "1,500-file", "eight findings on 1,500",
@@ -53,6 +54,7 @@ ALLOWED = {
     "12": "the month in the dates on the page",
     "52": "part of a commit timestamp",
     "27": "the day in the coverage run's file name, bench/results/coverage-2026-12-27.json",
+    "256": "part of SHA-256, the hash the prove command matches values by",
 }
 
 TOKEN = re.compile(r"(?<![\w.])[-+]?\d[\d,]*(?:\.\d+)?%?(?![\w])")
@@ -137,6 +139,17 @@ def main(argv: list[str] | None = None) -> int:
     checks = 0
 
     totals = data["totals"]
+    removal = json.load(open(REMOVAL, encoding="utf-8"))
+    expected = sum(1 for s in removal["scenarios"] if s["matches_expectation"])
+    for phrase, what in (("%d of %d removal methods" % (expected, len(removal["scenarios"])), "removal run"),
+                         ("keyhawk prove", "the prove command")):
+        checks += 1
+        if phrase not in page:
+            failures.append("page does not state %s as %r" % (what, phrase))
+    for scenario in removal["scenarios"]:
+        checks += 1
+        if scenario["scenario"] not in page:
+            failures.append("page does not carry the removal scenario %r" % scenario["scenario"])
     coverage = json.load(open(COVERAGE, encoding="utf-8"))["totals"]
     for phrase, what in ((f"{coverage['files']:,} files considered", "files considered"),
                          (f"{coverage['read']:,} read", "files read"),
@@ -250,7 +263,7 @@ def main(argv: list[str] | None = None) -> int:
     # counts imported above, or named in ALLOWED with its reason. A presence check
     # lets a wrong figure sit beside a right one; this does not.
     values: list = []
-    for path in (RESULTS, COVERAGE, os.path.join(ROOT, "bench", "labels.json")):
+    for path in (RESULTS, COVERAGE, REMOVAL, os.path.join(ROOT, "bench", "labels.json")):
         with open(path) as fh:
             numbers_in(json.load(fh), values)
     values.extend([len(RULES), len(FILE_RULES), len(RULES) + len(FILE_RULES)])
