@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- A returning reader can hold yesterday's markup and run today's script. Pages serves
+  `index.html` with `max-age=600` and no header control, so the two halves of the page can come
+  from different builds, and the new prove section made that visible: a reader could have a page
+  without `#gone` while running the script written for it. `docs/index.html` now carries
+  `data-build`, `docs/system.js` declares the same build, and a mismatch puts a line at the foot
+  of the page saying it is an older cached copy with a reload button instead of running on. Every
+  control skips an element that is not there (the sortable table no longer assumes a `thead`).
+  Tested in headless Chrome against the previous page, the one committed before the coverage
+  rewrite: zero console errors, notice shown (`tests/test_page_stamp.py`), and
+  `scripts/check_page_stamp.py` fails if the two build strings ever drift.
 - The coverage line is measured on public code, not only on his own repositories. The same
   scan over six public repositories at one commit each (flask, requests, express, axios, fastapi,
   django) reads 11,468 files considered, 9,867 read (86.0%), 1,601 skipped with the reason named

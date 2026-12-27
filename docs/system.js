@@ -3,6 +3,34 @@
    value, and every section is visible, before this file does anything.
    Hiding is opt-in: this script arms the page, and a 1.2 s safety timer reveals
    everything whether or not an observer ever fires. */
+/* The page and this file are cached separately by the CDN, so a returning reader
+   can pair today's script with yesterday's markup, or yesterday's script with
+   today's. The markup carries the build it was written for. When the two do not
+   match, the page says it is an older cached copy and offers a reload, rather
+   than running a script over markup it was not written against. Every control
+   below also skips an element that is not there. */
+(function () {
+  var BUILD = '2026-12-27e';
+  if (document.documentElement.getAttribute('data-build') === BUILD) return;
+  function say() {
+    if (document.querySelector('.sys-stale')) return;
+    var box = document.createElement('div');
+    box.className = 'sys-stale';
+    box.setAttribute('role', 'status');
+    var p = document.createElement('p');
+    p.textContent = 'This page is an older cached copy: it was built for a different version of this site than the one running now. Reload to get the current page.';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = 'Reload';
+    btn.addEventListener('click', function () { location.reload(); });
+    box.appendChild(p);
+    box.appendChild(btn);
+    document.body.insertBefore(box, document.body.firstChild);
+  }
+  if (document.body) say();
+  else document.addEventListener('DOMContentLoaded', say);
+})();
+
 (function () {
   document.documentElement.classList.add('js');
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -341,6 +369,7 @@
     (function (table) {
       var body = table.tBodies[0];
       if (!body) return;
+      if (!table.tHead || !table.tHead.rows.length) return;
       var ths = [].slice.call(table.tHead.rows[0].cells);
       ths.forEach(function (th, col) {
         var kind = th.getAttribute('data-sort') || 'text';

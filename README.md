@@ -12,7 +12,7 @@ Measured: on **1,500 files from six real public repositories** (axios, django, e
 <p align="center">
   <a href="https://github.com/Samrudh2006/keyhawk/actions/workflows/ci.yml"><img src="https://github.com/Samrudh2006/keyhawk/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
   <img src="https://img.shields.io/badge/python-3.8%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="python 3.8+">
-  <img src="https://img.shields.io/badge/tests-74%20passing-2ea043?style=flat-square" alt="74 tests">
+  <img src="https://img.shields.io/badge/tests-76%20passing-2ea043?style=flat-square" alt="76 tests">
   <img src="https://img.shields.io/badge/precision-8%2F8%20on%20real%20findings-E2542B?style=flat-square" alt="precision 8/8">
   <img src="https://img.shields.io/badge/network%20calls-0-EFE9DD?style=flat-square&labelColor=101114" alt="no network">
   <img src="https://img.shields.io/badge/license-MIT-6e7681?style=flat-square" alt="MIT">
@@ -92,6 +92,13 @@ Values are redacted in every output format unless you pass `--show-secrets`. The
 anywhere: there is no network code in it.
 
 The terminal block on the page is a run of a three-file tree that `scripts/make_sample_tree.py` builds in the checkout, and `scripts/check_page.py` re-runs that scan and fails on any drift in the block, so it is reproducible rather than captured.
+
+The page and its script are cached separately (`max-age=600`, no header control), so a
+returning reader can hold yesterday's markup and run today's script. `docs/index.html` carries
+`data-build` and `docs/system.js` declares the same build; when the two differ the page says it is
+an older cached copy and offers a reload, and every control skips an element that is not there.
+`scripts/check_page_stamp.py` keeps the two strings equal, and `tests/test_page_stamp.py` runs the
+real files in headless Chrome against the previous page: zero console errors, notice shown.
 
 ### What a scan read, and what it could not
 
@@ -264,7 +271,7 @@ as a pre-commit hook or a CI gate.
 ## Tests and CI
 
 ```bash
-python3 -m unittest discover -s tests -v     # 74 tests
+python3 -m unittest discover -s tests -v     # 76 tests
 ```
 
 CI runs the unit tests on **ubuntu-latest, windows-latest and macos-latest** across **Python 3.8, 3.11 and
