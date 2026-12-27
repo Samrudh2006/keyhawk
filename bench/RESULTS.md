@@ -6,26 +6,26 @@
 below shallow at their default-branch HEAD, records each commit, scans with keyhawk in its
 default configuration and writes every finding as a path and line.
 
-The run recorded in `bench/results/public.json`: **15 findings on 11,438 files** across the
+The run recorded in `bench/results/public.json`: **14 findings on 11,438 files** across the
 six repositories, every one opened at the recorded commit and judged, with the judgement and
 its reason in `bench/labels.json`.
 
 **10 are real credentials**: flask's `tests/test_apps/.env`, the seven keys and certs under
 psf/requests `tests/certs`, and two in axios `tests/unit/adapters` (`key.pem` twice).
 
-**4 are not secrets at all**: axios `cert.pem` (a public certificate with no private key in
-the file), django `django/contrib/auth/views.py:246` (a session-key name, not a token),
-`django/template/base.py:874` (a doctest example string) and
-`django/views/decorators/debug.py:22` (a docstring example showing `request.user.pass_word`).
+**3 are not secrets at all**: axios `cert.pem` (a public certificate with no private key in
+the file), django `django/contrib/auth/views.py:246` (a session-key name, not a token) and
+`django/template/base.py:874` (a doctest example string).
 
 **1 is a false positive**: `django/db/models/base.py:1601` is `errors.setdefault(key, [])`
 and the finding is on the variable name.
 
-Precision on this corpus is therefore 10 of 15, and the five findings that are not
+Precision on this corpus is therefore 10 of 14, and the four findings that are not
 credentials are named rather than folded into a rate. The corpus is smaller than the
-seventeen-finding run of 2026-12-25: `postgres:postgres@localhost` in fastapi's tutorial
-files is the documented local default and is no longer reported at all, so two rows left
-the corpus rather than being judged away.
+seventeen-finding run of 2026-12-25 because two false-positive classes were removed from it,
+not because the run was cut short: `postgres:postgres@localhost` in fastapi's tutorial files
+is the documented local default, and django's `views/decorators/debug.py:22` reads
+`request.user.pass_word`, which is a field read and not a value written down.
 
 What this file no longer claims: a precision figure for keyhawk on this corpus, and any
 comparison against gitleaks, trufflehog, detect-secrets or noseyparker. The comparison

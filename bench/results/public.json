@@ -131,7 +131,7 @@
     {
       "commit": "bb4be85f88aa6535bcebf2cf2f7ea5661d8b45b5",
       "files": 7079,
-      "finding_count": 4,
+      "finding_count": 3,
       "findings": [
         {
           "judged": "not-a-secret",
@@ -156,14 +156,6 @@
           "path": "django/template/base.py",
           "rule": null,
           "severity": "medium"
-        },
-        {
-          "judged": "not-a-secret",
-          "judged_reason": "a docstring example showing how to read request.user.pass_word; there is no credential in it",
-          "line": 22,
-          "path": "django/views/decorators/debug.py",
-          "rule": null,
-          "severity": "medium"
         }
       ],
       "repo": "django/django"
@@ -175,7 +167,7 @@
   ],
   "totals": {
     "files": 11438,
-    "findings": 15,
+    "findings": 14,
     "repos": 6
   }
 }

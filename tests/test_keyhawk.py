@@ -400,3 +400,23 @@ class TestIdentifierValues(unittest.TestCase):
         self.assertIn("generic-secret-assignment", ids('api_key="Zx8Qw2Lp9Rt4Vb6N"'))
         # the stronger env-credential rule takes this span; what matters is that it is reported
         self.assertTrue(ids("API_TOKEN=Zx8Qw2Lp9Rt4Vb6Np3"))
+
+
+class TestFieldReads(unittest.TestCase):
+    """A field being read is not a credential being written down.
+
+    Precision guard: the shapes his trees and django carry. Recall guard: a value
+    of the same shape that is a real secret is still reported - the pair is what
+    keeps a widening of the rule from eating findings quietly.
+    """
+
+    def test_env_field_reads_are_not_secrets(self):
+        for line in ("targetCouncilKey = val.council;",
+                     "targetCouncilKey = userPreferences.identityId;",
+                     "password = request.user.pass_word"):
+            self.assertNotIn("generic-secret-env", ids(line), line)
+
+    def test_a_real_value_assigned_the_same_way_is_still_reported(self):
+        for line in ("CACHE_TOKEN=Zx8Qw2Lp9Rt4Vb6Np3",
+                     "SIGNING_SECRET=Q7m2Xr9Tv4Lp8Kw3Nd6B"):
+            self.assertTrue(ids(line), line)

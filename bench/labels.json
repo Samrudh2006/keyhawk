@@ -1,5 +1,5 @@
 {
-  "_comment": "Hand judgements on the findings bench/run_public.py records. A page must read these rather than derive them; anything not listed here is unlabelled by definition. Two tutorial lines that used to be recorded here (fastapi tutorial013/014) are no longer reported at all: postgres:postgres@localhost is the documented local default, not a credential.",
+  "_comment": "Hand judgements on the findings bench/run_public.py records. A page must read these rather than derive them; anything not listed here is unlabelled by definition. Two tutorial lines that used to be recorded here (fastapi tutorial013/014) are no longer reported at all: postgres:postgres@localhost is the documented local default, not a credential. A docstring example that read request.user.pass_word is no longer reported either: a field read is not a value written down.",
   "label_vocabulary": {
     "false-positive": "nothing secret-shaped at the recorded location",
     "known-real": "a credential that is real, whether or not it is still live",
@@ -30,11 +30,6 @@
       "label": "not-a-secret",
       "reason": "a doctest example string: token = 'variable|default:\"Default value\"|date:\"Y-m-d\"'",
       "short": "not a secret: doctest example string"
-    },
-    "django__django/django/views/decorators/debug.py": {
-      "label": "not-a-secret",
-      "reason": "a docstring example showing how to read request.user.pass_word; there is no credential in it",
-      "short": "not a secret: docstring example showing request.user.pass_word"
     },
     "pallets__flask/tests/test_apps/.env": {
       "label": "known-real",

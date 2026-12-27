@@ -43,7 +43,7 @@ class PageNumberTests(unittest.TestCase):
                           "11,439")
 
     def test_the_guard_fails_when_the_finding_count_moves(self):
-        self.assert_fails(self.page.replace("15 findings", "16 findings"), "16")
+        self.assert_fails(self.page.replace("14 findings", "16 findings"), "16")
 
     def test_the_guard_fails_when_the_rule_counts_move(self):
         """The counts are imported from the package, so a typed one cannot pass."""

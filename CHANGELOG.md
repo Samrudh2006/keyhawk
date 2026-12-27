@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- A field being read is not a value being written down, and this time the published corpus moves
+  with it. `targetCouncilKey = val.council` and `password = request.user.pass_word` were reported as
+  env-style secrets; the env rule now rejects a member access. Re-measured at the recorded commits:
+  14 findings on 11,438 files, 10 real, 3 not secrets, 1 false positive, precision 10 of 14, with
+  `bench/labels.json` losing the docstring entry in the same commit and every derived figure on the
+  page and in `bench/RESULTS.md` moving with it. The corpus shrank because a false-positive class
+  left it, which the page says in those words.
+  Every precision rule now lands with a recall guard beside it: the tests that reject a field read
+  sit next to tests that require a real value assigned the same way, and a short fragment ending in
+  _ is rejected while a 46-character key that ends in _ is still reported.
 - An identifier is not a value. Three shapes in his trees were reported as assigned secrets:
   `const KEY = 'anveshana.cases.v1'` (a dotted path), `'patient.home.vitalStatus.' + status` (a
   prefix being built) and `key="launch_studio_"+...` (a fragment). The assignment rule now rejects a

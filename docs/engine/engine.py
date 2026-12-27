@@ -300,6 +300,10 @@ def _rule_extra_check(rule: Rule, value: str) -> bool:
         if len(value) <= 20 and value.endswith(("_", "-")):
             return False
         return True
+    if rule.id == "generic-secret-env" and MEMBER_RE.match(value):
+        # targetCouncilKey = val.council, password = request.user.pass_word: a field
+        # is being read, not a value being written down.
+        return False
     if rule.id == "generic-secret-env":
         # An env name that looks like a credential still has to hold a value:
         # JWT_SECRET=replace-with-strong-secret is an instruction, and a
