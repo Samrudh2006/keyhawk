@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- `bench/run_own_repos.py` and `bench/results/own-repos-2026-12-28.json`: the rules added today
+  measured against the user's own repositories, so "what the new rules find in his code" is a
+  committed, re-runnable number rather than a claim in a message. 32 repositories, 3,794 files,
+  14 findings, with the limits recorded in the file rather than implied: dependency trees skipped by
+  name, a 300-file cap and a 40-second budget per repository, and the four repositories those limits
+  truncated named (`truncated_repos`). The number is a floor, not a census, and the file says so.
+  Findings are path, line, rule and confidence only - no secret value is written, because the report
+  is committed.
 - Two shapes the spelling rule read as credentials are references, both found by scanning the
   user's own repositories with the wider rule surface: `TOKEN_VAR = "PHISHSCOPE_INGEST_TOKEN"`
   names the environment variable the token comes from, and

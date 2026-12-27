@@ -1,0 +1,325 @@
+{
+ "complete": true,
+ "limits": {
+  "budget_seconds_per_repo": 40.0,
+  "max_files_per_repo": 300,
+  "note": "A repository is sampled when the cap or the budget bites; truncated says so. Dependency trees are skipped by name, so a finding inside one is not counted.",
+  "skipped_directories": [
+   ".next",
+   ".venv",
+   "build",
+   "coverage",
+   "dist",
+   "node_modules",
+   "site-packages",
+   "vendor",
+   "venv"
+  ]
+ },
+ "measurement": "own-repositories",
+ "repos": {
+  "Annavaram-website": {
+   "files": 127,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "AyuSwar-Mobile": {
+   "files": 300,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": true
+  },
+  "Ayuswar-Ai": {
+   "files": 264,
+   "findings": [
+    {
+     "confidence": 0.6,
+     "line": 153,
+     "path": "src/views/UnifiedAuthView.jsx",
+     "rule": "credential-named-key"
+    },
+    {
+     "confidence": 0.6,
+     "line": 165,
+     "path": "src/views/UnifiedAuthView.jsx",
+     "rule": "credential-named-key"
+    }
+   ],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "Brahma": {
+   "files": 300,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": true
+  },
+  "Farm_Intellect": {
+   "files": 300,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": true
+  },
+  "MY_LINUX_JOURNEY": {
+   "files": 64,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "PhishScope": {
+   "files": 272,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "Samrudh2006": {
+   "files": 3,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "Samrudh2006.github.io": {
+   "files": 3,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "Sparkfolk": {
+   "files": 115,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "anveshana": {
+   "files": 103,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "beaconhunter": {
+   "files": 280,
+   "findings": [
+    {
+     "confidence": 0.6,
+     "line": 10,
+     "path": "data/external.json",
+     "rule": "credential-named-key"
+    },
+    {
+     "confidence": 0.6,
+     "line": 52,
+     "path": "data/external.json",
+     "rule": "credential-named-key"
+    }
+   ],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "chainfish": {
+   "files": 73,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "dangle": {
+   "files": 77,
+   "findings": [
+    {
+     "confidence": 0.42,
+     "line": 5,
+     "path": "bench/data/nuclei-tags-positive.jsonl",
+     "rule": "query-string-credential"
+    }
+   ],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "dastavej": {
+   "files": 36,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "drishti": {
+   "files": 300,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": true
+  },
+  "ioctrace": {
+   "files": 255,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "kapala": {
+   "files": 36,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "kavacham": {
+   "files": 17,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "keyhawk": {
+   "files": 47,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "loghawk": {
+   "files": 216,
+   "findings": [
+    {
+     "confidence": 0.72,
+     "line": 101,
+     "path": "samples/http-capture-sample.txt",
+     "rule": "query-string-credential"
+    },
+    {
+     "confidence": 0.72,
+     "line": 128,
+     "path": "samples/http-capture-sample.txt",
+     "rule": "query-string-credential"
+    },
+    {
+     "confidence": 0.72,
+     "line": 927,
+     "path": "samples/http-capture-sample.txt",
+     "rule": "query-string-credential"
+    },
+    {
+     "confidence": 0.72,
+     "line": 954,
+     "path": "samples/http-capture-sample.txt",
+     "rule": "query-string-credential"
+    },
+    {
+     "confidence": 0.72,
+     "line": 1311,
+     "path": "samples/http-capture-sample.txt",
+     "rule": "query-string-credential"
+    },
+    {
+     "confidence": 0.72,
+     "line": 1338,
+     "path": "samples/http-capture-sample.txt",
+     "rule": "query-string-credential"
+    }
+   ],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "orchids-curecoders": {
+   "files": 193,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "overmatch": {
+   "files": 65,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "pramana": {
+   "files": 33,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "sakshi": {
+   "files": 63,
+   "findings": [
+    {
+     "confidence": 0.6,
+     "line": 9,
+     "path": "bench/captures.json",
+     "rule": "credential-named-key"
+    },
+    {
+     "confidence": 0.6,
+     "line": 17,
+     "path": "bench/captures.json",
+     "rule": "credential-named-key"
+    },
+    {
+     "confidence": 0.6,
+     "line": 25,
+     "path": "bench/captures.json",
+     "rule": "credential-named-key"
+    }
+   ],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "scoop-drishti": {
+   "files": 3,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "shruti": {
+   "files": 60,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "soc-suite": {
+   "files": 68,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "uptime-monitor": {
+   "files": 7,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "uptime-worker": {
+   "files": 4,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "vajra": {
+   "files": 53,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "website-audit-extension": {
+   "files": 57,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  }
+ },
+ "rules": [
+  "credential-named-key",
+  "fused-credential-assignment",
+  "query-string-credential",
+  "static-api-key"
+ ],
+ "tool": "keyhawk",
+ "totals": {
+  "by_rule": {
+   "credential-named-key": 7,
+   "query-string-credential": 7
+  },
+  "files": 3794,
+  "findings": 14,
+  "repos": 32,
+  "truncated_repos": [
+   "AyuSwar-Mobile",
+   "Brahma",
+   "Farm_Intellect",
+   "drishti"
+  ]
+ }
+}
