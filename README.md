@@ -113,8 +113,9 @@ A file the scanner does not open is counted and named, not dropped: `binary exte
 benchmark already scans, at one commit each, that line reads **11,468 files considered, 9,867 read
 (86.0%), 1,601 skipped (1,309 binary content, 291 binary extension, 1 over the size cap), 70,321,338
 bytes inspected** (`bench/results/coverage-public-2026-12-27.json`). The same run over his own
-thirty-one repositories reads **7,488 files considered, 5,755 read (76.9%), 1,733 skipped, 69,071,462
-bytes inspected** (`bench/results/coverage-2026-12-27.json`). Both are checked against the committed
+thirty-two repositories reads **8,295 files considered, 6,438 read (77.6%), 1,857 skipped (1,831 binary
+extension, 14 binary content, 12 over the size cap), 77,097,760 bytes inspected**
+(`bench/results/coverage-2026-12-27.json`). Both are checked against the committed
 files by `scripts/check_page.py`, so a clean scan and a scan that could not look no longer print the
 same two words.
 

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- The coverage run covers every repository he owns, not 31 of 32. Farm_Intellect was left out
+  when the line was first measured, and a repository that is missing from the denominator is the
+  same silent gap the line exists to close. With it in: 8,295 files considered, 6,438 read (77.6%),
+  1,857 skipped (1,831 binary extension, 14 binary content, 12 over the size cap) and 77,097,760
+  bytes inspected (`bench/results/coverage-2026-12-27.json`). The public six-repository run is
+  unchanged at 86.0%, so the comparison still reads the same way: his trees are heavier in vendored
+  binaries, not the scanner weaker on his code.
 - A template, an identifier and a build output stop counting as leaks. Scanning a repository
   of his that had never been scanned (Farm_Intellect, 807 files) turned up the four false-positive
   classes at once: `postgresql://user:password@localhost` read as three critical database URLs,

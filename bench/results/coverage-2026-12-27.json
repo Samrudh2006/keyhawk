@@ -16,7 +16,10 @@
      "binary content": 1,
      "binary extension": 225
     },
-    "skipped_total": 226
+    "skipped_total": 226,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
    },
    "repo": "Annavaram-website"
   },
@@ -35,7 +38,10 @@
      "binary extension": 177,
      "over the size cap": 4
     },
-    "skipped_total": 181
+    "skipped_total": 181,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
    },
    "repo": "AyuSwar-Mobile"
   },
@@ -53,7 +59,10 @@
     "skipped": {
      "binary extension": 83
     },
-    "skipped_total": 83
+    "skipped_total": 83,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
    },
    "repo": "Ayuswar-Ai"
   },
@@ -71,9 +80,35 @@
     "skipped": {
      "binary extension": 48
     },
-    "skipped_total": 48
+    "skipped_total": 48,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
    },
    "repo": "Brahma"
+  },
+  {
+   "commit": "a6c396d0d761",
+   "coverage": {
+    "bytes_read": 8026298,
+    "bytes_skipped": 155221873,
+    "encodings": {
+     "utf-8": 681,
+     "utf-8-sig": 2
+    },
+    "files": 807,
+    "percent_read": 84.6,
+    "read": 683,
+    "skipped": {
+     "binary extension": 119,
+     "over the size cap": 5
+    },
+    "skipped_total": 124,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
+   },
+   "repo": "Farm_Intellect"
   },
   {
    "commit": "143747dad208",
@@ -89,7 +124,10 @@
     "skipped": {
      "binary extension": 84
     },
-    "skipped_total": 84
+    "skipped_total": 84,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
    },
    "repo": "MY_LINUX_JOURNEY"
   },
@@ -109,7 +147,10 @@
      "binary extension": 42,
      "over the size cap": 1
     },
-    "skipped_total": 43
+    "skipped_total": 43,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
    },
    "repo": "PhishScope"
   },
@@ -125,7 +166,10 @@
     "percent_read": 100.0,
     "read": 3,
     "skipped": {},
-    "skipped_total": 0
+    "skipped_total": 0,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
    },
    "repo": "Samrudh2006"
   },
@@ -143,7 +187,10 @@
     "skipped": {
      "binary extension": 6
     },
-    "skipped_total": 6
+    "skipped_total": 6,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
    },
    "repo": "Samrudh2006.github.io"
   },
@@ -161,7 +208,10 @@
     "skipped": {
      "binary extension": 190
     },
-    "skipped_total": 190
+    "skipped_total": 190,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
    },
    "repo": "Sparkfolk"
   },
@@ -179,7 +229,10 @@
     "skipped": {
      "binary extension": 92
     },
-    "skipped_total": 92
+    "skipped_total": 92,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
    },
    "repo": "anveshana"
   },
@@ -198,7 +251,10 @@
      "binary content": 3,
      "binary extension": 36
     },
-    "skipped_total": 39
+    "skipped_total": 39,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
    },
    "repo": "beaconhunter"
   },
@@ -216,7 +272,10 @@
     "skipped": {
      "binary extension": 5
     },
-    "skipped_total": 5
+    "skipped_total": 5,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
    },
    "repo": "chainfish"
   },
@@ -234,7 +293,10 @@
     "skipped": {
      "binary extension": 18
     },
-    "skipped_total": 18
+    "skipped_total": 18,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
    },
    "repo": "dangle"
   },
@@ -253,7 +315,10 @@
      "binary content": 1,
      "binary extension": 4
     },
-    "skipped_total": 5
+    "skipped_total": 5,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
    },
    "repo": "dastavej"
   },
@@ -274,7 +339,10 @@
      "binary extension": 354,
      "over the size cap": 2
     },
-    "skipped_total": 357
+    "skipped_total": 357,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
    },
    "repo": "drishti"
   },
@@ -292,7 +360,10 @@
     "skipped": {
      "binary extension": 74
     },
-    "skipped_total": 74
+    "skipped_total": 74,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
    },
    "repo": "ioctrace"
   },
@@ -310,7 +381,10 @@
     "skipped": {
      "binary extension": 1
     },
-    "skipped_total": 1
+    "skipped_total": 1,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
    },
    "repo": "kapala"
   },
@@ -326,7 +400,10 @@
     "percent_read": 100.0,
     "read": 17,
     "skipped": {},
-    "skipped_total": 0
+    "skipped_total": 0,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
    },
    "repo": "kavacham"
   },
@@ -344,7 +421,10 @@
     "skipped": {
      "binary extension": 75
     },
-    "skipped_total": 75
+    "skipped_total": 75,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
    },
    "repo": "keyhawk"
   },
@@ -362,7 +442,10 @@
     "skipped": {
      "binary extension": 20
     },
-    "skipped_total": 20
+    "skipped_total": 20,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
    },
    "repo": "loghawk"
   },
@@ -381,7 +464,10 @@
      "binary content": 4,
      "binary extension": 31
     },
-    "skipped_total": 35
+    "skipped_total": 35,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
    },
    "repo": "orchids-curecoders"
   },
@@ -399,7 +485,10 @@
     "skipped": {
      "binary extension": 18
     },
-    "skipped_total": 18
+    "skipped_total": 18,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
    },
    "repo": "overmatch"
   },
@@ -415,7 +504,10 @@
     "percent_read": 100.0,
     "read": 33,
     "skipped": {},
-    "skipped_total": 0
+    "skipped_total": 0,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
    },
    "repo": "pramana"
   },
@@ -434,7 +526,10 @@
      "binary content": 4,
      "binary extension": 19
     },
-    "skipped_total": 23
+    "skipped_total": 23,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
    },
    "repo": "sakshi"
   },
@@ -450,7 +545,10 @@
     "percent_read": 100.0,
     "read": 3,
     "skipped": {},
-    "skipped_total": 0
+    "skipped_total": 0,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
    },
    "repo": "scoop-drishti"
   },
@@ -468,7 +566,10 @@
     "skipped": {
      "binary extension": 18
     },
-    "skipped_total": 18
+    "skipped_total": 18,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
    },
    "repo": "shruti"
   },
@@ -486,7 +587,10 @@
     "skipped": {
      "binary extension": 19
     },
-    "skipped_total": 19
+    "skipped_total": 19,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
    },
    "repo": "soc-suite"
   },
@@ -502,7 +606,10 @@
     "percent_read": 100.0,
     "read": 7,
     "skipped": {},
-    "skipped_total": 0
+    "skipped_total": 0,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
    },
    "repo": "uptime-monitor"
   },
@@ -518,7 +625,10 @@
     "percent_read": 100.0,
     "read": 4,
     "skipped": {},
-    "skipped_total": 0
+    "skipped_total": 0,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
    },
    "repo": "uptime-worker"
   },
@@ -536,7 +646,10 @@
     "skipped": {
      "binary extension": 73
     },
-    "skipped_total": 73
+    "skipped_total": 73,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
    },
    "repo": "vajra"
   },
@@ -552,28 +665,31 @@
     "percent_read": 100.0,
     "read": 57,
     "skipped": {},
-    "skipped_total": 0
+    "skipped_total": 0,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
    },
    "repo": "website-audit-extension"
   }
  ],
  "tool": "keyhawk",
  "totals": {
-  "bytes_read": 69071462,
-  "bytes_skipped": 539620778,
+  "bytes_read": 77097760,
+  "bytes_skipped": 694842651,
   "encodings": {
    "latin-1": 6,
-   "utf-8": 5719,
-   "utf-8-sig": 30
+   "utf-8": 6400,
+   "utf-8-sig": 32
   },
-  "files": 7488,
-  "percent_read": 76.9,
-  "read": 5755,
+  "files": 8295,
+  "percent_read": 77.6,
+  "read": 6438,
   "skipped": {
    "binary content": 14,
-   "binary extension": 1712,
-   "over the size cap": 7
+   "binary extension": 1831,
+   "over the size cap": 12
   },
-  "skipped_total": 1733
+  "skipped_total": 1857
  }
 }
