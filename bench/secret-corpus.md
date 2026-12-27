@@ -35,6 +35,15 @@ Three things follow from that, and they are not negotiable:
    says was committed, in the source's own terms, and links it. An entry whose source cannot be
    re-read is removed rather than softened.
 
+## How the entries are measured
+
+`bench/secret-corpus.json` is the manifest, and `python3 bench/run_secret_corpus.py --out
+bench/results/secret-corpus.json` clones each entry at its recorded commit, scans it with
+keyhawk from this tree, and records whether the finding the source named is reported. A miss is
+written as `hit: false` rather than dropped, because an entry the tool cannot find is the reason
+this corpus exists. The committed result is `bench/results/secret-corpus.json`; a number that
+was measured and not committed would not exist.
+
 ## The entries
 
 | repository | commit | what the source says was committed | source | measured |

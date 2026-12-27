@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- The secret-known corpus is measured rather than asserted. `bench/secret-corpus.json` holds the
+  entries and `bench/run_secret_corpus.py` clones each one at its recorded commit, scans it and
+  writes `bench/results/secret-corpus.json`: 1 entry, 1 hit, 0 missed. A miss is written as
+  `hit: false` with the path the source named, so the corpus cannot quietly lose an entry the
+  tool cannot find. Two candidates were rejected before they became entries, and both rejections
+  are recorded with what the tree actually holds: a CVE that names a hardcoded MySQL password in
+  `openises/tickets` where the file has an empty password, and a CWE-798 label on
+  `nuxtlabs/github-module` whose fix stops passing a token through public runtime config rather
+  than removing a committed credential.
 - A credential in a URL query string is now a rule, and it found the first secret-known corpus
   entry that keyhawk had missed. `nasa/podaac_tools_and_services` at `a839248d6` carries an
   Elsevier Scopus API key in `retreive_CYGNSS/retreive_CYGNSS.ipynb.txt`, named by a Bugcrowd

@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""Measure keyhawk against the secret-known corpus, one recorded commit at a time.
+
+The public corpus in `bench/run_public.py` is ordinary application code: a real credential is
+rare in it, so it measures precision well and recall badly. This corpus is the other half. Each
+entry is a repository that a source independent of keyhawk named as having carried a committed
+credential, pinned to the commit that carries it, so the measurement can be repeated.
+
+    python3 bench/run_secret_corpus.py --out bench/results/secret-corpus.json
+
+A miss is a result. It is written to the result file as `hit: false` with the path the source
+named, because a corpus entry that the tool cannot find is the reason the corpus exists.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def sh(cmd, cwd=None, timeout=900):
+    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+
+
+def clone_at(repo: str, commit: str, dest: str) -> str:
+    """A shallow clone at the recorded commit, or an error that names what failed."""
+    out = sh(["git", "clone", "-q", "--depth", "1", "https://github.com/%s.git" % repo, dest])
+    if out.returncode != 0:
+        raise SystemExit("clone failed for %s: %s" % (repo, out.stderr.strip()[-300:]))
+    head = sh(["git", "-C", dest, "rev-parse", "HEAD"]).stdout.strip()
+    if not head.startswith(commit):
+        # The default branch has moved past the recorded commit: fetch that commit by value.
+        out = sh(["git", "-C", dest, "fetch", "-q", "--depth", "1", "origin", commit])
+        if out.returncode != 0:
+            raise SystemExit("cannot reach %s in %s: %s" % (commit, repo, out.stderr.strip()[-300:]))
+        out = sh(["git", "-C", dest, "checkout", "-q", "FETCH_HEAD"])
+        if out.returncode != 0:
+            raise SystemExit("cannot check out %s in %s: %s" % (commit, repo, out.stderr.strip()[-300:]))
+        head = sh(["git", "-C", dest, "rev-parse", "HEAD"]).stdout.strip()
+    return head
+
+
+def scan(tree: str) -> dict:
+    env = dict(os.environ, PYTHONPATH=HERE)
+    out = subprocess.run([sys.executable, "-m", "keyhawk", "scan", tree, "--format", "json",
+                          "--severity", "low", "--fail-on", "never"],
+                         cwd=HERE, capture_output=True, text=True, timeout=1800, env=env)
+    if out.returncode != 0 or not out.stdout.strip():
+        raise SystemExit("keyhawk scan failed on %s: %s" % (tree, out.stderr.strip()[-500:]))
+    return json.loads(out.stdout)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--manifest", default=os.path.join(HERE, "bench", "secret-corpus.json"))
+    ap.add_argument("--out", required=True)
+    args = ap.parse_args()
+
+    manifest = json.load(open(args.manifest, encoding="utf-8"))
+    root = tempfile.mkdtemp(prefix="keyhawk-secret-corpus-")
+    results = []
+    try:
+        for entry in manifest["entries"]:
+            dest = os.path.join(root, entry["repo"].replace("/", "__"))
+            head = clone_at(entry["repo"], entry["commit"], dest)
+            report = scan(dest)
+            findings = report.get("findings", [])
+            paths = {f.get("path") for f in findings}
+            hit = entry["expected_path"] in paths
+            coverage = report.get("coverage") or {}
+            results.append({
+                "repo": entry["repo"],
+                "commit": head,
+                "source": entry["source"],
+                "expected_path": entry["expected_path"],
+                "expected_line": entry.get("expected_line"),
+                "hit": hit,
+                "findings": len(findings),
+                "found_paths": sorted(paths),
+                "files_considered": coverage.get("files"),
+                "files_read": coverage.get("read"),
+            })
+            print("%-40s %s  findings=%d  hit=%s" % (entry["repo"], head[:9], len(findings), hit),
+                  flush=True)
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+    payload = {"tool": "keyhawk", "measurement": "secret-corpus", "entries": results,
+               "totals": {"entries": len(results), "hit": sum(1 for r in results if r["hit"]),
+                          "missed": sum(1 for r in results if not r["hit"])}}
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+    with open(args.out, "w", encoding="utf-8") as fh:
+        json.dump(payload, fh, indent=2, sort_keys=True)
+        fh.write("\n")
+    print(json.dumps(payload["totals"]))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
