@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- The worktree guard compares content with content, not a hash with a blob id. An id is the id of
+  the stored bytes, so a blob that itself holds CRLF would mismatch a normalised comparison
+  forever. It now reads each file from disk and the same path through `git cat-file --batch`, and
+  accepts a match on either the raw or the CRLF-to-LF form, which keeps a Windows checkout and a
+  binary file (where `\r\n` is content) from being reported. The cost is in the docstring: a
+  change that only alters line endings is not caught. Re-proven in the order that matters - a clean
+  tree passes, a CRLF-only rewrite passes, a one-character change with the mtime restored fails by
+  name, and restoring it passes again.
 - The worktree guard survives a Windows checkout. A blob holds LF and a Windows checkout writes
   CRLF, so a byte comparison called two CSVs edits that git was right to call clean, and the
   windows-latest CI job would have gone red while every other job stayed green. The guard now
