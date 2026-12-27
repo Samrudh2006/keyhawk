@@ -12,7 +12,7 @@ Measured, in the 2026-12-24 comparison: on **1,500 files from six real public re
 <p align="center">
   <a href="https://github.com/Samrudh2006/keyhawk/actions/workflows/ci.yml"><img src="https://github.com/Samrudh2006/keyhawk/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
   <img src="https://img.shields.io/badge/python-3.8%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="python 3.8+">
-  <img src="https://img.shields.io/badge/tests-108%20passing-2ea043?style=flat-square" alt="108 tests">
+  <img src="https://img.shields.io/badge/tests-112%20passing-2ea043?style=flat-square" alt="112 tests">
   <img src="https://img.shields.io/badge/precision-8%2F8%20on%20real%20findings-E2542B?style=flat-square" alt="precision 8/8">
   <img src="https://img.shields.io/badge/network%20calls-0-EFE9DD?style=flat-square&labelColor=101114" alt="no network">
   <img src="https://img.shields.io/badge/license-MIT-6e7681?style=flat-square" alt="MIT">
@@ -44,10 +44,10 @@ Two different files produce two different reports, and an empty box produces not
 
 ### Screenshots
 
-| The page, with the error rate first | Sixteen findings, every one opened |
+| The page, with the error rate first | Eighteen findings, every one opened |
 | --- | --- |
 | <img src="https://raw.githubusercontent.com/Samrudh2006/keyhawk/main/docs/img/kh-hero-1440.png" alt="keyhawk landing page at 1440" width="640"> | <img src="https://raw.githubusercontent.com/Samrudh2006/keyhawk/main/docs/img/kh-findings-1440.png" alt="The findings list, each with the rule, the file and the line" width="640"> |
-| What a visitor sees: the claim, and directly under it the error rate, because on a secret scanner that is the product and not the fine print. | Sixteen findings, every one opened and named, so a reader can disagree with a specific one instead of with the whole tool. Captured from <https://samrudh2006.github.io/keyhawk/>, not from a local build. |
+| What a visitor sees: the claim, and directly under it the error rate, because on a secret scanner that is the product and not the fine print. | Eighteen findings, every one opened and named, so a reader can disagree with a specific one instead of with the whole tool. Captured from <https://samrudh2006.github.io/keyhawk/>, not from a local build. |
 
 ### Architecture
 
@@ -144,7 +144,7 @@ What it cannot prove, and says so: a copy taken before the rewrite, the remote, 
 ## Measured accuracy: the 2026-12-24 comparison, kept for the record
 
 This section is one measurement, dated, and it is not the corpus the page's current figures come from. That
-corpus is `bench/results/public.json` - 16 findings on 12,590 files at the recorded commits, hand-labelled in
+corpus is `bench/results/public.json` - 18 findings on 12,590 files at the recorded commits, hand-labelled in
 `bench/labels.json` - and it is the one the page states. This table is the older run: 1,500 files, 8 findings,
 four tools, no result file left in the repository and therefore not reproducible. It is here because deleting a
 measurement that turned out to be weaker is worse than showing it with its date on it.
@@ -237,7 +237,7 @@ suppression works with the markers other tools already use: `keyhawk:allow`, `gi
 | **Files that should never be committed** | `.env`, `.aws/credentials`, `.git-credentials`, `.netrc`, `.pgpass`, `.htpasswd`, `terraform.tfstate` |
 | **High-entropy strings** | only when the shape and the surrounding words agree |
 
-`keyhawk rules` lists every rule: **78 content rules and 10 file rules**. Adding one is a single `Rule(...)`
+`keyhawk rules` lists every rule: **79 content rules and 10 file rules**. Adding one is a single `Rule(...)`
 entry in [`keyhawk/rules.py`](keyhawk/rules.py) with its pattern, severity, base confidence and, if it needs one,
 an entropy floor.
 
@@ -281,7 +281,7 @@ as a pre-commit hook or a CI gate.
 ## Tests and CI
 
 ```bash
-python3 -m unittest discover -s tests -v     # 108 tests
+python3 -m unittest discover -s tests -v     # 112 tests
 ```
 
 CI runs the unit tests on **ubuntu-latest, windows-latest and macos-latest** across **Python 3.8, 3.11 and
@@ -309,7 +309,7 @@ anywhere accepted a stale one because an older copy of it was still on the page.
 
 ## Honest limits
 
-- Eight findings in the 2026-12-24 comparison is a small sample, and that comparison is not reproducible; the current corpus is 16 findings on 12,590 files, and it is the one with a committed result file.
+- Eight findings in the 2026-12-24 comparison is a small sample, and that comparison is not reproducible; the current corpus is 18 findings on 12,590 files, and it is the one with a committed result file.
 - The corpus is ten public repositories at one commit each, not a scan of the internet.
 - trufflehog was run with verification off to keep the run offline and repeatable. That is a different
   configuration from trufflehog with verification on, and the table labels it that way.
@@ -322,7 +322,7 @@ anywhere accepted a stale one because an older copy of it was still on the page.
 - [ ] Publish to PyPI so the install line becomes `pip install keyhawk`
 - [ ] An allowlist file format that survives across runs without `--baseline`
 - [ ] A packaged pre-commit hook entry
-- [ ] Provider rules for the services people ask about most (currently 78 content rules)
+- [ ] Provider rules for the services people ask about most (currently 79 content rules)
 - [ ] Editor integration that runs the same engine on save
 
 ## Licence

@@ -214,7 +214,11 @@ def _context_adjustment(value: str, line: str, path: str, rule: Rule,
         factor *= 0.55
         reasons.append("example wording on the line")
 
-    if DOC_PATH_RE.search(path) and rule.base_confidence < 0.9:
+    # A documentation path is where examples live, which is why it halves a weak rule's
+    # confidence. A rule can opt out when its own evidence is the value rather than the
+    # file: a credential in a URL query string is judged by what the value is, and a
+    # notebook export under a .txt name is not documentation of anything.
+    if DOC_PATH_RE.search(path) and rule.base_confidence < 0.9 and not rule.doc_exempt:
         factor *= 0.5
         reasons.append("documentation or example path")
 

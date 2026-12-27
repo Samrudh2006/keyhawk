@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- A credential in a URL query string is now a rule, and it found the first secret-known corpus
+  entry that keyhawk had missed. `nasa/podaac_tools_and_services` at `a839248d6` carries an
+  Elsevier Scopus API key in `retreive_CYGNSS/retreive_CYGNSS.ipynb.txt`, named by a Bugcrowd
+  disclosure of 2025-05-12, and the scanner reported nothing: the path ends `.ipynb.txt`, the
+  documentation penalty halved the confidence, and the finding fell under the threshold. The
+  penalty exists because documentation carries example values, which is right, but a notebook
+  export is not documentation of a credential. The new rule declares `doc_exempt` - its evidence
+  is the value, not the file - and the exemption is a field only that rule sets, so the next rule
+  that wants one has to argue for it. Three tests guard that: the penalty still governs every
+  other rule, the exempt rule is reported from a documentation path, and the list of exempt rules
+  is exactly one.
+- The rule costs two findings and both are labelled, in the same commit as the figures: 18
+  findings on 12,590 files, 10 real, 7 not secrets, 1 false positive, precision 10 of 18. The two
+  are `/?key=<uuid literal>` in a fastapi test of query-parameter parsing, judged not secrets.
+  The page, `bench/RESULTS.md`, the run file and the labels move together; nothing here is a
+  commit ahead of its evidence. 79 content rules and 10 file rules, 612 page checks.
 - The corpus grew to ten public repositories and the published precision fell from ten of fourteen to
   ten of sixteen, in the same commit as the labels and every derived figure, with the reason on the page
   and here: the corpus grew, the tool did not get worse. `encode/httpx`, `pallets/click`, `psf/black` and

@@ -32,13 +32,13 @@ class DocsNumberTests(unittest.TestCase):
         return self.guard.check_section(text, self.accounted, self.allowed, "README")
 
     def test_the_real_figures_pass(self):
-        self.assertEqual(self.failures("16 findings on 12,590 files, 10 are real"), [])
+        self.assertEqual(self.failures("18 findings on 12,590 files, 10 are real"), [])
 
     def test_a_digit_that_no_file_produces_fails(self):
-        self.assertTrue(self.failures("16 findings on 11,438 files"))
+        self.assertTrue(self.failures("18 findings on 11,438 files"))
 
     def test_a_number_word_that_no_file_produces_fails(self):
-        self.assertTrue(self.failures("Sixteen findings on 11,438 files"))
+        self.assertTrue(self.failures("Eighteen findings on 11,438 files"))
 
     def test_a_claim_that_names_its_measurement_is_not_stale(self):
         self.assertEqual(self.failures("the 2026-12-24 comparison: 1,500 files, 8 findings"), [])

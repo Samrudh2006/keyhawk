@@ -34,7 +34,7 @@ Three things follow from that, and they are not negotiable:
 
 | repository | commit | what the source says was committed | source | measured |
 | --- | --- | --- | --- | --- |
-| `nasa/podaac_tools_and_services` | `a839248d6` (2025-05-05, default branch at measurement) | a hardcoded Elsevier Scopus API key in a public NASA repository, giving access to licensed academic data | Bugcrowd disclosure, 2025-05-12: https://bugcrowd.com/disclosures/9355808f-9f75-4631-95fb-b590c0219004/hardcoded-api-key-found-in-public-nasa-github-repository | **missed.** The key is still at `retreive_CYGNSS/retreive_CYGNSS.ipynb.txt:160` as `APIKey=<32 hex characters>` in a URL query string. keyhawk read the file (53 files considered, 42 read, 11 skipped) and reported 0 findings. |
+| `nasa/podaac_tools_and_services` | `a839248d6` (2025-05-05, default branch at measurement) | a hardcoded Elsevier Scopus API key in a public NASA repository, giving access to licensed academic data | Bugcrowd disclosure, 2025-05-12: https://bugcrowd.com/disclosures/9355808f-9f75-4631-95fb-b590c0219004/hardcoded-api-key-found-in-public-nasa-github-repository | **found** by the `query-string-credential` rule, after a first measurement that missed it. The key is at `retreive_CYGNSS/retreive_CYGNSS.ipynb.txt:160` as `APIKey=<32 hex characters>` in a URL query string. The first run read the file (53 files considered, 42 read, 11 skipped) and reported 0: the `.txt` path took the documentation penalty and the finding fell under the threshold. |
 
 ### What the first entry already says
 

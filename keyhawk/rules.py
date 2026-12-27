@@ -40,6 +40,11 @@ class Rule:
     # Human-readable note shown in the report and the docs.
     note: str = ""
     tags: Tuple[str, ...] = field(default_factory=tuple)
+    # True when the rule's evidence is the value itself, so a documentation or example
+    # path must not halve it. Documentation carries example JWTs and example passwords;
+    # it does not carry a random query-string credential. Last field on purpose: rules
+    # are built with positional arguments and an inserted field silently moved them.
+    doc_exempt: bool = False
 
 
 def _r(pattern: str, flags: int = 0) -> Pattern:
@@ -335,6 +340,19 @@ RULES = [
         HIGH,
         0.7,
         note="A URL that carries a password in its userinfo section.",
+    ),
+    Rule(
+        "query-string-credential",
+        "Credential in a URL query string",
+        _r(r"(?i)[?&;](?:api[_-]?key|apikey|access[_-]?key|auth[_-]?key|key|token|secret|"
+           r"client[_-]?secret|password|pwd|sig|signature)=([A-Za-z0-9_\-\.~%]{16,128})"),
+        HIGH,
+        0.72,
+        secret_group=1,
+        entropy_min=3.0,
+        doc_exempt=True,
+        note="A credential carried in a URL query string: it reaches logs, proxies and referrer "
+             "headers, and a URL is copied far more casually than a config file.",
     ),
     Rule(
         "high-entropy-string",

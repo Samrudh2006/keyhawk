@@ -43,7 +43,7 @@ class PageNumberTests(unittest.TestCase):
                           "12,510")
 
     def test_the_guard_fails_when_the_finding_count_moves(self):
-        self.assert_fails(self.page.replace("16 findings", "18 findings"), "'16 findings'")
+        self.assert_fails(self.page.replace("18 findings", "20 findings"), "'18 findings'")
 
     def test_the_guard_fails_when_the_measurement_date_moves(self):
         """The stamp is the run's own date, so a different date is a failure."""
@@ -53,14 +53,14 @@ class PageNumberTests(unittest.TestCase):
 
     def test_the_guard_fails_when_a_number_written_as_a_word_moves(self):
         """A number word is the same claim as its digits, so it is guarded the same way."""
-        self.assertIn("Sixteen findings is a small sample", self.page)
-        self.assert_fails(self.page.replace("Sixteen findings is a small sample",
-                                            "Eighteen findings is a small sample", 1), "small sample")
+        self.assertIn("Eighteen findings is a small sample", self.page)
+        self.assert_fails(self.page.replace("Eighteen findings is a small sample",
+                                            "Twenty findings is a small sample", 1), "small sample")
 
     def test_the_guard_fails_when_the_rule_counts_move(self):
         """The counts are imported from the package, so a typed one cannot pass."""
-        self.assertIn("78 content rules", self.page)
-        self.assert_fails(self.page.replace("78 content rules", "77 content rules"), "78 content rules")
+        self.assertIn("79 content rules", self.page)
+        self.assert_fails(self.page.replace("79 content rules", "77 content rules"), "79 content rules")
 
     def test_the_guard_fails_on_a_number_no_committed_file_produces(self):
         self.assert_fails(self.page.replace("the one number", "the one number 412", 1), "412")

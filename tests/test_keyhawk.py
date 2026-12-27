@@ -184,6 +184,40 @@ class TestFalsePositiveControl(unittest.TestCase):
         hits = scan_text('SECRET_KEY = "5f352379324c22463451387a0aec5d2f"', path="docs/config.rst")
         self.assertTrue(all(f.confidence < 0.4 for f in hits))
 
+    # The documentation penalty is what keeps example values quiet, and one rule is exempt
+    # from it. These three tests are the guard on that exemption: the penalty still applies
+    # to every other rule, the exempt rule is reported from a documentation path, and only
+    # that rule declares the exemption, so the next rule that wants one has to argue for it.
+    def test_the_documentation_penalty_still_applies_to_every_rule_it_applied_to(self):
+        # Rules whose format alone earns 0.9 or more were already exempt before this change;
+        # the ones the penalty governs are the weaker shapes, and they must stay quiet.
+        from keyhawk.rules import RULES
+        governed = [r for r in RULES if r.base_confidence < 0.9 and not r.doc_exempt]
+        self.assertGreater(len(governed), 30, "the penalty is meant to govern the weaker rules")
+        for text in ('SECRET_KEY = "5f352379324c22463451387a0aec5d2f"',
+                     'api_password = "kR8vQ2mX7pL4nT9zB6wJ3sY1"'):
+            for path in ("docs/config.rst", "README.md", "notes/setup.txt"):
+                hits = scan_text(text, path=path)
+                self.assertTrue(all(f.confidence < 0.4 for f in hits),
+                                "%s in %s was reported above the threshold" % (text[:20], path))
+
+    def test_a_query_string_credential_is_reported_from_a_documentation_path(self):
+        key = "715b412c" + "00f0b95e" + "918a3e7a" + "be6e6ee4"
+        text = "url = 'https://api.datahub.io/search?query=all&APIKey=" + key + "'"
+        hits = [f for f in scan_text(text, path="retreive_CYGNSS/retreive_CYGNSS.ipynb.txt")
+                if f.rule_id == "query-string-credential"]
+        self.assertEqual(len(hits), 1, "a real query-string credential in a notebook export was not reported")
+        self.assertGreaterEqual(hits[0].confidence, 0.4)
+
+    def test_only_the_query_string_rule_declares_the_exemption(self):
+        from keyhawk.rules import RULES
+        self.assertEqual([r.id for r in RULES if r.doc_exempt], ["query-string-credential"])
+
+    def test_a_placeholder_in_a_query_string_is_quiet(self):
+        for value in ("YOUR_API_KEY_HERE", "changeme", "xxxxxxxxxxxxxxxx"):
+            text = "url = 'https://api.datahub.io/x?key=" + value + "'"
+            self.assertNotIn("query-string-credential", ids(text), value)
+
     def test_inline_allow_marker(self):
         self.assertEqual(ids('token = "' + GHP + '"  # keyhawk:allow'), set())
 

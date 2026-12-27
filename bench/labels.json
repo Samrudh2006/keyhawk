@@ -41,6 +41,10 @@
       "reason": "a test fixture with example values: machine netrcexample.org, login example-username, password example-password",
       "short": "not a secret"
     },
+    "fastapi/tests/test_request_params/test_field_options.py": {
+      "label": "not-a-secret",
+      "reason": "a UUID-shaped literal in a test of query-parameter parsing, not a credential"
+    },
     "pallets__flask/tests/test_apps/.env": {
       "label": "known-real",
       "reason": "a committed environment file with live-looking values; one of the findings the corpus is known for",

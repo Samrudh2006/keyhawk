@@ -1,7 +1,7 @@
 {
   "cloned_at_head": true,
   "labels_source": "bench/labels.json",
-  "measured_at": "2026-12-27T20:52:37Z",
+  "measured_at": "2026-12-27T21:18:16Z",
   "repos": [
     {
       "commit": "49943b5a94413a530761350f04e896f76e8d620e",
@@ -125,8 +125,25 @@
     {
       "commit": "daed8bb9bb6b89cfff877aa7014fe82d6352add1",
       "files": 3317,
-      "finding_count": 0,
-      "findings": [],
+      "finding_count": 2,
+      "findings": [
+        {
+          "judged": "not-a-secret",
+          "judged_reason": "a UUID-shaped literal in a test of query-parameter parsing, not a credential",
+          "line": 93,
+          "path": "tests/test_request_params/test_field_options.py",
+          "rule": null,
+          "severity": "high"
+        },
+        {
+          "judged": "not-a-secret",
+          "judged_reason": "a UUID-shaped literal in a test of query-parameter parsing, not a credential",
+          "line": 116,
+          "path": "tests/test_request_params/test_field_options.py",
+          "rule": null,
+          "severity": "high"
+        }
+      ],
       "repo": "tiangolo/fastapi"
     },
     {
@@ -213,7 +230,7 @@
   ],
   "totals": {
     "files": 12590,
-    "findings": 16,
+    "findings": 18,
     "repos": 10
   }
 }

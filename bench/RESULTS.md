@@ -8,7 +8,7 @@ Last re-measured 2026-12-27 at the commits below; the figures in this section ar
 below shallow at their default-branch HEAD, records each commit, scans with keyhawk in its
 default configuration and writes every finding as a path and line.
 
-The run recorded in `bench/results/public.json`: **16 findings on 12,590 files** across the
+The run recorded in `bench/results/public.json`: **18 findings on 12,590 files** across the
 ten repositories, every one opened at the recorded commit and judged, with the judgement and
 its reason in `bench/labels.json`.
 
@@ -24,10 +24,12 @@ the file), django `django/contrib/auth/views.py:246` (a session-key name, not a 
 **1 is a false positive**: `django/db/models/base.py:1601` is `errors.setdefault(key, [])`
 and the finding is on the variable name.
 
-Precision on this corpus is therefore 10 of 16, and the six findings that are not
-credentials are named rather than folded into a rate. The ratio is lower than the ten of
-fourteen it replaced because the corpus grew from six repositories to ten on 2026-12-28 -
-4,071 more files and two more findings, both fixtures - not because the tool found less. The corpus is smaller than the
+Precision on this corpus is therefore 10 of 18, and the seven findings that are not secrets
+and the one false positive are named rather than folded into a rate. The ratio is lower than the
+ten of fourteen it replaced, and for two reasons that are both recorded rather than inferred:
+the corpus grew from six repositories to ten on 2026-12-28 - 4,071 more files and two more
+findings, both fixtures - and the query-string rule added two more, both a UUID-shaped literal
+in one fastapi test. Neither is the tool finding less in the same tree. The corpus is smaller than the
 seventeen-finding run of 2026-12-25 because two false-positive classes were removed from it,
 not because the run was cut short: `postgres:postgres@localhost` in fastapi's tutorial files
 is the documented local default, and django's `views/decorators/debug.py:22` reads
