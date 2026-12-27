@@ -12,7 +12,7 @@ Measured: on **1,500 files from six real public repositories** (axios, django, e
 <p align="center">
   <a href="https://github.com/Samrudh2006/keyhawk/actions/workflows/ci.yml"><img src="https://github.com/Samrudh2006/keyhawk/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
   <img src="https://img.shields.io/badge/python-3.8%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="python 3.8+">
-  <img src="https://img.shields.io/badge/tests-92%20passing-2ea043?style=flat-square" alt="92 tests">
+  <img src="https://img.shields.io/badge/tests-95%20passing-2ea043?style=flat-square" alt="95 tests">
   <img src="https://img.shields.io/badge/precision-8%2F8%20on%20real%20findings-E2542B?style=flat-square" alt="precision 8/8">
   <img src="https://img.shields.io/badge/network%20calls-0-EFE9DD?style=flat-square&labelColor=101114" alt="no network">
   <img src="https://img.shields.io/badge/license-MIT-6e7681?style=flat-square" alt="MIT">
@@ -44,10 +44,10 @@ Two different files produce two different reports, and an empty box produces not
 
 ### Screenshots
 
-| The page, with the error rate first | Seventeen findings, every one opened |
+| The page, with the error rate first | Fifteen findings, every one opened |
 | --- | --- |
 | <img src="https://raw.githubusercontent.com/Samrudh2006/keyhawk/main/docs/img/kh-hero-1440.png" alt="keyhawk landing page at 1440" width="640"> | <img src="https://raw.githubusercontent.com/Samrudh2006/keyhawk/main/docs/img/kh-findings-1440.png" alt="The findings list, each with the rule, the file and the line" width="640"> |
-| What a visitor sees: the claim, and directly under it the error rate, because on a secret scanner that is the product and not the fine print. | Seventeen findings, every one opened and named, so a reader can disagree with a specific one instead of with the whole tool. Captured from <https://samrudh2006.github.io/keyhawk/>, not from a local build. |
+| What a visitor sees: the claim, and directly under it the error rate, because on a secret scanner that is the product and not the fine print. | Fifteen findings, every one opened and named, so a reader can disagree with a specific one instead of with the whole tool. Captured from <https://samrudh2006.github.io/keyhawk/>, not from a local build. |
 
 ### Architecture
 
@@ -272,7 +272,7 @@ as a pre-commit hook or a CI gate.
 ## Tests and CI
 
 ```bash
-python3 -m unittest discover -s tests -v     # 92 tests
+python3 -m unittest discover -s tests -v     # 95 tests
 ```
 
 CI runs the unit tests on **ubuntu-latest, windows-latest and macos-latest** across **Python 3.8, 3.11 and

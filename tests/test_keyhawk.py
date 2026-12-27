@@ -348,3 +348,24 @@ class TestNotACommittedCredential(unittest.TestCase):
     def test_a_one_line_pem_fixture_is_not_a_key_block(self):
         line = '    key = "-----BEGIN OPENSSH PRIVATE KEY-----\\nb3BlbnNzaC1rZXktdjEAAAAA\\n"'
         self.assertNotIn("private-key-block", ids(line))
+
+
+class TestDocumentedLocalDefault(unittest.TestCase):
+    """postgres:postgres@localhost is what the tutorial prints.
+
+    fastapi's docs_src carries it twice, and both were recorded as findings and
+    hand-labelled "not a secret". A rule that keeps reporting them makes the
+    precision figure depend on the reader ignoring two rows.
+    """
+
+    def test_documented_local_default_is_not_reported(self):
+        line = 'engine = create_engine("postgresql+psycopg://postgres:postgres@localhost/db")'
+        self.assertNotIn("generic-password-in-url", ids(line))
+
+    def test_the_same_pair_on_a_real_host_is_still_reported(self):
+        line = 'engine = create_engine("postgresql+psycopg://postgres:postgres@db.prod.internal/app")'
+        self.assertIn("generic-password-in-url", ids(line))
+
+    def test_a_real_password_on_localhost_is_still_reported(self):
+        line = "conn = https://admin:" + "Sup3rS3cretPw" + "@localhost:5432/app"
+        self.assertIn("generic-password-in-url", ids(line))

@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- A documented local default is not a credential, and the published corpus says so. fastapi's
+  `docs_src` carries `postgresql+psycopg://postgres:postgres@localhost/db` twice; both were recorded
+  as findings and both were hand-labelled "not a secret", which left the precision figure depending
+  on a reader ignoring two rows. The rule now rejects a URL whose password equals its user on
+  localhost or 127.0.0.1, and the same pair on a real host is still reported.
+  The corpus is re-measured at today's HEADs and is smaller for it: 15 findings on 11,438 files
+  across six repositories, 10 real, 4 that are not secrets and 1 false positive, so precision is 10
+  of 15. `bench/labels.json` moved in the same commit: the two tutorial lines are gone, a django
+  session-key name that had been unlabelled is judged, and a documentation label that no longer
+  matches a finding is removed. The page says the corpus shrank and why, rather than only quoting a
+  better ratio.
 - A credential built at run time is not a committed credential. Two more classes, both found by
   reading the findings rather than the code: a URL whose password is a variable
   (`https://x-access-token:$TOK@github.com/...`, how a workflow pushes) was reported as a password in

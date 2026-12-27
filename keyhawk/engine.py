@@ -160,6 +160,10 @@ def _is_placeholder(value: str) -> bool:
 
 MINIFIED_EXT_RE = re.compile(r"\.(?:m?js|css)$", re.I)
 
+# scheme://user:password@host, the shape the local-default check has to read.
+LOCAL_DEFAULT_RE = re.compile(
+    r"[a-z][a-z0-9+.\-]{1,20}://([^\s:@/'\"]{1,64}):([^\s@/'\"]{4,64})@([^\s'\"<>/]+)")
+
 
 def is_minified(path: str, text: str) -> bool:
     """A build output: one enormous line, or close to it.
@@ -179,6 +183,14 @@ def _context_adjustment(value: str, line: str, path: str, rule: Rule,
     """Multiplier and the reasons behind it, for one candidate."""
     factor = 1.0
     reasons: List[str] = []
+
+    if rule.id == "generic-password-in-url":
+        # The documented local default is not a credential: postgres:postgres@localhost
+        # is what every tutorial prints, and no deployment leaks it by writing it down.
+        m = LOCAL_DEFAULT_RE.search(line)
+        if m and m.group(1) == m.group(2) and re.match(r"^(?:localhost|127\.0\.0\.1)(?::\d+)?$", m.group(3)):
+            factor *= 0.05
+            reasons.append("documented local default")
 
     if rule.id == "private-key-block" and "\\n" in line and len(line) < 400:
         # A one-line string whose newlines are the two characters backslash-n is a

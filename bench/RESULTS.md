@@ -6,25 +6,26 @@
 below shallow at their default-branch HEAD, records each commit, scans with keyhawk in its
 default configuration and writes every finding as a path and line.
 
-The run recorded in `bench/results/public.json`: **17 findings on 11,428 files** across the
+The run recorded in `bench/results/public.json`: **15 findings on 11,438 files** across the
 six repositories, every one opened at the recorded commit and judged, with the judgement and
 its reason in `bench/labels.json`.
 
 **10 are real credentials**: flask's `tests/test_apps/.env`, the seven keys and certs under
 psf/requests `tests/certs`, and two in axios `tests/unit/adapters` (`key.pem` twice).
 
-**6 are not secrets at all**: axios `cert.pem` (a public certificate with no private key in
-the file), fastapi `docs_src/dependencies/tutorial013.py:8` and `tutorial014.py:8` (the same
-tutorial line, default credentials for a throwaway local database), django
-`docs/topics/cache.txt:208` (a documentation placeholder whose URL literally reads
-`username:password`), `django/template/base.py:874` (a doctest example string) and
+**4 are not secrets at all**: axios `cert.pem` (a public certificate with no private key in
+the file), django `django/contrib/auth/views.py:246` (a session-key name, not a token),
+`django/template/base.py:874` (a doctest example string) and
 `django/views/decorators/debug.py:22` (a docstring example showing `request.user.pass_word`).
 
 **1 is a false positive**: `django/db/models/base.py:1601` is `errors.setdefault(key, [])`
 and the finding is on the variable name.
 
-Precision on this corpus is therefore 10 of 17, and the seven findings that are not
-credentials are named rather than folded into a rate.
+Precision on this corpus is therefore 10 of 15, and the five findings that are not
+credentials are named rather than folded into a rate. The corpus is smaller than the
+seventeen-finding run of 2026-12-25: `postgres:postgres@localhost` in fastapi's tutorial
+files is the documented local default and is no longer reported at all, so two rows left
+the corpus rather than being judged away.
 
 What this file no longer claims: a precision figure for keyhawk on this corpus, and any
 comparison against gitleaks, trufflehog, detect-secrets or noseyparker. The comparison
@@ -36,7 +37,7 @@ record and is not reproducible.
 ## The comparison, run the same way on the same day
 
 2026-12-26. Six public repositories cloned shallow at their default-branch HEAD (11,428
-files), each tool scanning the identical tree once in its default configuration, every
+files at that run's commits), each tool scanning the identical tree once in its default configuration, every
 finding normalised to a file and line. Results: `bench/results/comparison-2026-12-26.json`.
 
 On the four repositories where all four tools finished (1,060 files):

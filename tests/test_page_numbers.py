@@ -38,12 +38,12 @@ class PageNumberTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_the_guard_fails_when_the_files_scanned_moves(self):
-        self.assertIn("<b data-count>11,428</b>", self.page)
-        self.assert_fails(self.page.replace("<b data-count>11,428</b>", "<b data-count>11,429</b>", 1),
-                          "11,429")
+        self.assertIn("<b data-count>11,438</b>", self.page)
+        self.assert_fails(self.page.replace("<b data-count>11,438</b>", "<b data-count>11,439</b>", 1),
+                          "11,439")
 
     def test_the_guard_fails_when_the_finding_count_moves(self):
-        self.assert_fails(self.page.replace("17 findings", "18 findings"), "17 findings")
+        self.assert_fails(self.page.replace("15 findings", "16 findings"), "16")
 
     def test_the_guard_fails_when_the_rule_counts_move(self):
         """The counts are imported from the package, so a typed one cannot pass."""
