@@ -4,6 +4,18 @@
  "scenarios": [
   {
    "credentials_checked": 2,
+   "expected": "present",
+   "gone": 0,
+   "matches_expectation": true,
+   "removal": "nothing: the file is still in HEAD",
+   "scenario": "still-in-head",
+   "summary": "3 credentials checked, 1 gone, 2 still in HEAD.",
+   "verdicts": [
+    "present"
+   ]
+  },
+  {
+   "credentials_checked": 2,
    "expected": "in history",
    "gone": 0,
    "matches_expectation": true,

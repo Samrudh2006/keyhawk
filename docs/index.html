@@ -408,15 +408,17 @@ HIGH      0.76  env-credential-assignment  .env:3            wJal...aTz8 (37 cha
   <div class="invscroll" style="overflow-x:auto;margin-top:var(--sp-4)">
     <table class="bench inv"><thead><tr><th>removal method</th><th>what was done</th><th>verdict</th></tr></thead>
     <tbody>
-      <tr><td class="mono">delete-and-commit</td><td>delete the file and commit the deletion</td><td><span class="st nm">in history</span></td></tr>
-      <tr><td class="mono">amend-the-commit</td><td>amend the commit that added it</td><td><span class="st nm">dangling</span></td></tr>
-      <tr><td class="mono">reset-the-branch</td><td>reset the branch past it</td><td><span class="st nm">dangling</span></td></tr>
-      <tr><td class="mono">amend-then-gc</td><td>amend, expire the reflog and prune</td><td><span class="st ok">gone</span></td></tr>
+      <tr><td class="mono">still-in-head</td><td>nothing: the file is still in HEAD</td><td><span class="st present">present</span></td></tr>
+      <tr><td class="mono">delete-and-commit</td><td>delete the file and commit the deletion</td><td><span class="st history">in history</span></td></tr>
+      <tr><td class="mono">amend-the-commit</td><td>amend the commit that added it</td><td><span class="st dangling">dangling</span></td></tr>
+      <tr><td class="mono">reset-the-branch</td><td>reset the branch past it</td><td><span class="st dangling">dangling</span></td></tr>
+      <tr><td class="mono">amend-then-gc</td><td>amend, expire the reflog and prune</td><td><span class="st gone">gone</span></td></tr>
     </tbody></table>
   </div>
-  <p class="note">4 of 4 removal methods behaved as recorded in
-  <code>bench/results/removal-2026-12-27.json</code>: three of the four ways people "remove" a secret leave it
-  recoverable, and only the fourth - amend, expire the reflog, <span class="mono">gc --prune=now</span> - makes it gone.
+  <p class="note">5 of 5 removal methods behaved as recorded in
+  <code>bench/results/removal-2026-12-27.json</code>: the control is that nothing was done and the credential is still in
+  HEAD; three of the four ways people "remove" a secret leave it recoverable, and only the fourth -
+  amend, expire the reflog, <span class="mono">gc --prune=now</span> - makes it gone.
   A copy taken before the rewrite, the remote and forks are outside what a local repository can answer, and the tool
   says so rather than implying a clean bill of health.</p>
 </div></section>

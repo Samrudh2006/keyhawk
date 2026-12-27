@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Which ways of "removing" a secret actually remove it.
 
-Four scenarios, each a fresh repository holding one credential, each followed by a
-different removal. The report is taken before the removal, so `keyhawk prove` is
+Five scenarios, each a fresh repository holding one credential, each followed by a
+different removal - or, for the first, by no removal at all, so the "present" verdict
+is demonstrated rather than asserted. The report is taken before the removal, so `keyhawk prove` is
 answering the question an incident responder actually has: I deleted it, is it
 gone?
 
@@ -64,6 +65,15 @@ def report_for(path: str) -> dict:
     return {"findings": [f.to_dict(False) for f in findings], "coverage": coverage.to_dict()}
 
 
+def remove_nothing(path: str) -> None:
+    """The control: nothing was done, so the credential is still in HEAD.
+
+    Without this row the table shows three of the four verdicts the tool
+    reports, and a reader has to take "present" on trust.
+    """
+    return None
+
+
 def remove_by_commit(path: str) -> None:
     os.unlink(os.path.join(path, ".env"))
     git(path, "add", "-A")
@@ -87,6 +97,7 @@ def remove_by_gc(path: str) -> None:
 
 
 SCENARIOS = [
+    ("still-in-head", "nothing: the file is still in HEAD", remove_nothing, "present"),
     ("delete-and-commit", "delete the file and commit the deletion", remove_by_commit, "in history"),
     ("amend-the-commit", "amend the commit that added it", remove_by_amend, "dangling"),
     ("reset-the-branch", "reset the branch past it", remove_by_reset, "dangling"),

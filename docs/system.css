@@ -260,6 +260,15 @@ html:not(.js) .sys-chips{ display:none; }
 .sys-claims .st.met{ color:var(--ok); }
 .sys-claims .st.unmet{ color:var(--bad); }
 .sys-claims .st.nm{ color:var(--muted); }
+/* verdict pills in the prove table: the word is text, the dot carries the verdict,
+   so the pill stays readable in both themes where the pastel fills would not. */
+.bench .st{ font-family:var(--mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase;
+  display:inline-flex; align-items:center; gap:7px; color:var(--ink); white-space:nowrap; }
+.bench .st:before{ content:""; width:8px; height:8px; border-radius:50%; background:var(--muted); flex:none; }
+.bench .st.present:before{ background:var(--bad); }
+.bench .st.history:before{ background:var(--bad); opacity:.55; }
+.bench .st.dangling:before{ background:var(--muted); }
+.bench .st.gone:before{ background:var(--ok); }
 
 .sys-verdict{ border:var(--bw) solid var(--line2); background:var(--card); padding:var(--sp-5) var(--sp-5) var(--sp-4); }
 .sys-verdict .top{ display:flex; align-items:baseline; justify-content:space-between; gap:var(--sp-4); flex-wrap:wrap; }

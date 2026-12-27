@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- The prove table demonstrates all four verdicts, not three. It listed the removal methods and
+  their outcomes, so `present` - the verdict a reader starts from - was defined in the paragraph and
+  never shown. `bench/run_removal.py` now runs a control first: nothing is done, the credential is
+  still in HEAD, and the verdict is `present` (5 of 5 scenarios as expected,
+  `bench/results/removal-2026-12-27.json`). The verdicts also render as pills - mono, uppercase, a
+  dot carrying the colour - where before the `st` classes had no style at all and read as plain
+  text; the dot rather than the word carries the colour so it survives both themes.
 - A value that says mock is a mock. OmniRevive-OS, the last repository of his that had never been
   cloned or scanned, ships `.env.example` with `RAZORPAY_KEY_SECRET=mock_razorpay_secret_key`,
   `GEMINI_API_KEY=mock_gemini_api_key` and a `rzp_test_mock...` key id: three high findings, none of
