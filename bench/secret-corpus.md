@@ -26,7 +26,12 @@ Three things follow from that, and they are not negotiable:
 2. **A miss is a result.** When keyhawk does not report the credential the source names, that
    is the corpus working: it is a recall gap with a public source behind it, and it gets fixed
    as a bug, with a recall guard beside whatever changes.
-3. **The source is quoted, not summarised into a claim.** Each entry states what the source
+3. **The source must name a committed credential, and the tree must carry it.** A disclosure that
+   describes a credential exposure mechanism - a token reaching the client through configuration,
+   a key in a deployed page - does not qualify however it is labelled, and an advisory's CWE tag
+   is not evidence about what is in the repository. Each candidate is opened before it becomes an
+   entry.
+4. **The source is quoted, not summarised into a claim.** Each entry states what the source
    says was committed, in the source's own terms, and links it. An entry whose source cannot be
    re-read is removed rather than softened.
 
@@ -88,4 +93,5 @@ is recorded here rather than quietly dropped, so the next person does not re-do 
 
 | repository | source | what the source says | what the tree holds |
 | --- | --- | --- | --- |
+| `nuxtlabs/github-module` | CVE-2023-2138 / GHSA-fp2w-g92g-fgq4, 2023-04-18: https://github.com/advisories/GHSA-fp2w-g92g-fgq4 | a hardcoded GitHub token in the source of nuxt.com, patched in 1.6.2, labelled CWE-798 Use of Hard-coded Credentials | the fix commit `5490c43` stops passing the token into the public runtime config; at its parent the repository carries no credential literal at all, and keyhawk reports nothing on it. The exposure was a token reaching the client through configuration, not a secret committed to the tree, so the CWE label does not make it an entry. |
 | `openises/tickets` | CVE-2026-48242 / GHSA-5HXH-6MG6-F5MH, 2026-05-21: https://github.com/advisories/GHSA-5HXH-6MG6-F5MH | hardcoded MySQL connection credentials (host, username, password, database name) in `import_mdb.php`, fixed in v3.44.2 | host `localhost`, user `tickets`, an empty password, database `tickets_320`. That is configuration with no credential in it, at `v3.44.1`, at the commit the advisory names, and in every revision of the file across 200 commits. Nothing for a secret scanner to find, so there is no measurement to record. |
