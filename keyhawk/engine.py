@@ -189,7 +189,19 @@ PLACEHOLDER_WORDS = ("change", "your", "example", "sample", "placeholder", "repl
                      "insert", "dummy", "fake", "here", "xxxx", "todo")
 
 
+SLUG_RE = re.compile(r"^[a-z0-9]+(?:[-_][a-z0-9]+)+$")
+WORD_RE = re.compile(r"^[A-Za-z][a-z]+$")
+
+
 def _rule_extra_check(rule: Rule, value: str) -> bool:
+    if rule.id == "generic-secret-assignment":
+        # A quoted literal after the word "key" is usually a dictionary key, a
+        # CSS class or an object field: { key: 'published' }, 'lunar_timing',
+        # 'av-feedback-hidden-until'. Those are slugs and words, not secrets, and
+        # on real application code they were 95 of 111 findings.
+        if SLUG_RE.match(value) or WORD_RE.match(value) or " " in value:
+            return False
+        return True
     if rule.id == "env-credential-assignment":
         # The name is a credential, so the value is where the judgement has to be
         # made: "change_this_super_secret_key" is an instruction, not a secret.

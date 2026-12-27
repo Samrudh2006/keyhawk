@@ -112,6 +112,33 @@ class TestEnvCredentialRule(unittest.TestCase):
         self.assertNotIn("env-credential-assignment", ids(text))
 
 
+class TestIdentifierValues(unittest.TestCase):
+    """A quoted literal after the word "key" is usually a dictionary key.
+
+    On his own repos this rule produced 95 of 111 findings, every one of them a
+    slug, a single word or an object field. The values that are real - a hardcoded
+    password, a provider key - still have to come through.
+    """
+
+    def test_a_slug_is_quiet(self):
+        for text in ("key: 'lunar_timing'", "const KEY = 'av-feedback-hidden-until';",
+                     "{ key: 'last_verified' }"):
+            with self.subTest(text=text):
+                self.assertNotIn("generic-secret-assignment", ids(text))
+
+    def test_a_single_word_is_quiet(self):
+        self.assertNotIn("generic-secret-assignment", ids("{ key: 'published', label: 'Published' }"))
+
+    def test_prose_is_quiet(self):
+        self.assertNotIn("generic-secret-assignment", ids('note = "see the docs for the key"'))
+
+    def test_a_random_literal_still_fires(self):
+        self.assertIn("generic-secret-assignment", ids("api_key = 'Kx7Qm2Lp9Rt4Wz8Nv3'"))
+
+    def test_a_hardcoded_password_in_code_still_fires(self):
+        self.assertIn("generic-secret-assignment", ids("password: 'DoctorSafe@2026'"))
+
+
 class TestFalsePositiveControl(unittest.TestCase):
     def test_documented_aws_example_is_suppressed(self):
         self.assertEqual(ids("key = AKIAIOSFODNN7EXAMPLE"), set())

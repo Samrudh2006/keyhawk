@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- The generic-secret-assignment rule stops firing on dictionary keys, slugs and prose.
+  A quoted literal after the word "key" is usually `{ key: 'published' }`, `'lunar_timing'`
+  or `'av-feedback-hidden-until'`, and on his 31 repos that was 95 of 111 findings with no
+  secret among them. Slugs, single words and anything containing a space are now rejected
+  before the confidence score is computed; a random literal and a hardcoded password in
+  code still fire. Measured on the same 31 repos, same command: 130 findings before, 30
+  after. The two that matter in what remains are `password: 'DoctorSafe@2026'` and
+  `password: 'CitizenSafe@2026'`, hardcoded demo passwords in AyuSwar and Ayuswar-Ai.
 - AWS detection works on the shape a .env file actually has. An env file with a full key
   pair reported the key id and nothing else, because the secret-access-key rule required
   quotes around the value and an env assignment has none; the pair that can actually sign
