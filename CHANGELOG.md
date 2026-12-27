@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+- The browser console scans the visitor's own input. It had two fixed sample trees and
+  nothing else, so its report was the same six lines for every visitor; now a pasted file,
+  a file picker and drag-and-drop all feed the same engine, and the run path calls the
+  package's own CLI on the directory it just wrote. Proven in headless Chrome: a file with
+  a Stripe key and a GitHub token gives 2 findings in 1 file, the same file with the values
+  read from the environment gives `No findings.`, and an empty box gives no report at all.
+- Fixed a live bug the new guard found: the console declared eight package modules and
+  `cli.py` imports nine, so `verify.py` was never written into the browser filesystem and
+  the scan raised `ModuleNotFoundError`. `scripts/check_console.py` now compares the
+  declared module list with the package and fails on any drift.
+- `scripts/check_console.py` and `tests/test_console.py` (8 tests) hold the page to that
+  claim: a stored verdict, a credential-shaped literal, a missing module, a dropped CDN
+  caveat or a landing page that still says "sample files" all fail the build.
+
 ## 1.0.0 - 2026-12-24
 
 First release.

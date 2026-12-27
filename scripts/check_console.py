@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""The console has to scan the visitor's input, not a recording of a scan.
+
+The page claims that the findings are computed from what you give it. That claim
+fails silently: a page can keep its input box, keep its Run button, and still
+print a stored report under it. So this checks the things that make the claim
+true, and it uses the package's own scanner to prove the page carries no
+credential-shaped literal that a stored result would have to be built from.
+
+    python3 scripts/check_console.py [--page docs/console.html] [--index docs/index.html]
+"""
+
+from __future__ import annotations
+
+import argparse
+import glob
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PAGE = os.path.join(ROOT, "docs", "console.html")
+INDEX = os.path.join(ROOT, "docs", "index.html")
+
+
+def package_modules() -> list:
+    return sorted(os.path.basename(p) for p in glob.glob(os.path.join(ROOT, "keyhawk", "*.py")))
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--page", default=PAGE)
+    ap.add_argument("--index", default=INDEX)
+    args = ap.parse_args(argv)
+
+    if not os.path.exists(args.page):
+        print("FAIL the console page is missing, so the Use now button leads nowhere")
+        return 1
+    page = open(args.page, encoding="utf-8").read()
+    index = open(args.index, encoding="utf-8").read() if os.path.exists(args.index) else ""
+
+    failures = []
+    checks = 0
+
+    def want(condition: bool, message: str) -> None:
+        nonlocal checks
+        checks += 1
+        if not condition:
+            failures.append(message)
+
+    # 1. The visitor can supply their own input, in two ways.
+    want('id="paste"' in page and "<textarea" in page,
+         "the console has no paste box, so the visitor cannot supply their own text")
+    want('type="file"' in page and 'id="files"' in page,
+         "the console has no file picker, so the visitor cannot supply their own file")
+    want('id="name"' in page,
+         "the console does not let the visitor name the file, and the name is what makes .env and .pem findings")
+
+    # 2. The run path calls the package's own CLI on the directory it just wrote.
+    want(re.search(r"cli\.main\(\['scan',\s*scan_dir\]\)", page) is not None,
+         "the run path does not call the package's CLI on the visitor's directory")
+
+    # 3. Nothing is printed before a scan: the result containers ship empty.
+    out_tag = re.search(r'<pre id="out">(.*?)</pre>', page, re.S)
+    want(out_tag is not None and "waiting for the engine" in out_tag.group(1).lower(),
+         "the output block ships with something other than a waiting message in it")
+    want(re.search(r'<div class="verdict" id="verdict"></div>', page) is not None,
+         "the verdict block ships with a result in it instead of empty")
+
+    # 4. The page carries no credential-shaped literal: its example values are
+    #    assembled at run time, so a stored report has nothing to be stored from.
+    sys.path.insert(0, ROOT)
+    from keyhawk.engine import scan_text
+
+    found = scan_text(page, path="docs/console.html")
+    checks += 1
+    if found:
+        failures.append("the console page carries %d credential-shaped literal(s) of its own: %s"
+                        % (len(found), ", ".join(sorted({f.rule_id for f in found}))))
+
+    # 5. The browser loads every module the package has: a module added to the
+    #    package and missed here would make the page run an older engine.
+    declared = re.search(r"var FILES = \[(.*?)\];", page, re.S)
+    checks += 1
+    if not declared:
+        failures.append("the console does not declare which package modules it loads")
+    else:
+        listed = sorted(re.findall(r'"([\w.]+\.py)"', declared.group(1)))
+        expected = package_modules()
+        if listed != expected:
+            failures.append("the console loads %s but the package ships %s"
+                            % (", ".join(listed) or "nothing", ", ".join(expected)))
+
+    # 6. The two limits that make the page honest rather than magic.
+    flat = re.sub(r"\s+", " ", page)
+    want("fetched on first load from a CDN" in flat,
+         "the console does not say the runtime comes from a CDN on first load")
+    want("Folders cannot be dropped here" in flat,
+         "the console does not say that dropping a folder does nothing")
+
+    # 7. The landing page describes what the console now does.
+    checks += 1
+    if index:
+        if "sample files in this tab" in index:
+            failures.append("the landing page still says Use now scans sample files")
+        if "console.html" not in index:
+            failures.append("the landing page does not link to the console")
+
+    for f in failures:
+        print("FAIL %s" % f)
+    if failures:
+        print("%d of %d checks failed" % (len(failures), checks))
+        return 1
+    print("the console scans the visitor's input: %d checks, %d modules declared, no stored result"
+          % (checks, len(package_modules())))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
