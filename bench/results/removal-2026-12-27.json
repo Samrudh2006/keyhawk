@@ -1,0 +1,55 @@
+{
+ "all_match": true,
+ "measurement": "removal",
+ "scenarios": [
+  {
+   "credentials_checked": 2,
+   "expected": "in history",
+   "gone": 0,
+   "matches_expectation": true,
+   "removal": "delete the file and commit the deletion",
+   "scenario": "delete-and-commit",
+   "summary": "3 credentials checked, 1 gone, 2 in reachable history.",
+   "verdicts": [
+    "in history"
+   ]
+  },
+  {
+   "credentials_checked": 2,
+   "expected": "dangling",
+   "gone": 0,
+   "matches_expectation": true,
+   "removal": "amend the commit that added it",
+   "scenario": "amend-the-commit",
+   "summary": "3 credentials checked, 1 gone, 2 only in objects no ref reaches.",
+   "verdicts": [
+    "dangling"
+   ]
+  },
+  {
+   "credentials_checked": 2,
+   "expected": "dangling",
+   "gone": 0,
+   "matches_expectation": true,
+   "removal": "reset the branch past it",
+   "scenario": "reset-the-branch",
+   "summary": "3 credentials checked, 1 gone, 2 only in objects no ref reaches.",
+   "verdicts": [
+    "dangling"
+   ]
+  },
+  {
+   "credentials_checked": 2,
+   "expected": "gone",
+   "gone": 2,
+   "matches_expectation": true,
+   "removal": "amend, expire the reflog and prune",
+   "scenario": "amend-then-gc",
+   "summary": "3 credentials checked, 3 gone.",
+   "verdicts": [
+    "gone"
+   ]
+  }
+ ],
+ "tool": "keyhawk"
+}

@@ -12,7 +12,7 @@ Measured: on **1,500 files from six real public repositories** (axios, django, e
 <p align="center">
   <a href="https://github.com/Samrudh2006/keyhawk/actions/workflows/ci.yml"><img src="https://github.com/Samrudh2006/keyhawk/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
   <img src="https://img.shields.io/badge/python-3.8%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="python 3.8+">
-  <img src="https://img.shields.io/badge/tests-66%20passing-2ea043?style=flat-square" alt="66 tests">
+  <img src="https://img.shields.io/badge/tests-74%20passing-2ea043?style=flat-square" alt="74 tests">
   <img src="https://img.shields.io/badge/precision-8%2F8%20on%20real%20findings-E2542B?style=flat-square" alt="precision 8/8">
   <img src="https://img.shields.io/badge/network%20calls-0-EFE9DD?style=flat-square&labelColor=101114" alt="no network">
   <img src="https://img.shields.io/badge/license-MIT-6e7681?style=flat-square" alt="MIT">
@@ -103,6 +103,25 @@ Every report ends with a coverage line, and every JSON report carries the same n
 ```
 
 A file the scanner does not open is counted and named, not dropped: `binary extension`, `over the size cap`, `binary content`, `excluded by glob`. A UTF-16 file is text and is decoded rather than skipped. On the thirty-one repositories in `bench/results/coverage-2026-12-27.json` that line reads **7,488 files considered, 5,755 read, 1,733 skipped (1,712 binary extension, 14 binary content, 7 over the size cap), 69,071,462 bytes inspected** - so a clean scan and a scan that could not look no longer print the same two words.
+
+### Proving a credential is gone
+
+Deleting the file is not removing the secret. Git keeps every blob a commit ever wrote, and a rewrite leaves the old commit in place until something prunes it. `keyhawk prove` takes an earlier report - which can stay redacted, because values are matched by hash - and says where each credential still lives:
+
+```
+$ keyhawk scan . --format json -o before.json
+$ git rm .env && git commit -m "remove the config"
+$ keyhawk prove --repo . --report before.json
+VERDICT     RULE               VALUE                   WHERE IT STILL IS
+----------  -----------------  ----------------------  -----------------------------------
+in history  aws-access-key-id  AKIA...ZAM2 (20 chars)  4f2a1c9d0e77 .env:1
+
+1 credential checked, 0 gone, 1 in reachable history.
+```
+
+The verdict is one of four: `present` (still in HEAD), `in history` (deleted, still in a commit), `dangling` (no ref reaches it - an amend, a reset, a deleted branch), `gone` (in none of the three). `bench/run_removal.py` measures all four removal methods on repositories it builds, and `bench/results/removal-2026-12-27.json` records the run: delete-and-commit leaves the value in history, amend and reset leave it dangling, and only amend + `reflog expire` + `gc --prune=now` makes it gone.
+
+What it cannot prove, and says so: a copy taken before the rewrite, the remote, and forks are outside what a local repository can answer.
 
 ## Measured accuracy
 
@@ -238,7 +257,7 @@ as a pre-commit hook or a CI gate.
 ## Tests and CI
 
 ```bash
-python3 -m unittest discover -s tests -v     # 66 tests
+python3 -m unittest discover -s tests -v     # 74 tests
 ```
 
 CI runs the unit tests on **ubuntu-latest, windows-latest and macos-latest** across **Python 3.8, 3.11 and

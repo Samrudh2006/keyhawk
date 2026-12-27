@@ -68,6 +68,12 @@ def build_parser() -> argparse.ArgumentParser:
                       help="exit 1 when a finding at or above this severity exists (default high)")
     scan.add_argument("--quiet", action="store_true", help="print only the summary line")
 
+    prove = sub.add_parser("prove", help="check whether the credentials in an earlier report are gone")
+    prove.add_argument("--repo", default=".", help="the repository to look in (default: .)")
+    prove.add_argument("--report", required=True, help="a keyhawk JSON report from an earlier run")
+    prove.add_argument("-f", "--format", default="table", choices=["table", "json"], help="output format")
+    prove.add_argument("--min-confidence", type=float, default=0.4, help="how sure a match has to be")
+
     rules = sub.add_parser("rules", help="list the detection rules")
     rules.add_argument("--json", action="store_true", help="emit JSON")
 
@@ -165,6 +171,36 @@ def _run_scan(args: argparse.Namespace) -> int:
     return 1 if any(SEVERITY_ORDER.get(f.severity, 0) >= floor for f in findings) else 0
 
 
+def _run_prove(args: argparse.Namespace) -> int:
+    from . import prove as prove_mod
+
+    try:
+        with open(args.report, encoding="utf-8") as fh:
+            report = json.load(fh)
+    except (OSError, json.JSONDecodeError) as exc:
+        print("keyhawk: could not read the report: %s" % exc, file=sys.stderr)
+        return 2
+    if not prove_mod.is_git_repo(args.repo):
+        print("keyhawk: %s is not a git repository, and what is gone from a working "
+              "tree says nothing about what is gone from the history" % args.repo, file=sys.stderr)
+        return 2
+    try:
+        result = prove_mod.prove(args.repo, report, args.min_confidence)
+    except prove_mod.GitError as exc:
+        print("keyhawk: %s" % exc, file=sys.stderr)
+        return 2
+    if args.format == "json":
+        print(json.dumps(result, indent=2))
+    else:
+        print(prove_mod.table(result))
+        print()
+        print(prove_mod.summary_line(result))
+        if result["summary"]["checked"] and result["summary"]["gone"] != result["summary"]["checked"]:
+            print("A credential that is still recoverable is still leaked: deleting the file does not remove it "
+                  "from the object database, and a baseline that suppresses it does not either.")
+    return 0 if result["summary"]["gone"] == result["summary"]["checked"] else 1
+
+
 def _run_rules(args: argparse.Namespace) -> int:
     if args.json:
         payload = [
@@ -202,6 +238,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = parser.parse_args(argv)
     if args.command == "scan":
         return _run_scan(args)
+    if args.command == "prove":
+        return _run_prove(args)
     if args.command == "rules":
         return _run_rules(args)
     parser.print_help()

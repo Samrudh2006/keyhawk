@@ -114,6 +114,9 @@ class Finding:
 
     def to_dict(self, show_secrets: bool = False) -> Dict:
         d = asdict(self)
+        # The hash lets a later run prove this value gone without the report
+        # ever carrying the secret itself.
+        d["value_hash"] = hashlib.sha256(self.secret.encode("utf-8", "replace")).hexdigest()[:16]
         d["confidence"] = round(self.confidence, 3)
         d["entropy"] = round(self.entropy, 2)
         if not show_secrets:

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- `keyhawk prove`: the question after a leak, which no scanner answers. Given an earlier
+  report (redacted is fine - values are matched by SHA-256 hash, never by the secret
+  itself), it says for each credential whether it is still in HEAD, still in a reachable
+  commit, dangling in objects no ref reaches, or gone. Exit 1 while anything is
+  recoverable, so it can gate a build. Measured with `bench/run_removal.py` on repositories
+  it builds: delete-and-commit leaves the value in history, amend and reset leave it
+  dangling, and only amend + reflog expire + gc --prune=now makes it gone
+  (`bench/results/removal-2026-12-27.json`, 4 of 4 scenarios as expected). Eight tests.
 - The console loads the engine from its own directory instead of from
   raw.githubusercontent.com at run time. The old path meant a push could take minutes to
   reach the page through a CDN cache, and a visitor could run an engine that was not the
