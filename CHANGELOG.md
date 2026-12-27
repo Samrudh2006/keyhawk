@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- The page's three claims about the package are checked against the package, not trusted:
+  `scripts/check_package_claims.py` walks `keyhawk/*.py` with `ast` and requires that nothing outside
+  the standard library is imported ("no dependencies"), that no syntax newer than 3.8 appears ("Python
+  3.8+"), and that the only module importing a network library is `verify.py` ("no network on the
+  scanning path"). 12,013 checks, and it fails when it should: an `import requests` added to
+  `entropy.py` is rejected by name. Guard floor 14.
 - `scripts/check_live.py`: the guards read `docs/index.html` from disk, which proves the repository
   is self-consistent and says nothing about what Pages serves. The new guard fetches the served page
   and compares it to the committed one. A local edit that is not deployed fails (proven by editing the
