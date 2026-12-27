@@ -31,7 +31,11 @@ Three things follow from that, and they are not negotiable:
    a key in a deployed page - does not qualify however it is labelled, and an advisory's CWE tag
    is not evidence about what is in the repository. Each candidate is opened before it becomes an
    entry.
-4. **The source is quoted, not summarised into a claim.** Each entry states what the source
+4. **The tree must not be a collection of planted credentials.** A security benchmark, a scanner's
+   own results directory or a deliberately vulnerable training repository is unusable however
+   good its source is: a hit cannot be attributed to the entry's credential rather than to the
+   noise, and picking one out would be selecting by where keyhawk found something.
+5. **The source is quoted, not summarised into a claim.** Each entry states what the source
    says was committed, in the source's own terms, and links it. An entry whose source cannot be
    re-read is removed rather than softened.
 
@@ -102,5 +106,6 @@ is recorded here rather than quietly dropped, so the next person does not re-do 
 
 | repository | source | what the source says | what the tree holds |
 | --- | --- | --- | --- |
+| `KeygraphHQ/shannon` | CVE-2026-29023 / GHSA-QRVR-JQXG-65RV, 2026-03-09: https://github.com/advisories/GHSA-QRVR-JQXG-65RV | a hard-coded API key in the router configuration, exploitable when the router is exposed, mitigated in commit `023cc95` | the key is real and still there at that commit: `configs/router-config.json:3` is `"APIKEY": "shannon-router-key"`. The repository is still unusable as an entry, because its tree is a scanner's own benchmark output: 339 findings, 338 of them inside `xben-benchmark-results/`, where the credentials are planted on purpose. A hit there cannot be told apart from the noise, and an entry chosen from it would be an entry chosen by where keyhawk found something. Recorded as a recall observation instead: keyhawk does not report the router key, because a kebab-case phrase has entropy 3.46 and no rule covers an `APIKEY` key whose value is words. |
 | `nuxtlabs/github-module` | CVE-2023-2138 / GHSA-fp2w-g92g-fgq4, 2023-04-18: https://github.com/advisories/GHSA-fp2w-g92g-fgq4 | a hardcoded GitHub token in the source of nuxt.com, patched in 1.6.2, labelled CWE-798 Use of Hard-coded Credentials | the fix commit `5490c43` stops passing the token into the public runtime config; at its parent the repository carries no credential literal at all, and keyhawk reports nothing on it. The exposure was a token reaching the client through configuration, not a secret committed to the tree, so the CWE label does not make it an entry. |
 | `openises/tickets` | CVE-2026-48242 / GHSA-5HXH-6MG6-F5MH, 2026-05-21: https://github.com/advisories/GHSA-5HXH-6MG6-F5MH | hardcoded MySQL connection credentials (host, username, password, database name) in `import_mdb.php`, fixed in v3.44.2 | host `localhost`, user `tickets`, an empty password, database `tickets_320`. That is configuration with no credential in it, at `v3.44.1`, at the commit the advisory names, and in every revision of the file across 200 commits. Nothing for a secret scanner to find, so there is no measurement to record. |
