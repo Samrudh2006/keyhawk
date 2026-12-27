@@ -98,13 +98,24 @@ def main(argv=None) -> int:
     want("Folders cannot be dropped here" in flat,
          "the console does not say that dropping a folder does nothing")
 
-    # 7. The page says why a file full of vendor example keys comes back empty.
+    # 7. The engine the page loads is the engine in the package, byte for byte.
+    engine_dir = os.path.join(os.path.dirname(os.path.abspath(args.page)), "engine")
+    for name in package_modules():
+        shipped = os.path.join(engine_dir, name)
+        source = os.path.join(ROOT, "keyhawk", name)
+        checks += 1
+        if not os.path.exists(shipped):
+            failures.append("docs/engine/%s is missing, so the console would import a package that is not there" % name)
+        elif open(shipped, "rb").read() != open(source, "rb").read():
+            failures.append("docs/engine/%s differs from keyhawk/%s; run scripts/sync_engine.py" % (name, name))
+
+    # 8. The page says why a file full of vendor example keys comes back empty.
     checks += 1
     if "AKIAIOSFODNN7EXAMPLE" not in page or "published example" not in flat:
         failures.append("the console does not say that vendor example keys are recognised and not reported, "
                         "so its first correct 'No findings' reads as a broken scanner")
 
-    # 8. The landing page describes what the console now does.
+    # 9. The landing page describes what the console now does.
     checks += 1
     if index:
         if "sample files in this tab" in index:

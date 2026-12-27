@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- The console loads the engine from its own directory instead of from
+  raw.githubusercontent.com at run time. The old path meant a push could take minutes to
+  reach the page through a CDN cache, and a visitor could run an engine that was not the
+  one the page was built against - which is exactly what happened while testing tonight's
+  fix: the page had the new sentence and the browser was still executing the old code.
+  `scripts/sync_engine.py` copies `keyhawk/*.py` to `docs/engine/`, and
+  `scripts/check_console.py` now fails if any shipped module differs from the package.
 - A vendor's documented example key is set aside out loud. AWS prints
   `AKIAIOSFODNN7EXAMPLE` with its matching secret, and that pair is the first thing many
   people paste into a secret scanner; suppressing it is right, but a silent "0 findings"

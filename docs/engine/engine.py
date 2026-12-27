@@ -1,0 +1,557 @@
+"""The scanning engine: match rules, then decide how much each match is worth.
+
+The engine's whole design goal is that a finding means something. A regex hit is
+only a candidate; the confidence score combines how specific the format is, the
+entropy of the value, whether the surrounding words mark it as a placeholder,
+and what kind of file it sits in. Anything that cannot clear the confidence
+floor is dropped before it reaches the report.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+from dataclasses import dataclass, field, asdict
+from typing import Dict, Iterable, List, Optional, Tuple
+
+from .entropy import charset_class, redact, shannon_entropy
+from .rules import BY_ID, FILE_RULES, PREFILTER, RULES, SEVERITY_ORDER, Rule
+
+# Values that are published in vendor documentation and are therefore not
+# leaks. Suppressing these by exact value is the single biggest source of
+# false-positive reduction on real code.
+KNOWN_PUBLIC_VALUES = {
+    # Vendor documentation values. Assembled from parts so that this file does
+    # not itself look like a leak to a scanner reading it.
+    "AKIA" + "IOSFODNN7EXAMPLE",
+    "AKIA" + "I44QH8DHBEXAMPLE",
+    "wJalrXUtnFEMI/" + "K7MDENG/bPxRfiCYEXAMPLEKEY",
+    "AIza" + "SyD-9tSrke72PouQMnMX-a7eZSW0jkFMBWY",
+    "sk_" + "test_" + "4eC39HqLyjWDarjtT1zdp7dc",
+    "pk_" + "test_" + "TYooMQauvdEDq54NiTphI7jx",
+    "ghp_" + "1234567890abcdefghijklmnopqrstuvwxyz",
+    "xoxb-" + "123456789012-123456789012-abcdefghijklmnopqrstuvwx",
+}
+
+PLACEHOLDER_RE = re.compile(
+    r"""(?ix)^(?:
+        x{3,}|\*{3,}|\.{3,}|-{3,}|_{3,}
+      | <[^>]*>                              # <your-key>
+      | \{\{[^}]*\}\}                        # {{ secret }}
+      | \$\{[^}]*\}                          # ${SECRET}
+      | %\([^)]*\)s                          # %(secret)s
+      | (?:your|my|our|the)[-_]?\w*          # your_api_key
+      | (?:insert|enter|add|put|replace)[-_]?\w*
+      | change[-_]?me|placeholder|example|sample|dummy|fake|foobar|foo|bar|baz
+      | test(?:ing)?(?:[-_]?(?:key|token|secret|value|password|pass|user))? 
+      | pass(?:word|wd|phrase)?|secret|token|key|value|none|null|nil|undefined
+      | redacted|removed|hidden|notreal|not[-_]?a[-_]?real|invalid|missing
+      | todo|fixme|tbd|n/a|na|empty|default|changethis
+      | (?:0{4,}|1{4,}|9{4,}|1234(?:5678)?|abc123|qwerty|letmein|admin|root)
+    )$"""
+)
+
+# Words that appear around a value when the author is writing an example.
+SOFT_CONTEXT_RE = re.compile(
+    r"(?i)\b(?:example|examples|sample|demo|dummy|fake|mock|placeholder|test(?:s|ing)?|"
+    r"documentation|docs?|tutorial|snippet|illustration|notreal|redacted|sanitized)\b"
+)
+
+DOC_PATH_RE = re.compile(
+    r"(?i)(?:^|/)(?:docs?|examples?|samples?|tutorials?|test|tests|__tests__|spec|fixtures?)/"
+    r"|\.(?:md|rst|adoc|txt|html?)$"
+)
+
+TEST_PATH_RE = re.compile(r"(?i)(?:^|/)(?:test|tests|__tests__|spec|specs|fixtures?|mocks?)/|(?:^|/)test_[^/]*$|_test\.[a-z]+$")
+
+# A value that is really an expression or a reference, not a literal secret.
+CODE_LIKE_RE = re.compile(
+    r"(?:\(|\)|\[|\]|\{|\}|,|\s->\s|\b(?:os|sys|self|this|process|env|config|settings|getenv|require|import)\b)"
+)
+
+ALLOW_MARKERS = (
+    "keyhawk:allow",
+    "gitleaks:allow",
+    "noseyparker:allow",
+    "pragma: allowlist secret",
+    "detect-secrets:allow",
+)
+
+BINARY_EXT = {
+    ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".ico", ".webp", ".tif", ".tiff",
+    ".mp3", ".mp4", ".mov", ".avi", ".mkv", ".wav", ".flac", ".ogg", ".webm",
+    ".zip", ".gz", ".bz2", ".xz", ".7z", ".rar", ".tar", ".jar", ".war", ".ear",
+    ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".odt",
+    ".exe", ".dll", ".so", ".dylib", ".bin", ".class", ".pyc", ".pyo", ".o", ".a",
+    ".woff", ".woff2", ".ttf", ".otf", ".eot", ".db", ".sqlite", ".sqlite3",
+    ".iso", ".img", ".dmg", ".apk", ".ipa", ".wasm",
+}
+
+SKIP_DIRS = {
+    ".git", ".hg", ".svn", "node_modules", "__pycache__", ".venv", "venv",
+    "env", ".tox", ".mypy_cache", ".pytest_cache", "dist", "build", "target",
+    "vendor", ".next", ".nuxt", "coverage", ".idea", ".gradle", "Pods",
+}
+
+
+@dataclass
+class Finding:
+    rule_id: str
+    rule_name: str
+    severity: str
+    confidence: float
+    path: str
+    line: int
+    column: int
+    secret: str
+    entropy: float
+    note: str = ""
+    context: str = ""
+    source: str = "file"
+    verification: Dict = field(default_factory=dict)
+
+    def to_dict(self, show_secrets: bool = False) -> Dict:
+        d = asdict(self)
+        d["confidence"] = round(self.confidence, 3)
+        d["entropy"] = round(self.entropy, 2)
+        if not show_secrets:
+            d["secret"] = redact(self.secret)
+        d.pop("context", None)
+        return d
+
+    @property
+    def fingerprint(self) -> str:
+        return f"{self.path}:{self.line}:{self.rule_id}:{self.secret}"
+
+
+def is_published_example(rule: Rule, value: str) -> bool:
+    """True for a value that is printed in a vendor's own documentation.
+
+    AWS publishes AKIAIOSFODNN7EXAMPLE with its matching secret, Stripe publishes
+    a test key, Google publishes an API key. Reporting them is noise, so they are
+    suppressed - but silent suppression makes a correct "no findings" look like a
+    broken scanner, so the count is reported separately.
+    """
+    if value in KNOWN_PUBLIC_VALUES:
+        return True
+    if rule.id == "aws-access-key-id" and "EXAMPLE" in value:
+        return True
+    return False
+
+
+def _is_placeholder(value: str) -> bool:
+    if value in KNOWN_PUBLIC_VALUES:
+        return True
+    if PLACEHOLDER_RE.match(value):
+        return True
+    # Values that are mostly one repeated character, or contain an obvious
+    # placeholder token anywhere.
+    if len(set(value)) <= max(2, len(value) // 8):
+        return True
+    if re.search(r"(?i)(xxxx|yyyy|your[_-]?key|changeme|placeholder)", value):
+        return True
+    return False
+
+
+def _context_adjustment(value: str, line: str, path: str, rule: Rule) -> Tuple[float, List[str]]:
+    """Multiplier and the reasons behind it, for one candidate."""
+    factor = 1.0
+    reasons: List[str] = []
+
+    if _is_placeholder(value):
+        factor *= 0.05
+        reasons.append("placeholder value")
+
+    if rule.base_confidence < 0.9 and CODE_LIKE_RE.search(value):
+        factor *= 0.1
+        reasons.append("value is an expression, not a literal")
+
+    if SOFT_CONTEXT_RE.search(line) and rule.base_confidence < 0.9:
+        factor *= 0.55
+        reasons.append("example wording on the line")
+
+    if DOC_PATH_RE.search(path) and rule.base_confidence < 0.9:
+        factor *= 0.5
+        reasons.append("documentation or example path")
+
+    if TEST_PATH_RE.search(path) and rule.base_confidence < 0.9:
+        factor *= 0.8
+        reasons.append("test path")
+
+    # A value quoted in a comment is usually a note, not a leak.
+    stripped = line.lstrip()
+    if stripped.startswith(("#", "//", "*", "--", ";")) and rule.base_confidence < 0.9:
+        factor *= 0.85
+        reasons.append("inside a comment")
+
+    return factor, reasons
+
+
+def _valid_jwt(value: str) -> bool:
+    try:
+        header = value.split(".")[0]
+        padded = header + "=" * (-len(header) % 4)
+        import base64
+
+        decoded = base64.urlsafe_b64decode(padded).decode("utf-8", "replace")
+        return '"alg"' in decoded
+    except Exception:
+        return False
+
+
+PLACEHOLDER_WORDS = ("change", "your", "example", "sample", "placeholder", "replace",
+                     "insert", "dummy", "fake", "here", "xxxx", "todo")
+
+
+SLUG_RE = re.compile(r"^[a-z0-9]+(?:[-_][a-z0-9]+)+$")
+WORD_RE = re.compile(r"^[A-Za-z][a-z]+$")
+
+
+def _rule_extra_check(rule: Rule, value: str) -> bool:
+    if rule.id == "generic-secret-assignment":
+        # A quoted literal after the word "key" is usually a dictionary key, a
+        # CSS class or an object field: { key: 'published' }, 'lunar_timing',
+        # 'av-feedback-hidden-until'. Those are slugs and words, not secrets, and
+        # on real application code they were 95 of 111 findings.
+        if SLUG_RE.match(value) or WORD_RE.match(value) or " " in value:
+            return False
+        return True
+    if rule.id == "env-credential-assignment":
+        # The name is a credential, so the value is where the judgement has to be
+        # made: "change_this_super_secret_key" is an instruction, not a secret.
+        lowered = value.lower()
+        return not any(word in lowered for word in PLACEHOLDER_WORDS)
+    if rule.id == "aws-access-key-id":
+        return "EXAMPLE" not in value
+    if rule.id == "generic-jwt":
+        return _valid_jwt(value)
+    if rule.id.startswith("github-"):
+        return len(value.split("_", 1)[1]) == 36 if "_" in value else True
+    return True
+
+
+def scan_line(
+    line: str,
+    path: str,
+    lineno: int,
+    min_confidence: float = 0.4,
+    use_entropy: bool = True,
+    suppressed: Optional[Dict[str, int]] = None,
+) -> List[Finding]:
+    """Return findings for a single line of text."""
+    if not line or len(line) < 8:
+        return []
+    if any(marker in line for marker in ALLOW_MARKERS):
+        return []
+    if not PREFILTER.search(line):
+        return []
+
+    found: List[Finding] = []
+    taken: List[Tuple[int, int]] = []  # spans already attributed to a stronger rule
+
+    for rule in RULES:
+        for match in rule.pattern.finditer(line):
+            try:
+                value = match.group(rule.secret_group)
+            except IndexError:
+                continue
+            if not value:
+                continue
+            start, end = match.span(rule.secret_group)
+            if any(s <= start < e for s, e in taken):
+                continue
+            if suppressed is not None and is_published_example(rule, value):
+                suppressed.setdefault(hashlib.sha256(value.encode("utf-8", "replace")).hexdigest()[:12], rule.id)
+                continue
+            if not _rule_extra_check(rule, value):
+                continue
+
+            ent = shannon_entropy(value)
+            if use_entropy and rule.entropy_min is not None and ent < rule.entropy_min:
+                continue
+
+            confidence = rule.base_confidence
+            reasons: List[str] = []
+            if rule.entropy_min is not None and ent >= rule.entropy_min + 0.8:
+                confidence += 0.04
+                reasons.append("entropy above the rule floor")
+            if rule.keywords and any(k in line.lower() for k in rule.keywords):
+                confidence += 0.05
+
+            factor, why = _context_adjustment(value, line, path, rule)
+            confidence *= factor
+            reasons.extend(why)
+
+            if confidence < min_confidence:
+                continue
+
+            taken.append((start, end))
+            note = rule.note
+            if reasons:
+                note = (note + " " if note else "") + "Scoring: " + ", ".join(reasons) + "."
+            found.append(
+                Finding(
+                    rule_id=rule.id,
+                    rule_name=rule.name,
+                    severity=rule.severity,
+                    confidence=min(0.99, max(0.02, confidence)),
+                    path=path,
+                    line=lineno,
+                    column=start + 1,
+                    secret=value,
+                    entropy=ent,
+                    note=note.strip(),
+                    context=line.strip()[:200],
+                )
+            )
+            break  # one finding per rule per line is enough to act on
+
+    return found
+
+
+def scan_file_rules(path: str) -> List[Finding]:
+    findings: List[Finding] = []
+    for rule in FILE_RULES:
+        if rule.pattern.search(path):
+            findings.append(
+                Finding(
+                    rule_id=rule.id,
+                    rule_name=rule.name,
+                    severity=rule.severity,
+                    confidence=rule.base_confidence,
+                    path=path,
+                    line=0,
+                    column=0,
+                    secret=os.path.basename(path),
+                    entropy=0.0,
+                    note=rule.note or "This file type should not be committed.",
+                )
+            )
+    return findings
+
+
+def scan_text(
+    text: str,
+    path: str = "<paste>",
+    min_confidence: float = 0.4,
+    use_entropy: bool = True,
+    include_file_rules: bool = True,
+) -> List[Finding]:
+    findings: List[Finding] = []
+    if include_file_rules:
+        findings.extend(f for f in scan_file_rules(path) if f.confidence >= min_confidence)
+    for i, line in enumerate(text.splitlines(), start=1):
+        findings.extend(scan_line(line, path, i, min_confidence, use_entropy))
+    return findings
+
+
+class Coverage(dict):
+    """What a scan looked at, and what it could not.
+
+    A scanner that says "no findings" over files it never opened is telling a
+    comforting story. This records every file it considered, every file it read,
+    every file it skipped with the reason, and how many bytes it actually
+    inspected, so the report can say which of those two things happened.
+    """
+
+    def __init__(self):
+        super().__init__(
+            files=0, read=0, bytes_read=0, bytes_skipped=0,
+            skipped={}, encodings={}, suppressed={},
+        )
+
+    def consider(self) -> None:
+        self["files"] += 1
+
+    def skip(self, reason: str, size: int) -> None:
+        self["skipped"][reason] = self["skipped"].get(reason, 0) + 1
+        self["bytes_skipped"] += max(0, size)
+
+    def keep(self, size: int, encoding: str) -> None:
+        self["read"] += 1
+        self["bytes_read"] += max(0, size)
+        self["encodings"][encoding] = self["encodings"].get(encoding, 0) + 1
+
+    def to_dict(self) -> Dict:
+        out = dict(self)
+        out["suppressed_rules"] = sorted(set(self["suppressed"].values()))
+        out["suppressed_total"] = len(self["suppressed"])
+        out["skipped_total"] = sum(self["skipped"].values())
+        out["percent_read"] = round(100.0 * self["read"] / self["files"], 1) if self["files"] else 0.0
+        return out
+
+    def line(self) -> str:
+        """One line for a terminal, in the shape of the summary line."""
+        if not self["files"]:
+            return "0 files considered."
+        files = self["files"]
+        parts = ["%d file%s considered" % (files, "" if files == 1 else "s"),
+                 "%d read" % self["read"]]
+        skipped = sum(self["skipped"].values())
+        if skipped:
+            detail = ", ".join(f"{n} {reason}" for reason, n in sorted(self["skipped"].items(), key=lambda kv: -kv[1]))
+            parts.append("%d skipped (%s)" % (skipped, detail))
+        else:
+            parts.append("0 skipped")
+        parts.append(f"{self['bytes_read']:,} bytes inspected")
+        line = ", ".join(parts) + "."
+        if self["suppressed"]:
+            rules = ", ".join(sorted(set(self["suppressed"].values())))
+            count = len(self["suppressed"])
+            line += (" %d published example value%s recognised and not reported (%s)."
+                     % (count, "" if count == 1 else "s", rules))
+        return line
+
+
+def iter_files(root: str, exclude: Optional[Iterable[str]] = None, max_bytes: int = 2_000_000):
+    """Yield (path, absolute path) for scannable files under ``root``."""
+    for rel, full, reason in walk_files(root, exclude, max_bytes):
+        if reason is None:
+            yield rel, full
+
+
+def walk_files(root: str, exclude: Optional[Iterable[str]] = None, max_bytes: int = 2_000_000):
+    """Yield (path, absolute path, skip reason or None) for every file under ``root``."""
+    import fnmatch
+
+    excludes = list(exclude or [])
+    if os.path.isfile(root):
+        yield root, root, None
+        return
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+        for name in filenames:
+            full = os.path.join(dirpath, name)
+            rel = os.path.relpath(full, root)
+            if any(fnmatch.fnmatch(rel, pat) or fnmatch.fnmatch(name, pat) for pat in excludes):
+                yield rel, full, "excluded by glob"
+                continue
+            ext = os.path.splitext(name)[1].lower()
+            if ext in BINARY_EXT:
+                yield rel, full, "binary extension"
+                continue
+            try:
+                size = os.path.getsize(full)
+            except OSError:
+                yield rel, full, "unreadable"
+                continue
+            if size > max_bytes:
+                yield rel, full, "over the size cap"
+                continue
+            yield rel, full, None
+
+
+def decode_text(chunk: bytes) -> Tuple[Optional[str], str]:
+    """Decode file bytes, and say how.
+
+    A UTF-16 file is text: it has a BOM and NUL bytes, and skipping it because of
+    the NULs would silently drop a Windows config file from every scan.
+    """
+    if chunk[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        try:
+            return chunk.decode("utf-16"), "utf-16"
+        except UnicodeDecodeError:
+            return None, "binary content"
+    if chunk[:3] == b"\xef\xbb\xbf":
+        try:
+            return chunk[3:].decode("utf-8"), "utf-8-sig"
+        except UnicodeDecodeError:
+            pass
+    if b"\x00" in chunk[:8192]:
+        return None, "binary content"
+    try:
+        return chunk.decode("utf-8"), "utf-8"
+    except UnicodeDecodeError:
+        return chunk.decode("latin-1", "replace"), "latin-1"
+
+
+def read_text(path: str, max_bytes: int = 2_000_000) -> Optional[str]:
+    text, _encoding = read_text_with_encoding(path, max_bytes)
+    return text
+
+
+def read_text_with_encoding(path: str, max_bytes: int = 2_000_000) -> Tuple[Optional[str], str]:
+    try:
+        with open(path, "rb") as fh:
+            chunk = fh.read(max_bytes)
+    except OSError:
+        return None, "unreadable"
+    return decode_text(chunk)
+
+
+def scan_tree(
+    root: str,
+    min_confidence: float = 0.4,
+    use_entropy: bool = True,
+    exclude: Optional[Iterable[str]] = None,
+    max_bytes: int = 2_000_000,
+) -> Tuple[List[Finding], Coverage]:
+    """Scan a path and report what was read, in one pass."""
+    findings: List[Finding] = []
+    coverage = Coverage()
+    for rel, full, reason in walk_files(root, exclude, max_bytes):
+        coverage.consider()
+        if reason is not None:
+            try:
+                size = os.path.getsize(full)
+            except OSError:
+                size = 0
+            coverage.skip(reason, size)
+            continue
+        text, encoding = read_text_with_encoding(full, max_bytes)
+        if text is None:
+            try:
+                size = os.path.getsize(full)
+            except OSError:
+                size = 0
+            coverage.skip(encoding, size)
+            continue
+        coverage.keep(len(text.encode("utf-8", "replace")), encoding)
+        findings.extend(f for f in scan_file_rules(rel) if f.confidence >= min_confidence)
+        for i, line in enumerate(text.splitlines(), start=1):
+            findings.extend(scan_line(line, rel, i, min_confidence, use_entropy, coverage["suppressed"]))
+    return findings, coverage
+
+
+def scan_path(
+    root: str,
+    min_confidence: float = 0.4,
+    use_entropy: bool = True,
+    exclude: Optional[Iterable[str]] = None,
+    max_bytes: int = 2_000_000,
+) -> List[Finding]:
+    findings, _coverage = scan_tree(root, min_confidence, use_entropy, exclude, max_bytes)
+    return findings
+
+
+def dedupe(findings: Iterable[Finding]) -> List[Finding]:
+    seen = set()
+    out = []
+    for f in findings:
+        if f.fingerprint in seen:
+            continue
+        seen.add(f.fingerprint)
+        out.append(f)
+    return out
+
+
+def sort_findings(findings: List[Finding]) -> List[Finding]:
+    return sorted(
+        findings,
+        key=lambda f: (-SEVERITY_ORDER.get(f.severity, 0), -f.confidence, f.path, f.line),
+    )
+
+
+def load_baseline(path: str) -> set:
+    with open(path, "r", encoding="utf-8") as fh:
+        data = json.load(fh)
+    keys = set()
+    for item in data.get("findings", data if isinstance(data, list) else []):
+        keys.add(f"{item.get('path')}:{item.get('line')}:{item.get('rule_id')}")
+    return keys
+
+
+def apply_baseline(findings: List[Finding], baseline: set) -> List[Finding]:
+    return [f for f in findings if f"{f.path}:{f.line}:{f.rule_id}" not in baseline]
