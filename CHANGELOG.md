@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- A second entry in the secret-known corpus, and it is a miss, which is the point of the corpus:
+  `frangoteam/FUXA` at tag `v1.2.11` carries the static fallback JWT signing secret
+  `frangoteam751` that CVE-2025-69971 names, at `server/api/jwt-helper.js:6`, and keyhawk reports
+  seven findings on that tree without reporting it. The name is a fused `secretCode`, so the
+  assignment rule never sees a word boundary before `secret`. The page now reads 1 of the 2
+  entries, from `bench/results/secret-corpus.json`, and it is the honest number rather than the
+  flattering one.
 - The page states recall, not only precision. A second corpus, `bench/results/secret-corpus.json`,
   holds repositories a source independent of keyhawk named as having carried a committed credential,
   each pinned to the commit that carries it; the page now says keyhawk finds 1 of the 1 entries, and
