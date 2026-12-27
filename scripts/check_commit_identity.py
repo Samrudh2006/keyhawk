@@ -10,7 +10,7 @@ This is that reading, in three places: a test that runs on every `python -m
 unittest`, a CI step that runs on every push, and a pre-commit hook for a clone
 that has `git config core.hooksPath .githooks`.
 
-    python scripts/check_commit_identity.py                  # the last 50 commits
+    python scripts/check_commit_identity.py                  # the whole history
     python scripts/check_commit_identity.py --limit 500      # a longer history
     python scripts/check_commit_identity.py --staged-identity # what a commit would use now
 """
@@ -75,10 +75,12 @@ def identity_problems(name: str, email: str, role: str, ref: str = "") -> List[s
     return problems
 
 
-def history(limit: int = 50) -> List[Tuple[str, str, str, str, str]]:
+def history(limit: int = 0) -> List[Tuple[str, str, str, str, str]]:
+    """Every commit by default. A window hides the oldest commits, which in a long
+    session are exactly the ones a misconfigured identity wrote first."""
     """(ref, author name, author email, committer name, committer email) per commit."""
     out = subprocess.run(
-        ["git", "-C", ROOT, "log", "-n", str(limit), "--format=%h%x00%an%x00%ae%x00%cn%x00%ce"],
+        ["git", "-C", ROOT, "log"] + (["-n", str(limit)] if limit else []) + ["--format=%h%x00%an%x00%ae%x00%cn%x00%ce"],
         capture_output=True,
         text=True,
     )
@@ -92,7 +94,7 @@ def history(limit: int = 50) -> List[Tuple[str, str, str, str, str]]:
     return commits
 
 
-def check_history(limit: int = 50) -> List[str]:
+def check_history(limit: int = 0) -> List[str]:
     problems: List[str] = []
     commits = history(limit)
     if not commits:
@@ -132,7 +134,7 @@ def staged_identity() -> List[str]:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="fail when a commit is not his")
-    parser.add_argument("--limit", type=int, default=50)
+    parser.add_argument("--limit", type=int, default=0, help="0 reads the whole history")
     parser.add_argument("--staged-identity", action="store_true")
     args = parser.parse_args(argv)
 
@@ -148,7 +150,7 @@ def main(argv=None) -> int:
         print("identity ok: %s <%s>" % (NAME, EMAIL))
     else:
         print("every one of the last %d commits is %s <%s> as author and committer"
-              % (min(args.limit, len(history(args.limit))), NAME, EMAIL))
+              % (len(history(args.limit)), NAME, EMAIL))
     return 0
 
 

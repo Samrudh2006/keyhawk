@@ -73,6 +73,19 @@ def _floor() -> int:
         return 1
 
 
+def _guard_floor() -> int:
+    """The number of guards this repository is expected to run.
+
+    Enumerating guards by glob stops one being dropped from a list; the floor stops
+    one being dropped from the repository. Lowering it is a red build.
+    """
+    try:
+        with open(CONFIG, encoding="utf-8") as fh:
+            return int(json.load(fh).get("guard_floor", 1))
+    except (OSError, ValueError):
+        return 1
+
+
 def _tree_state() -> str:
     try:
         return subprocess.run(["git", "status", "--porcelain"], cwd=ROOT,
@@ -117,10 +130,16 @@ def run_all(verbose: bool = True) -> int:
                          {line[3:] for line in before.splitlines()})
         print("\nnote: running the guards rewrote %d file(s): %s"
               % (len(changed), ", ".join(changed[:5])), file=sys.stderr)
+    floor = _guard_floor()
+    ran = len(guards())
+    if ran < floor:
+        failures += 1
+        print("\nFAIL only %d guards ran and the floor is %d, so a guard was removed from the "
+              "repository rather than from a list" % (ran, floor), file=sys.stderr)
     if failures:
         print("\n%d guard(s) failed" % failures, file=sys.stderr)
         return 1
-    print("\nall guards pass")
+    print("\nall guards pass  %d guards ran, floor %d" % (ran, floor))
     return 0
 
 

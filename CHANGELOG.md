@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Three holes a long session finds, closed together. The commit-identity guard read a 50-commit
+  window, which is exactly the window that hides the commits a misconfigured identity writes first;
+  it now reads the whole history (82 commits today) and says how many it read. `check_all.py` prints
+  the guard count beside a floor and fails when fewer guards ran than the floor, so a guard dropped
+  from the repository is a red build and not a quieter green one - the floor is 12, and the first run
+  with it set to 13 failed, which is the guard doing its job on its own author. And the repository's
+  own `user.name`/`user.email` are set to him, so the next command that forgets `-c` still commits as
+  him; `core.hooksPath` is left alone because it comes from the environment, not the repository.
 - `scripts/check_meta.py` proves the guards can fail. For each artefact - the page, the README,
   bench/RESULTS.md, the shipped engine, the public-corpus and removal files - it changes one number,
   runs the owning check, requires a non-zero exit, and restores the file in a finally. It reports
