@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- `scripts/check_meta.py` proves the guards can fail. For each artefact - the page, the README,
+  bench/RESULTS.md, the shipped engine, the public-corpus and removal files - it changes one number,
+  runs the owning check, requires a non-zero exit, and restores the file in a finally. It reports
+  "every generator check rejects a broken artefact: 6 of 6 checked" and names the number each check
+  caught. Two findings on the way there: the first eight numbers in `docs/index.html` are CSS inside a
+  style block that the page guard strips by design, so the meta-guard now ignores style and script
+  blocks (a hole that was not one); and the removal file's own numbers were unchecked - the page quoted
+  "5 of 5" and nothing verified that a scenario's verdict list agreed with its expected verdict, or
+  that it did not claim more gone credentials than it checked. Both are checked now.
 - "No network" was one word too strong. `keyhawk/verify.py` can send a request - that is what
   `--verify-canary` is - so "there is no network code in it" was false as written, and the page said
   "no network" in the kicker and "makes no network calls at all" beside the console. The precise claim

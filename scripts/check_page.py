@@ -175,6 +175,23 @@ def main(argv: list[str] | None = None) -> int:
         checks += 1
         if phrase not in page:
             failures.append("page does not state %s as %r" % (what, phrase))
+    # The removal file has to be consistent with itself before the page can quote it:
+    # a scenario whose verdict list disagrees with its own expected verdict, or that
+    # claims more gone credentials than it checked, is a broken record.
+    for scenario in removal["scenarios"]:
+        checks += 1
+        verdicts = scenario.get("verdicts") or []
+        agrees = verdicts == [scenario.get("expected")]
+        if bool(scenario.get("matches_expectation")) != agrees:
+            failures.append("removal scenario %r records matches_expectation=%r but its verdicts are %r "
+                            "against an expected %r" % (scenario.get("scenario"),
+                                                        scenario.get("matches_expectation"),
+                                                        verdicts, scenario.get("expected")))
+        checks += 1
+        if scenario.get("gone", 0) > scenario.get("credentials_checked", 0):
+            failures.append("removal scenario %r says more credentials are gone than it checked"
+                            % scenario.get("scenario"))
+
     for scenario in removal["scenarios"]:
         checks += 1
         if scenario["scenario"] not in page:
