@@ -64,3 +64,18 @@ documentation penalty is the obvious fix for the miss, and applied generally to 
 surfaces twenty example JWTs in fastapi's translated documentation - so the exemption has to be
 rule-scoped, with the reason stated in the code, and the two new findings judged in the same
 commit that moves the figures.
+
+### The two values the rule found, judged before it lands
+
+`fastapi/tests/test_request_params/test_field_options.py:93` and `:116` are
+`/?key=12345678-1234-5678-1234-567812345678` - a UUID-shaped literal in a test that checks how a
+query parameter is parsed. Not secrets: the URL exercises parameter handling, and the UUID is a
+placeholder written for the test, not a credential. They carry that judgement in
+`bench/labels.json` when the rule lands, so the page moves to 18 findings, 10 real, 7 not
+secrets, 1 false positive in the same commit as the labels.
+
+The exemption is rule-scoped by decision, not by convenience: a `doc_exempt` field that only
+the query-string rule sets, with the reason at the point of the exemption - a notebook export is
+not documentation of a credential - and a recall guard beside it, a real secret in a genuine
+documentation path that must still stay under the threshold, so the exemption cannot be copied
+into a hole for every rule.
