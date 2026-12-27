@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- A number written as a word is the same claim as one written in digits, and the page guard only
+  read digits, so "fourteen findings" could go stale in silence. `scripts/check_page.py` now parses
+  number words one to ninety-nine where they sit in front of a measurement noun (findings, files,
+  rules, repositories, judgements, removal methods, scenarios, and the forms "are not secrets" /
+  "a false positive" / "real") and checks them exactly as it checks `14`. Turned on, it immediately
+  found two stale claims the digit pass could not see: a card reading "eight findings, six
+  repositories" (now 14) and a history note that said "eight findings on a smaller set", which is
+  rewritten without a count so the sentence stays true. 544 checks now, and a self-test breaks a
+  number word to prove the guard fails on it.
 - A field being read is not a value being written down, and this time the published corpus moves
   with it. `targetCouncilKey = val.council` and `password = request.user.pass_word` were reported as
   env-style secrets; the env rule now rejects a member access. Re-measured at the recorded commits:

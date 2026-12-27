@@ -45,6 +45,12 @@ class PageNumberTests(unittest.TestCase):
     def test_the_guard_fails_when_the_finding_count_moves(self):
         self.assert_fails(self.page.replace("14 findings", "16 findings"), "16")
 
+    def test_the_guard_fails_when_a_number_written_as_a_word_moves(self):
+        """A number word is the same claim as its digits, so it is guarded the same way."""
+        self.assertIn("Fourteen findings is a small sample", self.page)
+        self.assert_fails(self.page.replace("Fourteen findings is a small sample",
+                                            "Sixteen findings is a small sample", 1), "sixteen")
+
     def test_the_guard_fails_when_the_rule_counts_move(self):
         """The counts are imported from the package, so a typed one cannot pass."""
         self.assertIn("78 content rules", self.page)

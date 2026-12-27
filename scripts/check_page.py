@@ -60,6 +60,33 @@ ALLOWED = {
 
 TOKEN = re.compile(r"(?<![\w.])[-+]?\d[\d,]*(?:\.\d+)?%?(?![\w])")
 
+# A number written as a word is the same claim as one written in digits, and the
+# digit pass above cannot see it. These are the nouns a measurement is stated with;
+# a number word in front of one has to be produced by a committed file exactly as
+# its digits would be.
+_ONES = {w: i for i, w in enumerate(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen "
+    "fourteen fifteen sixteen seventeen eighteen nineteen".split())}
+_TENS = {w: 10 * (i + 2) for i, w in enumerate(
+    "twenty thirty forty fifty sixty seventy eighty ninety".split())}
+
+
+def word_numbers() -> dict:
+    words = dict(_ONES)
+    words.update(_TENS)
+    for tens, base in _TENS.items():
+        for one, value in _ONES.items():
+            if 0 < value < 10:
+                words["%s-%s" % (tens, one)] = base + value
+    return words
+
+
+NUMBER_WORD_RE = re.compile(
+    r"\b(" + "|".join(sorted(word_numbers(), key=len, reverse=True)) + r")\b"
+    r"(?:\s+(?:findings?|files?|rules?|repositories|judgements|removal methods|scenarios)\b"
+    r"|\s+(?:are|is)\s+(?:not secrets|a false positive|real)\b"
+    r"|\s+(?:real|not secrets)\b)", re.I)
+
 
 def visible_text(page: str) -> str:
     """The page's text, without markup, scripts, styles or the console sample.
@@ -289,6 +316,18 @@ def main(argv: list[str] | None = None) -> int:
         failures.append("page states %r (%d time%s) and no committed file produces it; "
                         "derive it or add it to ALLOWED with its reason"
                         % (raw, count, "" if count == 1 else "s"))
+
+    # The same check for a number written as a word. The two passes are the same
+    # claim: "fourteen findings" must fail when "14 findings" would.
+    words = word_numbers()
+    for match in NUMBER_WORD_RE.finditer(visible_text(page)):
+        word = match.group(1).lower()
+        value = str(words[word])
+        checks += 1
+        if value in accounted or value in allowed:
+            continue
+        failures.append("page states %r where no committed file produces %s; a number word is "
+                        "the same claim as its digits" % (word, value))
 
     for f in failures:
         print(f"FAIL {f}")
