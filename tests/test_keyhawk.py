@@ -231,9 +231,11 @@ class TestFalsePositiveControl(unittest.TestCase):
     # A credential named in camelCase has no word boundary before "secret", which is how a
     # JWT signing secret a CVE names went unreported. The names are listed, not guessed.
     def test_a_fused_credential_name_is_reported(self):
+        # Either rule may be the one that reports it: the broad spelling rule takes the span when
+        # both match, and the fused rule exists for the names the broad rule cannot see.
         hits = [f for f in scan_text("var secretCode = 'frangoteam751';",
                                      path="server/api/jwt-helper.js")
-                if f.rule_id == "fused-credential-assignment"]
+                if f.rule_id in ("fused-credential-assignment", "credential-named-key")]
         self.assertEqual(len(hits), 1, "the FUXA signing secret was not reported")
 
     def test_a_word_that_only_starts_like_a_credential_is_quiet(self):

@@ -1,7 +1,7 @@
 {
   "cloned_at_head": true,
   "labels_source": "bench/labels.json",
-  "measured_at": "2026-12-27T21:18:16Z",
+  "measured_at": "2026-12-27T22:26:16Z",
   "repos": [
     {
       "commit": "49943b5a94413a530761350f04e896f76e8d620e",
@@ -125,7 +125,7 @@
     {
       "commit": "daed8bb9bb6b89cfff877aa7014fe82d6352add1",
       "files": 3317,
-      "finding_count": 2,
+      "finding_count": 3,
       "findings": [
         {
           "judged": "not-a-secret",
@@ -142,6 +142,14 @@
           "path": "tests/test_request_params/test_field_options.py",
           "rule": null,
           "severity": "high"
+        },
+        {
+          "judged": "not-a-secret",
+          "judged_reason": "a query-string value in a test that asserts a URL is forwarded, not a credential",
+          "line": 42,
+          "path": "tests/test_telemetry/test_http.py",
+          "rule": null,
+          "severity": "high"
         }
       ],
       "repo": "tiangolo/fastapi"
@@ -149,7 +157,7 @@
     {
       "commit": "bb4be85f88aa6535bcebf2cf2f7ea5661d8b45b5",
       "files": 7037,
-      "finding_count": 3,
+      "finding_count": 2,
       "findings": [
         {
           "judged": "not-a-secret",
@@ -158,14 +166,6 @@
           "path": "django/contrib/auth/views.py",
           "rule": null,
           "severity": "high"
-        },
-        {
-          "judged": "false-positive",
-          "judged_reason": "nothing secret-shaped at this location: the line is errors.setdefault(key, []) and the finding is on the variable name",
-          "line": 1601,
-          "path": "django/db/models/base.py",
-          "rule": null,
-          "severity": "medium"
         },
         {
           "judged": "not-a-secret",

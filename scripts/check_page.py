@@ -265,7 +265,10 @@ def main(argv: list[str] | None = None) -> int:
         (counts["known-real"], f"{counts['known-real']} are real", "real credentials"),
         (counts["not-a-secret"], f"{words.get(counts['not-a-secret'], counts['not-a-secret'])} are not secrets",
          "findings that are not secrets"),
-        (counts["false-positive"], f"{words.get(counts['false-positive'], counts['false-positive'])} is a false positive",
+        # Zero is a claim too, and it is written as a sentence rather than "0 is a false positive".
+        (counts["false-positive"],
+         (f"{words.get(counts['false-positive'], counts['false-positive'])} is a false positive"
+          if counts["false-positive"] else "No finding on this corpus is a false positive"),
          "false positives"),
     ]
     for count, phrase, what in breakdown:
@@ -382,6 +385,15 @@ def main(argv: list[str] | None = None) -> int:
         with open(path) as fh:
             numbers_in(json.load(fh), values)
     values.extend([len(RULES), len(FILE_RULES), len(RULES) + len(FILE_RULES)])
+    # The page's breakdown (ten real, eight not secrets) is a claim about the run file's own
+    # judgements, so those counts are figures a committed file produces.
+    with open(RESULTS) as fh:
+        run = json.load(fh)
+    judged = {}
+    for repo in run["repos"]:
+        for finding in repo["findings"]:
+            judged[finding.get("judged")] = judged.get(finding.get("judged"), 0) + 1
+    values.extend(judged.values())
     accounted = set()
     for value in values:
         accounted |= rendered(value)

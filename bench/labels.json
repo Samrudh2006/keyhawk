@@ -45,6 +45,10 @@
       "label": "not-a-secret",
       "reason": "a UUID-shaped literal in a test of query-parameter parsing, not a credential"
     },
+    "fastapi/tests/test_telemetry/test_http.py": {
+      "label": "not-a-secret",
+      "reason": "a query-string value in a test that asserts a URL is forwarded, not a credential"
+    },
     "pallets__flask/tests/test_apps/.env": {
       "label": "known-real",
       "reason": "a committed environment file with live-looking values; one of the findings the corpus is known for",

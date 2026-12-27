@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- A credential named in any of the spellings configs use is reported: `JWT_SECRET` in a JSON or
+  YAML file, `jwt-secret` in YAML, `config.apiSecret` in code, `api_key` in an env file. The name
+  shape is matched rather than a word boundary on the credential word, which is why none of the
+  four reached a rule before; the value has to hold a digit or an upper-case letter, so a word or a
+  slug under a credential name stays quiet. Measured on the ten-repository corpus: 18 findings,
+  unchanged, and the composition moved in the right direction - the corpus's only false positive,
+  `django/db/models/base.py` on `errors.setdefault(key, [])`, is gone because the env-style rule
+  stopped matching lower-case names, and one new finding is a query-string value in a fastapi
+  telemetry test, judged not a secret. The page now reads 10 real, 8 not secrets, no false
+  positive, precision 10 of 18.
+- The documentation path pattern counts `docs_src/` and its siblings as documentation. fastapi
+  keeps its tutorials there, and a tutorial's published example secret is not a leak; without that,
+  four tutorial lines became findings the moment the spelling rule landed.
 - The worktree guard compares content with content, not a hash with a blob id. An id is the id of
   the stored bytes, so a blob that itself holds CRLF would mismatch a normalised comparison
   forever. It now reads each file from disk and the same path through `git cat-file --batch`, and

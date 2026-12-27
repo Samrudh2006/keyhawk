@@ -237,7 +237,7 @@ suppression works with the markers other tools already use: `keyhawk:allow`, `gi
 | **Files that should never be committed** | `.env`, `.aws/credentials`, `.git-credentials`, `.netrc`, `.pgpass`, `.htpasswd`, `terraform.tfstate` |
 | **High-entropy strings** | only when the shape and the surrounding words agree |
 
-`keyhawk rules` lists every rule: **81 content rules and 10 file rules**. Adding one is a single `Rule(...)`
+`keyhawk rules` lists every rule: **82 content rules and 10 file rules**. Adding one is a single `Rule(...)`
 entry in [`keyhawk/rules.py`](keyhawk/rules.py) with its pattern, severity, base confidence and, if it needs one,
 an entropy floor.
 
@@ -322,7 +322,7 @@ anywhere accepted a stale one because an older copy of it was still on the page.
 - [ ] Publish to PyPI so the install line becomes `pip install keyhawk`
 - [ ] An allowlist file format that survives across runs without `--baseline`
 - [ ] A packaged pre-commit hook entry
-- [ ] Provider rules for the services people ask about most (currently 81 content rules)
+- [ ] Provider rules for the services people ask about most (currently 82 content rules)
 - [ ] Editor integration that runs the same engine on save
 
 ## Licence

@@ -60,7 +60,9 @@ SOFT_CONTEXT_RE = re.compile(
 )
 
 DOC_PATH_RE = re.compile(
-    r"(?i)(?:^|/)(?:docs?|examples?|samples?|tutorials?|test|tests|__tests__|spec|fixtures?)/"
+    # docs_src, docs_snippets and docs_examples are documentation by another name: fastapi keeps
+    # its tutorials there, and a tutorial's published example secret is not a leak.
+    r"(?i)(?:^|/)(?:docs?|docs?_[a-z]+|examples?|samples?|tutorials?|test|tests|__tests__|spec|fixtures?)/"
     r"|\.(?:md|rst|adoc|txt|html?)$"
 )
 
@@ -307,6 +309,12 @@ def _rule_extra_check(rule: Rule, value: str) -> bool:
         if "->" in value or "=>" in value:
             return False
         return True
+    if rule.id == "credential-named-key":
+        lowered = value.lower()
+        if any(word in lowered for word in PLACEHOLDER_WORDS):
+            return False
+        # A value with no digit and no upper-case letter is a word or a slug, however long.
+        return any(ch.isdigit() for ch in value) or any(ch.isupper() for ch in value)
     if rule.id == "fused-credential-assignment":
         lowered = value.lower()
         return not any(word in lowered for word in PLACEHOLDER_WORDS)

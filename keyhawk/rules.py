@@ -317,6 +317,23 @@ RULES = [
              "Context decides whether it is a real value or a placeholder.",
     ),
     Rule(
+        "credential-named-key",
+        "Credential under any spelling of its name",
+        # Configs name the same thing four ways: JWT_SECRET in a JSON or YAML file, jwt-secret in
+        # YAML, config.apiSecret in code, api_key in an env file. A word-boundary match on the
+        # credential word catches none of them, because the name is fused or prefixed. The name
+        # shape is matched instead, and the value has to look like a key rather than a word.
+        _r(r"(?i)[\"']?([A-Za-z0-9_.\-]*(?:secret|token|apikey|api[_-]key|access[_-]?key|"
+           r"private[_-]?key|password|passwd|pwd|credential)[A-Za-z0-9_.\-]*)[\"']?"
+           r"\s*[:=]\s*[\"']([^\s'\"]{12,120})[\"']"),
+        HIGH,
+        0.6,
+        secret_group=2,
+        entropy_min=3.5,
+        note="A credential named in any of the spellings configs use - SCREAMING_SNAKE, "
+             "camelCase, dotted or hyphenated - holding a value that is not a word.",
+    ),
+    Rule(
         "fused-credential-assignment",
         "Credential under a fused name",
         # Config and code name credentials in camelCase: secretCode, jwtSecret, authToken.
@@ -367,7 +384,10 @@ RULES = [
     Rule(
         "generic-secret-env",
         "Secret-looking environment value",
-        _r(r"(?i)^\s*(?:export\s+)?([A-Z0-9_]*(?:" + _KW.upper().replace("(?:", "(?:") + r")[A-Z0-9_]*)\s*=\s*([^\s#'\"]{12,120})\s*$"),
+        # No (?i): this rule is about env files, whose names are UPPER_SNAKE. Case-insensitive
+        # matching made it fire on a Python assignment (token_generator = default_token_generator),
+        # which is a class reference, not a value written down.
+        _r(r"^\s*(?:export\s+)?([A-Z0-9_]*(?:" + _KW.upper() + r")[A-Z0-9_]*)\s*=\s*([^\s#'\"]{12,120})\s*$"),
         MEDIUM,
         0.45,
         secret_group=2,
@@ -458,6 +478,8 @@ PREFILTER = re.compile(
     r"|secretkey|secret_key|clientsecret|client_secret|secretCode|jwtSecret|secretKey|authToken"
     r"|accessToken|refreshToken|apiKey|apiToken|clientSecret|privateKey|signingKey|signingSecret"
     r"|sessionSecret|encryptionKey|encryptionSecret)['\"]?\s*[:=]|"
+    # any name that ends in a credential word, in any of the spellings a config uses
+    r"|[A-Za-z0-9_.\-]*(?:secret|token|apikey|api[_-]key|access[_-]?key|private[_-]?key|password|passwd|pwd|credential)[A-Za-z0-9_.\-]*['\"]?\s*[:=]|"
     r"['\"][A-Za-z0-9+/=_\-]{20,}['\"]"
     r")"
 )
