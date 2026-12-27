@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- The figures block said when it was measured, and the date was wrong. It read "measured 2026-12-24"
+  beside a corpus re-measured on 2026-12-27, and the repo facts beside it - last commit
+  2026-12-24T09:21:29Z - described a repository that has moved since. The stamp is now 2026-12-27 with
+  the file that records the commits, the facts are refetched from the GitHub API (2026-12-27T19:50Z,
+  last commit 5364abc), and the log entry that carries these figures is dated the day it reports
+  rather than the day before it.
 - The README's figures are guarded now, not only the page's. `scripts/check_docs_numbers.py` checks
   README.md and bench/RESULTS.md for measurement claims - a number in front of findings, files, real,
   not secrets, secrets, repositories, precision or false positives, digits and number words alike -
