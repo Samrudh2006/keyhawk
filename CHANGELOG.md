@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- "Every finding carries a verdict and the reason it got one" was true and unguarded: the label
+  accounting only required every finding to carry some judgement, and "unlabelled" is a judgement.
+  `scripts/check_page.py` now fails when any finding in the committed run is unlabelled, proven by
+  marking one unlabelled in a copy and watching it exit 1. 564 page checks.
 - The page's three claims about the package are checked against the package, not trusted:
   `scripts/check_package_claims.py` walks `keyhawk/*.py` with `ast` and requires that nothing outside
   the standard library is imported ("no dependencies"), that no syntax newer than 3.8 appears ("Python

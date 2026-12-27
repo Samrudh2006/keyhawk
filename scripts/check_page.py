@@ -246,6 +246,14 @@ def main(argv: list[str] | None = None) -> int:
     if sum(counts.values()) != totals["findings"]:
         failures.append("the judged labels do not account for every finding")
 
+    # The page says every finding carries a verdict. An unlabelled finding makes that
+    # claim false, and a label that merely says "unlabelled" would otherwise pass the
+    # accounting check above.
+    checks += 1
+    if counts.get("unlabelled"):
+        failures.append("the run has %d unlabelled finding(s) and the page says every finding carries "
+                        "a verdict" % counts["unlabelled"])
+
     # The stamp is the run's own date, not a hand-written one: a page that says when
     # it was measured has to say what the file says, or the reader is trusting a typo.
     measured_at = data.get("measured_at", "")
