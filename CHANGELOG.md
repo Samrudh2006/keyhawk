@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Two measurements share the README, and the older one now says so. The "Measured accuracy" section is
+  headed as the 2026-12-24 comparison, kept for the record, with a line that names the corpus the page's
+  current figures come from (14 findings on 11,438 files in `bench/results/public.json`) and why the older
+  run is not reproducible. Its "eight real findings" is correct for that run and was indistinguishable
+  from stale to anyone skimming; every figure in the section now carries its date, and the limits list
+  says the same thing. Deleting a weaker measurement is worse than showing it with its date on it.
 - A number written as a word is the same claim as one written in digits, and the page guard only
   read digits, so "fourteen findings" could go stale in silence. `scripts/check_page.py` now parses
   number words one to ninety-nine where they sit in front of a measurement noun (findings, files,

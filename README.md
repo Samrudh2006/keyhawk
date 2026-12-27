@@ -138,7 +138,13 @@ The verdict is one of four: `present` (still in HEAD), `in history` (deleted, st
 
 What it cannot prove, and says so: a copy taken before the rewrite, the remote, and forks are outside what a local repository can answer.
 
-## Measured accuracy
+## Measured accuracy: the 2026-12-24 comparison, kept for the record
+
+This section is one measurement, dated, and it is not the corpus the page's current figures come from. That
+corpus is `bench/results/public.json` - 14 findings on 11,438 files at the recorded commits, hand-labelled in
+`bench/labels.json` - and it is the one the page states. This table is the older run: 1,500 files, 8 findings,
+four tools, no result file left in the repository and therefore not reproducible. It is here because deleting a
+measurement that turned out to be weaker is worse than showing it with its date on it.
 
 On **1,500 files from six real public repositories** (axios, django, express, fastapi, flask, requests at their
 default-branch HEAD on 2026-12-24), each tool in its default configuration, every finding hand-labelled:
@@ -154,7 +160,7 @@ Recall on the eight real findings: keyhawk reported all eight (seven private key
 `requests/tests/certs/`, one `.env` committed under `flask/tests/test_apps/`); gitleaks reported four of them;
 trufflehog's sample contained one.
 
-**Read the sample sizes.** Eight findings is a small sample; the percentages are indicative, not settled. The
+**Read the sample sizes.** Eight findings in that run is a small sample; the percentages are indicative, not settled, and they describe that run and not the current corpus. The
 method, the corpus list, the exact commands and the labelled findings are in [`bench/RESULTS.md`](bench/RESULTS.md),
 and the harness is in [`bench/run_bench.py`](bench/run_bench.py) so you can re-run it and get your own numbers.
 
@@ -286,7 +292,7 @@ failure was that interpreter install, not a test.
 
 ## Honest limits
 
-- Eight findings is a small sample. The precision figure is indicative, not a benchmark result.
+- Eight findings in the 2026-12-24 comparison is a small sample, and that comparison is not reproducible; the current corpus is 14 findings on 11,438 files, and it is the one with a committed result file.
 - The corpus is six public repositories at one commit each, not a scan of the internet.
 - trufflehog was run with verification off to keep the run offline and repeatable. That is a different
   configuration from trufflehog with verification on, and the table labels it that way.
