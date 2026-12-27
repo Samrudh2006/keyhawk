@@ -115,6 +115,17 @@ def main(argv=None) -> int:
         failures.append("the console does not say that vendor example keys are recognised and not reported, "
                         "so its first correct 'No findings' reads as a broken scanner")
 
+    # 8b. The console says where its engine comes from, and it is not "main at run
+    # time" any more: the engine ships beside the page, which is what keeps a push
+    # from taking minutes to reach a visitor through a CDN cache.
+    checks += 1
+    if "fetched from main at run time" in page:
+        failures.append("the console still says its engine is fetched from main at run time; it ships in "
+                        "docs/engine/ beside the page")
+    checks += 1
+    if "engine/" not in page:
+        failures.append("the console does not say that the engine ships beside the page")
+
     # 9. The landing page describes what the console now does.
     checks += 1
     if index:

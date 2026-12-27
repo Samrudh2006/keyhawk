@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- The console's footer still said its engine was "fetched from main at run time", which stopped
+  being true when the engine moved to `docs/engine/` beside the page. It now says the engine ships
+  beside the page so it cannot drift from the code, and `scripts/check_console.py` fails if either
+  sentence changes back - a provenance claim is the kind that goes stale silently, because the page
+  keeps working when it does.
 - Two more absolute claims about the network, found by reading for absolutes rather than for
   numbers: "never calls out, so it cannot say whether a credential is still valid" and "there is no
   service, no config file and no network call". Both are true of the scanning path and false of the
