@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- A value that says mock is a mock. OmniRevive-OS, the last repository of his that had never been
+  cloned or scanned, ships `.env.example` with `RAZORPAY_KEY_SECRET=mock_razorpay_secret_key`,
+  `GEMINI_API_KEY=mock_gemini_api_key` and a `rzp_test_mock...` key id: three high findings, none of
+  them a secret. `mock` and `demo` join the placeholder words the env-credential rule rejects, and
+  the repository scans clean. With it in, the coverage run covers 33 repositories: 8,927 files
+  considered, 6,999 read (78.4%), 1,928 skipped, 85,038,718 bytes inspected.
 - The coverage run covers every repository he owns, not 31 of 32. Farm_Intellect was left out
   when the line was first measured, and a repository that is missing from the denominator is the
   same silent gap the line exists to close. With it in: 8,295 files considered, 6,438 read (77.6%),

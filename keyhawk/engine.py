@@ -226,7 +226,7 @@ def _valid_jwt(value: str) -> bool:
 
 
 PLACEHOLDER_WORDS = ("change", "your", "example", "sample", "placeholder", "replace",
-                     "insert", "dummy", "fake", "here", "xxxx", "todo")
+                     "insert", "dummy", "fake", "here", "xxxx", "todo", "mock", "demo")
 
 # A connection string's password field, when it is an instruction rather than a
 # value: postgresql://user:password@localhost is a template, not a leak.

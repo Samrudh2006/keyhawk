@@ -12,7 +12,7 @@ Measured: on **1,500 files from six real public repositories** (axios, django, e
 <p align="center">
   <a href="https://github.com/Samrudh2006/keyhawk/actions/workflows/ci.yml"><img src="https://github.com/Samrudh2006/keyhawk/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
   <img src="https://img.shields.io/badge/python-3.8%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="python 3.8+">
-  <img src="https://img.shields.io/badge/tests-87%20passing-2ea043?style=flat-square" alt="87 tests">
+  <img src="https://img.shields.io/badge/tests-89%20passing-2ea043?style=flat-square" alt="89 tests">
   <img src="https://img.shields.io/badge/precision-8%2F8%20on%20real%20findings-E2542B?style=flat-square" alt="precision 8/8">
   <img src="https://img.shields.io/badge/network%20calls-0-EFE9DD?style=flat-square&labelColor=101114" alt="no network">
   <img src="https://img.shields.io/badge/license-MIT-6e7681?style=flat-square" alt="MIT">
@@ -113,8 +113,8 @@ A file the scanner does not open is counted and named, not dropped: `binary exte
 benchmark already scans, at one commit each, that line reads **11,468 files considered, 9,867 read
 (86.0%), 1,601 skipped (1,309 binary content, 291 binary extension, 1 over the size cap), 70,321,338
 bytes inspected** (`bench/results/coverage-public-2026-12-27.json`). The same run over his own
-thirty-two repositories reads **8,295 files considered, 6,438 read (77.6%), 1,857 skipped (1,831 binary
-extension, 14 binary content, 12 over the size cap), 77,097,760 bytes inspected**
+thirty-three repositories reads **8,927 files considered, 6,999 read (78.4%), 1,928 skipped (1,902
+binary extension, 14 binary content, 12 over the size cap), 85,038,718 bytes inspected**
 (`bench/results/coverage-2026-12-27.json`). Both are checked against the committed
 files by `scripts/check_page.py`, so a clean scan and a scan that could not look no longer print the
 same two words.
@@ -272,7 +272,7 @@ as a pre-commit hook or a CI gate.
 ## Tests and CI
 
 ```bash
-python3 -m unittest discover -s tests -v     # 87 tests
+python3 -m unittest discover -s tests -v     # 89 tests
 ```
 
 CI runs the unit tests on **ubuntu-latest, windows-latest and macos-latest** across **Python 3.8, 3.11 and

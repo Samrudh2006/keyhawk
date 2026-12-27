@@ -2,6 +2,27 @@
  "measurement": "coverage",
  "repos": [
   {
+   "commit": "d74ce47d2120",
+   "coverage": {
+    "bytes_read": 7940958,
+    "bytes_skipped": 95414077,
+    "encodings": {
+     "utf-8": 561
+    },
+    "files": 632,
+    "percent_read": 88.8,
+    "read": 561,
+    "skipped": {
+     "binary extension": 71
+    },
+    "skipped_total": 71,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
+   },
+   "repo": "-OmniRevive-OS"
+  },
+  {
    "commit": "c7f143a18cb1",
    "coverage": {
     "bytes_read": 1147311,
@@ -675,21 +696,21 @@
  ],
  "tool": "keyhawk",
  "totals": {
-  "bytes_read": 77097760,
-  "bytes_skipped": 694842651,
+  "bytes_read": 85038718,
+  "bytes_skipped": 790256728,
   "encodings": {
    "latin-1": 6,
-   "utf-8": 6400,
+   "utf-8": 6961,
    "utf-8-sig": 32
   },
-  "files": 8295,
-  "percent_read": 77.6,
-  "read": 6438,
+  "files": 8927,
+  "percent_read": 78.4,
+  "read": 6999,
   "skipped": {
    "binary content": 14,
-   "binary extension": 1831,
+   "binary extension": 1902,
    "over the size cap": 12
   },
-  "skipped_total": 1857
+  "skipped_total": 1928
  }
 }

@@ -309,3 +309,21 @@ class TestMinifiedBundle(unittest.TestCase):
     def test_the_same_line_outside_a_bundle_is_judged_normally(self):
         text = 'e.key="Zx8Qw2Lp9Rt4Vb6N"'
         self.assertIn("generic-secret-assignment", {f.rule_id for f in scan_text(text, path="src/app.js")})
+
+
+class TestMockValues(unittest.TestCase):
+    """A value that says mock is a mock.
+
+    OmniRevive-OS ships `.env.example` with `RAZORPAY_KEY_SECRET=mock_razorpay_secret_key`
+    and `GEMINI_API_KEY=mock_gemini_api_key`; three high findings, none of them a secret.
+    """
+
+    def test_mock_prefixed_values_are_not_secrets(self):
+        for line in ("RAZORPAY_KEY_SECRET=mock_razorpay_secret_key",
+                     "GEMINI_API_KEY=mock_gemini_api_key",
+                     "RAZORPAY_KEY_ID=rzp_test_mock123456789"):
+            self.assertNotIn("env-credential-assignment", ids(line), line)
+
+    def test_a_real_looking_secret_in_the_same_shape_is_still_reported(self):
+        line = "RAZORPAY_KEY_SECRET=9fQ2xLm7Rt4Vb1Kp8Zs3Wd6Yh5Nc0Ej"
+        self.assertIn("env-credential-assignment", ids(line))
