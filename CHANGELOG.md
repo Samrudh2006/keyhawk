@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- The worktree guard survives a Windows checkout. A blob holds LF and a Windows checkout writes
+  CRLF, so a byte comparison called two CSVs edits that git was right to call clean, and the
+  windows-latest CI job would have gone red while every other job stayed green. The guard now
+  accepts a match on either form, which also keeps binary files - where `\r\n` is content, not a
+  line ending - from being reported: normalising unconditionally instead failed 27 PNGs and fonts
+  in this very tree. The cost is stated in the docstring: a change that only alters line endings is
+  not caught; a change to content is. Re-proven after the change, since a guard relaxed into a
+  no-op is worse than no guard: an assume-unchanged file with different content still fails, and a
+  CRLF-only rewrite of a tracked file now passes.
 - `scripts/check_worktree_matches_index.py`: git's stat cache can answer "unmodified" for a file
   whose content changed, so `git add -A` leaves the edit out and the commit describes a change it
   does not contain. The guard hashes every tracked file and compares it with the blob the index

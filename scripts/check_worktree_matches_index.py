@@ -8,6 +8,12 @@ place the file is right - cannot show it, because the file there is correct.
 
 This hashes every tracked file and compares it with the blob id in the index. A file git calls
 clean whose content differs is a FAIL, named by path.
+
+Line endings are normalised to LF before hashing, on the file side, because the blob git holds is
+the LF form: a Windows checkout writes CRLF for a blob that holds LF, and comparing bytes without
+that normalisation calls every such file an edit that git is right to call clean. That was a real
+CI failure on windows-latest, not a theory. The cost is stated plainly: a change that only alters
+line endings is not caught by this guard. A change to content is.
 """
 
 from __future__ import annotations
@@ -60,8 +66,13 @@ def main() -> int:
         except OSError as exc:
             bad.append((path, "unreadable: %s" % exc))
             continue
+        # The blob holds LF; a Windows checkout writes CRLF. A match on either form is clean, so
+        # text is not reported as a lie git was right to call clean, and a binary file - a PNG or
+        # a font, where \r\n is content rather than a line ending - still matches on its raw bytes.
+        # Normalising unconditionally instead of accepting both would fail every binary in the tree.
+        candidates = (data, data.replace(b"\r\n", b"\n"))
         checked += 1
-        if blob_id(data) != sha:
+        if sha not in {blob_id(form) for form in candidates}:
             bad.append((path, "content differs from the blob git holds"))
     for path, why in bad[:20]:
         print("FAIL %s: %s" % (path, why))
