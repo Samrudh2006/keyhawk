@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- `scripts/check_live.py`: the guards read `docs/index.html` from disk, which proves the repository
+  is self-consistent and says nothing about what Pages serves. The new guard fetches the served page
+  and compares it to the committed one. A local edit that is not deployed fails (proven by editing the
+  page and watching it exit 1), a deployment that is behind prints "unverified: GitHub Pages last
+  deployed X and this checkout is Y" and passes, and a fetch that fails prints "unverified: could not
+  fetch" and passes - because failing on either would train everyone to ignore the guard. The guard
+  floor goes to 13 with it.
 - The console's footer still said its engine was "fetched from main at run time", which stopped
   being true when the engine moved to `docs/engine/` beside the page. It now says the engine ships
   beside the page so it cannot drift from the code, and `scripts/check_console.py` fails if either
