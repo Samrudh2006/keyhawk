@@ -420,3 +420,21 @@ class TestFieldReads(unittest.TestCase):
         for line in ("CACHE_TOKEN=Zx8Qw2Lp9Rt4Vb6Np3",
                      "SIGNING_SECRET=Q7m2Xr9Tv4Lp8Kw3Nd6B"):
             self.assertTrue(ids(line), line)
+
+
+class TestArrowValues(unittest.TestCase):
+    """An arrow in a string is code being described, not a secret being stored.
+
+    Brahma carries `// key: "causeNode->effectNode"`. Recall guard: a real value
+    with hyphens in it - a Stripe key, an OpenAI key - must still be reported.
+    """
+
+    def test_arrow_expression_is_not_a_secret(self):
+        self.assertNotIn("generic-secret-assignment",
+                         ids('this.causalEdges = new Map(); // key: "causeNode->effectNode"'))
+        self.assertNotIn("generic-secret-assignment", ids('secret_key: "a=>b"'))
+
+    def test_a_hyphenated_key_is_still_reported(self):
+        # a provider rule takes this span; what matters is that it is reported
+        self.assertTrue(ids('api_key="sk-proj-AbCdEfGhIjKlMnOpQrSt"'))
+        self.assertIn("generic-secret-assignment", ids('api_key="Zx8-Qw2Lp9Rt4Vb6N"'))

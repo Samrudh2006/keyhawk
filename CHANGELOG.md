@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- An arrow in a string is code being described, not a secret being stored. Brahma carries
+  `// key: "causeNode->effectNode"`, which the assignment rule read as an assigned secret; a value
+  containing `->` or `=>` is rejected now. His 33 repositories: 15 findings to 14, and Brahma scans
+  clean. The public corpus is unchanged - re-run and compared finding by finding, 14 on 11,438 files
+  with the same paths and lines - and the recall guard beside the rule requires a hyphenated key to
+  still be reported.
 - The date on the page is bound to the run, not typed. `bench/run_public.py` now records
   `measured_at` in its result file, and `scripts/check_page.py` fails when the page's "measured
   YYYY-MM-DD" is not that date - which is the hole that let a 2026-12-24 stamp sit beside a

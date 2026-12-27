@@ -299,6 +299,9 @@ def _rule_extra_check(rule: Rule, value: str) -> bool:
             return False
         if len(value) <= 20 and value.endswith(("_", "-")):
             return False
+        # causeNode->effectNode: an arrow in a comment, not an assigned secret.
+        if "->" in value or "=>" in value:
+            return False
         return True
     if rule.id == "generic-secret-env" and MEMBER_RE.match(value):
         # targetCouncilKey = val.council, password = request.user.pass_word: a field
