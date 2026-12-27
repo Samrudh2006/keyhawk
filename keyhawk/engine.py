@@ -59,6 +59,13 @@ SOFT_CONTEXT_RE = re.compile(
     r"documentation|docs?|tutorial|snippet|illustration|notreal|redacted|sanitized)\b"
 )
 
+LOCKFILE_RE = re.compile(
+    r"(?i)(?:^|/)(?:package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|"
+    r"poetry\.lock|Pipfile\.lock|Cargo\.lock|composer\.lock|go\.sum|Gemfile\.lock|"
+    r"packages\.lock\.json|mix\.lock)$"
+)
+
+
 DOC_PATH_RE = re.compile(
     # docs_src, docs_snippets and docs_examples are documentation by another name: fastapi keeps
     # its tutorials there, and a tutorial's published example secret is not a leak.
@@ -291,7 +298,7 @@ def _database_url_has_credentials(value: str) -> bool:
     return not any(word in lowered for word in PLACEHOLDER_WORDS)
 
 
-def _rule_extra_check(rule: Rule, value: str) -> bool:
+def _rule_extra_check(rule: Rule, value: str, path: str = "") -> bool:
     if rule.id == "generic-secret-assignment":
         # A quoted literal after the word "key" is usually a dictionary key, a
         # CSS class or an object field: { key: 'published' }, 'lunar_timing',
@@ -310,6 +317,12 @@ def _rule_extra_check(rule: Rule, value: str) -> bool:
             return False
         return True
     if rule.id == "credential-named-key":
+        # A lockfile is machine-generated and full of hashes under names that mention tokens and
+        # keys: twenty of this rule's twenty-seven findings on the FUXA tree were package-lock
+        # entries. Nothing in a lockfile is a committed credential - the packages are public by
+        # construction - so the path is the disqualifier, not the value.
+        if LOCKFILE_RE.search(path):
+            return False
         lowered = value.lower()
         if any(word in lowered for word in PLACEHOLDER_WORDS):
             return False
@@ -399,7 +412,7 @@ def scan_line(
             if suppressed is not None and is_published_example(rule, value):
                 suppressed.setdefault(hashlib.sha256(value.encode("utf-8", "replace")).hexdigest()[:12], rule.id)
                 continue
-            if not _rule_extra_check(rule, value):
+            if not _rule_extra_check(rule, value, path):
                 continue
 
             ent = shannon_entropy(value)

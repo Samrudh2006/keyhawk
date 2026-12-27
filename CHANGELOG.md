@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- A lockfile is not a place a credential is committed. The spelling rule produced 20 findings in
+  `client/package-lock.json` on the FUXA tree, where every value is a package hash under a name
+  that mentions tokens and keys; the rule now rejects lockfile paths by name (package-lock, yarn,
+  pnpm, poetry, Cargo, composer, go.sum, Gemfile, packages.lock, mix.lock), so the tree reads 10
+  findings rather than 27 and the secret-known entry still hits. The cost is stated where the
+  rejection lives: a credential committed inside a lockfile would not be reported by this rule.
+- The guard floor equals the number of guards that run, 15, so deleting a guard is a red build
+  rather than a quiet slide to the floor. Every guard is unconditional; none is skipped, so there
+  is nothing conditional for the floor to accommodate.
 - A credential named in any of the spellings configs use is reported: `JWT_SECRET` in a JSON or
   YAML file, `jwt-secret` in YAML, `config.apiSecret` in code, `api_key` in an env file. The name
   shape is matched rather than a word boundary on the credential word, which is why none of the
