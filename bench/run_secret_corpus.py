@@ -73,7 +73,15 @@ def main() -> int:
             report = scan(dest)
             findings = report.get("findings", [])
             paths = {f.get("path") for f in findings}
+            # The hit is the finding the source named, not just its file: a path alone would let a
+            # different line in the same file count as the credential being found.
             hit = entry["expected_path"] in paths
+            if hit and entry.get("expected_line"):
+                hit = any(f.get("path") == entry["expected_path"]
+                          and f.get("line") == entry["expected_line"] for f in findings)
+                if not hit:
+                    print("  note: %s has findings but none on line %s" %
+                          (entry["expected_path"], entry["expected_line"]), flush=True)
             coverage = report.get("coverage") or {}
             results.append({
                 "repo": entry["repo"],

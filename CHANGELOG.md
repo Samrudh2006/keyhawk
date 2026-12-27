@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- A fifth secret-known entry, and a miss that exposes a weak test rather than a weak rule: `Budibase`
+  at `v4.1.0` ships `INTERNAL_API_KEY=budibase` in `hosting/.env:14`, named by
+  GHSA-5fwm-m2ww-93vv, and keyhawk reports 63 findings on that tree - one of them in that same
+  file - but none on that line. The value is a product name of eight characters, and every
+  credential rule wants twelve characters or a digit.
+- The corpus hit test is line-accurate now. It counted the expected path and called the entry a hit
+  when any finding landed in the file, so the first Budibase run read as a hit off a different line
+  in `hosting/.env`. A hit is the finding the source named, and when the line is missed the runner
+  says so by name. The page reads 4 of the 5 entries.
 - A shipped default credential is reported, however short. `line/centraldogma` shipped
   `DEFAULT_SECRET = "ch4n3m3"` and keyhawk read it as a word, because every credential rule wanted
   twelve characters and this one is seven. `default-credential-constant` reads the name instead:
