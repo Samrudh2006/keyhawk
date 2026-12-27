@@ -254,6 +254,10 @@ PLACEHOLDER_PASSWORDS = {"password", "pass", "pwd", "secret", "passw0rd", "chang
 
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:[-_][a-z0-9]+)+$")
 WORD_RE = re.compile(r"^[A-Za-z][a-z]+$")
+# patient.home.vitalStatus. / anveshana.cases.v1: a dotted path, not a value.
+DOTTED_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)+\.?$")
+# val.council; / userPreferences.identityId: an expression that names a field.
+MEMBER_RE = re.compile(r"^[A-Za-z_$][\w$]*(?:\.[\w$]+)+;?$")
 # enableRegistration, autoApproveExperts: an identifier, not a value.
 CAMEL_RE = re.compile(r"^[a-z]+(?:[A-Z][a-z0-9]*)+$")
 
@@ -288,6 +292,12 @@ def _rule_extra_check(rule: Rule, value: str) -> bool:
         # 'av-feedback-hidden-until'. Those are slugs and words, not secrets, and
         # on real application code they were 95 of 111 findings.
         if SLUG_RE.match(value) or WORD_RE.match(value) or CAMEL_RE.match(value) or " " in value:
+            return False
+        # A dotted path, a field access, or a fragment that ends in _ or - is an
+        # identifier being built or read, not a literal a deployment leaks.
+        if DOTTED_RE.match(value) or MEMBER_RE.match(value):
+            return False
+        if len(value) <= 20 and value.endswith(("_", "-")):
             return False
         return True
     if rule.id == "generic-secret-env":

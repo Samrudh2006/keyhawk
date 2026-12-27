@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- An identifier is not a value. Three shapes in his trees were reported as assigned secrets:
+  `const KEY = 'anveshana.cases.v1'` (a dotted path), `'patient.home.vitalStatus.' + status` (a
+  prefix being built) and `key="launch_studio_"+...` (a fragment). The assignment rule now rejects a
+  dotted path, a field access, and a fragment that ends in _ or - when it is short enough to be a
+  fragment rather than a key - a 46-character publishable key that ends in _ is still reported, and
+  a test pins that. His 33 repositories: 21 findings to 18. The public corpus is unchanged at 15.
+  The same shape under the env rule (`targetCouncilKey = val.council`) is left for its own change,
+  because dropping it also takes a labelled public finding and that moves the published corpus.
 - A documented local default is not a credential, and the published corpus says so. fastapi's
   `docs_src` carries `postgresql+psycopg://postgres:postgres@localhost/db` twice; both were recorded
   as findings and both were hand-labelled "not a secret", which left the precision figure depending

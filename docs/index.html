@@ -289,7 +289,7 @@ HIGH      0.76  env-credential-assignment  .env:3            wJal...aTz8 (37 cha
         <td class="why">15 findings on 11,438 files: 10 are real credentials, 4 are not secrets at all, 1 is a false positive on a variable name. Every one is named below.</td>
         <td class="proof"><a href="https://github.com/Samrudh2006/keyhawk/blob/main/bench/RESULTS.md">bench/RESULTS.md</a></td></tr>
       <tr><td class="crit">It reports fewer false positives than other tools</td><td><span class="st nm">not measured</span></td>
-        <td class="why">The other scanners cannot be run in the environment this page was measured in, so neither side of that comparison is repeatable. It comes back when both sides run from a recorded run.</td>
+        <td class="why">They are not installed in the environment this page was measured in, and that is the whole obstacle: the harness (<span class="mono">bench/run_bench.py</span>) takes the same six repositories at recorded commits, so a run in an environment with gitleaks, trufflehog, detect-secrets and noseyparker installed - two Go binaries, two Python packages and network access to fetch them - would produce the file this table reads. Until that run exists, neither side is repeatable.</td>
         <td class="proof"><a href="https://github.com/Samrudh2006/keyhawk/blob/main/bench/RESULTS.md">bench/RESULTS.md</a></td></tr>
       <tr><td class="crit">It finds secrets it has no rule for</td><td><span class="st unmet">unmet</span></td>
         <td class="why">78 content rules and 10 file rules; a credential none of them matches is not reported.</td>

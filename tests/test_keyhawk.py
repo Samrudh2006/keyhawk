@@ -369,3 +369,34 @@ class TestDocumentedLocalDefault(unittest.TestCase):
     def test_a_real_password_on_localhost_is_still_reported(self):
         line = "conn = https://admin:" + "Sup3rS3cretPw" + "@localhost:5432/app"
         self.assertIn("generic-password-in-url", ids(line))
+
+
+class TestIdentifierValues(unittest.TestCase):
+    """A name being read is not a value being leaked.
+
+    His trees carry four shapes of this: `const KEY = 'anveshana.cases.v1'`,
+    `targetCouncilKey = val.council`, `'patient.home.vitalStatus.' + status` and
+    `key="launch_studio_"+...`.
+    """
+
+    def test_dotted_path_is_not_a_secret(self):
+        self.assertNotIn("generic-secret-assignment", ids("const KEY = 'anveshana.cases.v1';"))
+
+    def test_dotted_prefix_with_a_trailing_dot_is_not_a_secret(self):
+        self.assertNotIn("generic-secret-assignment", ids("const key = 'patient.home.vitalStatus.' + status;"))
+
+    def test_field_access_is_not_a_secret(self):
+        self.assertNotIn("generic-secret-assignment", ids('api_key = val.council;'))
+        self.assertNotIn("generic-secret-assignment", ids('secret_key = userPreferences.identityId;'))
+
+    def test_a_short_fragment_ending_in_an_underscore_is_not_a_secret(self):
+        self.assertNotIn("generic-secret-assignment", ids('val key="launch_studio_"+(initial?.id?:"new")'))
+
+    def test_a_long_key_that_ends_in_an_underscore_is_still_reported(self):
+        self.assertIn("generic-secret-assignment",
+                      ids("const KEY='sb_publishable_9GRTEFAqidSGxt5GY9dLKA_KsgAFBo_';"))
+
+    def test_a_real_value_in_the_same_shapes_is_still_reported(self):
+        self.assertIn("generic-secret-assignment", ids('api_key="Zx8Qw2Lp9Rt4Vb6N"'))
+        # the stronger env-credential rule takes this span; what matters is that it is reported
+        self.assertTrue(ids("API_TOKEN=Zx8Qw2Lp9Rt4Vb6Np3"))
