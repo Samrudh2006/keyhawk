@@ -35,7 +35,12 @@ Three things follow from that, and they are not negotiable:
    own results directory or a deliberately vulnerable training repository is unusable however
    good its source is: a hit cannot be attributed to the entry's credential rather than to the
    noise, and picking one out would be selecting by where keyhawk found something.
-5. **The source is quoted, not summarised into a claim.** Each entry states what the source
+5. **A finding on the entry has to be attributable to the credential the source named.** Two
+   candidates failed this after they were accepted as candidates: KeygraphHQ/shannon's tree is a
+   scanner's own benchmark output, and frangoteam/FUXA's spelling-rule findings were 20 lockfile
+   hashes before lockfiles were rejected. An entry whose findings cannot be told apart from noise
+   measures the noise. Check the tree before trusting the hit, not after.
+6. **The source is quoted, not summarised into a claim.** Each entry states what the source
    says was committed, in the source's own terms, and links it. An entry whose source cannot be
    re-read is removed rather than softened.
 
