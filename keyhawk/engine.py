@@ -185,7 +185,16 @@ def _valid_jwt(value: str) -> bool:
         return False
 
 
+PLACEHOLDER_WORDS = ("change", "your", "example", "sample", "placeholder", "replace",
+                     "insert", "dummy", "fake", "here", "xxxx", "todo")
+
+
 def _rule_extra_check(rule: Rule, value: str) -> bool:
+    if rule.id == "env-credential-assignment":
+        # The name is a credential, so the value is where the judgement has to be
+        # made: "change_this_super_secret_key" is an instruction, not a secret.
+        lowered = value.lower()
+        return not any(word in lowered for word in PLACEHOLDER_WORDS)
     if rule.id == "aws-access-key-id":
         return "EXAMPLE" not in value
     if rule.id == "generic-jwt":

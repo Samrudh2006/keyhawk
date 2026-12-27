@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- AWS detection works on the shape a .env file actually has. An env file with a full key
+  pair reported the key id and nothing else, because the secret-access-key rule required
+  quotes around the value and an env assignment has none; the pair that can actually sign
+  a request is now found bare, quoted, or as a JSON/TOML key. The key-id rule gained the
+  STS and legacy prefixes it was missing (ASCA, A3T0), and the prefilter that gates every
+  line before the rules run knew only AKIA and ASIA, so the other prefixes never reached a
+  rule at all. New `env-credential-assignment` rule: a whole-line UPPER_SNAKE assignment
+  whose name names a credential, so `DB_PASSWORD=...` is a HIGH finding while an identifier
+  in code (has_pending, Cardiology) cannot reach it, and placeholder values are rejected by
+  word. 77 content rules. Measured on his 31 repos: 129 findings before, 129 after, none
+  new, none lost.
 - The page's terminal block is now a run a reader can repeat, and a guard repeats it.
   It used to be a capture from a tree that was not in the repository, which made its six
   figures and its 3-file/6-finding bar uncheckable; `scripts/make_sample_tree.py` builds

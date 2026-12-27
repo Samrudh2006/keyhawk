@@ -54,7 +54,7 @@ RULES = [
     Rule(
         "aws-access-key-id",
         "AWS access key ID",
-        _r(r"\b((?:AKIA|ASIA|ABIA|ACCA|AGPA|AIDA|AIPA|ANPA|ANVA|AROA)[A-Z0-9]{16})\b"),
+        _r(r"\b((?:AKIA|ASIA|ABIA|ACCA|AGPA|AIDA|AIPA|ANPA|ANVA|AROA|ASCA|A3T[A-Z0-9])[A-Z0-9]{16})\b"),
         CRITICAL,
         0.93,
         note="20-character key ID with an AWS-issued prefix.",
@@ -62,18 +62,22 @@ RULES = [
     Rule(
         "aws-secret-access-key",
         "AWS secret access key",
-        _r(r"(?i)aws[^\n]{0,40}?(?:secret|private)[^\n]{0,40}?['\"]([A-Za-z0-9/+=]{40})['\"]"),
+        # Quoted or not: a .env file assigns it bare, which is where this rule
+        # used to miss the half of the pair that can actually sign a request.
+        _r(r"(?i)\b(?:aws[_-]?(?:secret|private)[_-]?(?:access[_-]?)?key|secret[_-]?access[_-]?key)\b"
+           r"['\"]?\s*[:=]\s*['\"]?([A-Za-z0-9/+=]{40})\b"),
         CRITICAL,
         0.88,
         entropy_min=4.0,
-        note="40-character base64 body assigned to an AWS secret.",
+        note="40-character base64 body assigned to an AWS secret access key.",
     ),
     Rule(
         "aws-session-token",
         "AWS session token",
-        _r(r"(?i)aws_session_token['\"]?\s*[:=]\s*['\"]?([A-Za-z0-9/+=]{100,})"),
+        _r(r"(?i)\baws[_-]?session[_-]?token\b\s*[:=]\s*['\"]?([A-Za-z0-9/+=]{100,})"),
         HIGH,
         0.8,
+        note="Session token that travels with temporary AWS credentials.",
     ),
     Rule(
         "gcp-api-key",
@@ -296,6 +300,21 @@ RULES = [
              "Context decides whether it is a real value or a placeholder.",
     ),
     Rule(
+        "env-credential-assignment",
+        "Credential in an environment file",
+        # A whole-line UPPER_SNAKE assignment whose name names a credential. The
+        # name is the anchor, so an identifier in code (has_pending, Cardiology)
+        # cannot reach it, and the value has to be a literal, not a reference.
+        _r(r"^[ \t]*(?:export[ \t]+)?([A-Z][A-Z0-9_]*(?:PASSWORD|PASSWD|PWD|SECRET|TOKEN|"
+           r"API_?KEY|ACCESS_KEY|PRIVATE_KEY|CREDENTIAL|AUTH)[A-Z0-9_]*)"
+           r"[ \t]*=[ \t]*[\"']?([^\s\"'#]{8,200})[\"']?[ \t]*$"),
+        HIGH,
+        0.72,
+        secret_group=2,
+        entropy_min=3.0,
+        note="An environment assignment whose name is a credential, with a literal value.",
+    ),
+    Rule(
         "generic-secret-env",
         "Secret-looking environment value",
         _r(r"(?i)^\s*(?:export\s+)?([A-Z0-9_]*(?:" + _KW.upper().replace("(?:", "(?:") + r")[A-Z0-9_]*)\s*=\s*([^\s#'\"]{12,120})\s*$"),
@@ -360,7 +379,8 @@ FILE_BY_ID = {r.id: r for r in FILE_RULES}
 # needs to run. It is intentionally looser than the rules themselves.
 PREFILTER = re.compile(
     r"(?i)(?:"
-    r"akia|asia|ghp_|gho_|ghs_|ghr_|github_pat_|glpat-|npm_|pypi-|sk_live_|sk_test_|"
+    r"akia|asia|abia|acca|agpa|aida|aipa|anpa|anva|aroa|asca|a3t|"
+    r"ghp_|gho_|ghs_|ghr_|github_pat_|glpat-|npm_|pypi-|sk_live_|sk_test_|"
     r"whsec_|xox[baprs]-|hooks\.slack|AIza|GOCSPX-|dop_v1_|hf_|r8_|gsk_|pplx-|sk-ant-|"
     r"sk-proj-|sk-svcacct-|sq0atp-|sq0csp-|SG\.|key-[0-9a-f]{32}|[0-9a-f]{32}-us[0-9]|"
     r"dckr_pat_|nfp_|glsa_|squ_|lin_api_|CFPAT-|figd_|shp(?:at|ca|pa|ss)_|secret_[A-Za-z0-9]{40}|"

@@ -55,6 +55,63 @@ class TestDetection(unittest.TestCase):
         self.assertEqual(ids(text), set())
 
 
+class TestAwsCredentials(unittest.TestCase):
+    """The pair that signs a request: the id names it, the secret uses it.
+
+    A .env file assigns both bare, and the secret rule used to require quotes, so
+    an env file with a full AWS key pair reported the id and nothing else.
+    """
+
+    SECRET = "wJalrXUtnFEMI/K7MDENG/bPxRfiCY9Q4aTz8kLm"
+
+    def test_every_current_key_id_prefix_fires(self):
+        for prefix in ("AKIA", "ASIA", "ABIA", "ACCA", "AGPA", "AIDA", "AIPA",
+                       "ANPA", "ANVA", "AROA", "ASCA", "A3T0"):
+            with self.subTest(prefix=prefix):
+                value = prefix + "QYLPMN5HHHFPZAM2"[-16:]
+                self.assertIn("aws-access-key-id", ids("AWS_ACCESS_KEY_ID=" + value))
+
+    def test_secret_access_key_fires_bare_in_an_env_file(self):
+        self.assertIn("aws-secret-access-key",
+                      ids("AWS_SECRET_ACCESS_KEY=" + self.SECRET))
+
+    def test_secret_access_key_fires_quoted_in_json(self):
+        self.assertIn("aws-secret-access-key",
+                      ids('{"aws_secret_access_key": "' + self.SECRET + '"}'))
+
+    def test_a_full_env_file_reports_both_halves(self):
+        text = ("AWS_ACCESS_KEY_ID=AKIA" + "QYLPMN5HHHFPZAM2\n"
+                "AWS_SECRET_ACCESS_KEY=" + self.SECRET + "\n"
+                "AWS_REGION=ap-south-1\n")
+        found = ids(text)
+        self.assertIn("aws-access-key-id", found)
+        self.assertIn("aws-secret-access-key", found)
+
+    def test_a_39_character_secret_is_not_an_aws_secret(self):
+        self.assertNotIn("aws-secret-access-key",
+                         ids("AWS_SECRET_ACCESS_KEY=" + self.SECRET[:-1]))
+
+
+class TestEnvCredentialRule(unittest.TestCase):
+    def test_password_line_fires(self):
+        self.assertIn("env-credential-assignment", ids("DB_PASSWORD=Sup3rS3cretPw"))
+
+    def test_placeholder_value_is_quiet(self):
+        for value in ("change_this_super_secret_key_please", "your_api_key_here",
+                      "replace_me_with_a_real_token"):
+            with self.subTest(value=value):
+                self.assertNotIn("env-credential-assignment",
+                                 ids("JWT_SECRET=" + value))
+
+    def test_a_reference_is_quiet(self):
+        self.assertNotIn("env-credential-assignment", ids("DB_PASSWORD=${DB_PASSWORD}"))
+
+    def test_identifier_names_are_quiet(self):
+        """The rule is anchored to an UPPER_SNAKE name, so code cannot reach it."""
+        text = 'has_pending = "yes"\nCardiology = "Cardiology"\npublication_status = "published"\n'
+        self.assertNotIn("env-credential-assignment", ids(text))
+
+
 class TestFalsePositiveControl(unittest.TestCase):
     def test_documented_aws_example_is_suppressed(self):
         self.assertEqual(ids("key = AKIAIOSFODNN7EXAMPLE"), set())

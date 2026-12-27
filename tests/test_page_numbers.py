@@ -47,8 +47,8 @@ class PageNumberTests(unittest.TestCase):
 
     def test_the_guard_fails_when_the_rule_counts_move(self):
         """The counts are imported from the package, so a typed one cannot pass."""
-        self.assertIn("76 content rules", self.page)
-        self.assert_fails(self.page.replace("76 content rules", "77 content rules", 1), "77")
+        self.assertIn("77 content rules", self.page)
+        self.assert_fails(self.page.replace("77 content rules", "78 content rules", 1), "78")
 
     def test_the_guard_fails_on_a_number_no_committed_file_produces(self):
         self.assert_fails(self.page.replace("the one number", "the one number 412", 1), "412")
@@ -70,7 +70,7 @@ class PageNumberTests(unittest.TestCase):
         self.assert_fails(self.page.replace("a run you can repeat", "a real run", 1), "real run")
 
     def test_the_guard_fails_when_a_terminal_line_is_dropped(self):
-        self.assert_fails(self.page.replace("MEDIUM    0.49  generic-secret-env", "MEDIUM    0.49  env-rule", 1),
+        self.assert_fails(self.page.replace("env-credential-assignment", "env-rule", 1),
                           "where the run says")
 
 if __name__ == "__main__":

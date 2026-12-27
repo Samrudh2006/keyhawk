@@ -210,7 +210,7 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
 <a class="sys-skip" href="#main">Skip to content</a>
 <main id="main">
 <section class="hero"><div class="sys-wrap">
-  <p class="sys-kicker">secret scanning &middot; 76 content rules &middot; 10 file rules &middot; no network</p>
+  <p class="sys-kicker">secret scanning &middot; 77 content rules &middot; 10 file rules &middot; no network</p>
   <h1>Find the leak. <em>Publish the error rate.</em></h1>
   <p class="sys-lede lede">Point it at a repository, a directory or a paste. keyhawk reports leaked credentials with a
   confidence score, then tells you how often that score was wrong on real code. Everyone ships a pattern list.
@@ -229,16 +229,16 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
   <div class="term sys-glow sys-glow--edge">
     <div class="bar"><span>keyhawk scan ./sample &middot; a run you can repeat</span><span>3 files &middot; 6 findings</span></div>
     <pre class="wide-only"><span class="c">$ python3 scripts/make_sample_tree.py &amp;&amp; python3 -m keyhawk scan /tmp/kwsample</span>
-SEVERITY  CONF  RULE                LOCATION          VALUE
---------  ----  ------------------  ----------------  ----------------------
-CRITICAL  0.97  private-key-block   src/deploy.pem:1  ----...---- (31 chars)
-CRITICAL  0.93  aws-access-key-id   .env:2            AKIA...ZAM2 (20 chars)
-CRITICAL  0.85  database-url        .env:4            post.../app (49 chars)
-CRITICAL  0.85  private-key-file    src/deploy.pem    depl....pem (10 chars)
-HIGH      0.80  env-file            .env              .***
-MEDIUM    0.49  generic-secret-env  .env:3            wJal...aTz8 (37 chars)
+SEVERITY  CONF  RULE                       LOCATION          VALUE
+--------  ----  -------------------------  ----------------  ----------------------
+CRITICAL  0.97  private-key-block          src/deploy.pem:1  ----...---- (31 chars)
+CRITICAL  0.93  aws-access-key-id          .env:2            AKIA...ZAM2 (20 chars)
+CRITICAL  0.85  database-url               .env:4            post.../app (49 chars)
+CRITICAL  0.85  private-key-file           src/deploy.pem    depl....pem (10 chars)
+HIGH      0.80  env-file                   .env              .***
+HIGH      0.76  env-credential-assignment  .env:3            wJal...aTz8 (37 chars)
 
-<span class="g">6 findings in 2 files (4 critical, 1 high, 1 medium)</span>
+<span class="g">6 findings in 2 files (4 critical, 2 high)</span>
 <span class="d">values redacted by default - nothing leaves the machine</span></pre>
     <p class="caveat"><b>A tree of three files, built by a script in this repository.</b> A committed <code>.env</code> and a
     key under <code>src/</code>, written by <code>scripts/make_sample_tree.py</code>, so the two commands above reproduce the
@@ -264,7 +264,7 @@ MEDIUM    0.49  generic-secret-env  .env:3            wJal...aTz8 (37 chars)
     <li class="beat"><p>But a finding is not yet a secret.</p></li>
     <li><div><h3>Hand-judged hits</h3><p>every finding carries a verdict and the reason it got one.</p></div><div class="proof">bench/labels.json &middot; 17 findings</div></li>
     <li><div><h3>Same corpus, three tools</h3><p>the six repos are scanned by the scanners you already run.</p></div><div class="proof">bench/results/comparison-2026-12-26.json</div></li>
-    <li><div><h3>Rule count, and the gap</h3><p>76 content rules and 10 file rules; what none of them matches is not reported.</p></div><div class="proof">keyhawk/rules.py</div></li>
+    <li><div><h3>Rule count, and the gap</h3><p>77 content rules and 10 file rules; what none of them matches is not reported.</p></div><div class="proof">keyhawk/rules.py</div></li>
     <li><div><h3>Verification is opt-in, and it is a canary</h3><p>the only secret that ever leaves is a value you planted yourself, sent to one endpoint you name; everything else is reported unverified with the reason, so a leaked key is never used to prove it still works.</p></div><div class="proof">tests/test_canary.py</div></li>
     <li class="beat"><p>Now the number it will not print.</p></li>
     <li><div><h3>No recall number</h3><p>a secret no tool found is invisible to this method, so none is published.</p></div><div class="proof">bench/RESULTS.md</div></li>
@@ -290,7 +290,7 @@ MEDIUM    0.49  generic-secret-env  .env:3            wJal...aTz8 (37 chars)
         <td class="why">The other scanners cannot be run in the environment this page was measured in, so neither side of that comparison is repeatable. It comes back when both sides run from a recorded run.</td>
         <td class="proof"><a href="https://github.com/Samrudh2006/keyhawk/blob/main/bench/RESULTS.md">bench/RESULTS.md</a></td></tr>
       <tr><td class="crit">It finds secrets it has no rule for</td><td><span class="st unmet">unmet</span></td>
-        <td class="why">76 content rules and 10 file rules; a credential none of them matches is not reported.</td>
+        <td class="why">77 content rules and 10 file rules; a credential none of them matches is not reported.</td>
         <td class="proof"><a href="https://github.com/Samrudh2006/keyhawk/blob/main/keyhawk/rules.py">keyhawk/rules.py</a></td></tr>
       <tr><td class="crit">It says whether a credential is still live</td><td><span class="st unmet">unmet</span></td>
         <td class="why">No network calls at all, by design. A key that was rotated still reads as a finding.</td>
@@ -417,7 +417,7 @@ MEDIUM    0.49  generic-secret-env  .env:3            wJal...aTz8 (37 chars)
       <p class="head">keyhawk</p>
       <ul>
         <li>never calls out, so it cannot say whether a credential is still valid</li>
-        <li>76 content rules and 10 file rules, one commit each in the corpus</li>
+        <li>77 content rules and 10 file rules, one commit each in the corpus</li>
         <li>eight findings, six repositories</li>
         <li>publishes the confidence score and the false positives behind it, by name</li>
       </ul>
@@ -458,7 +458,7 @@ keyhawk scan .</pre>
   </div>
   <p class="lede" style="max-width:66ch;margin-top:var(--sp-5)"><b>What it does not do:</b> keyhawk is not an active
   defence and it does not verify. It makes no network calls, so a key that was rotated last week still reads as a finding,
-  and a secret that none of its 86 rules match is not reported at all. There is no daemon, no dashboard and no alerting:
+  and a secret that none of its 87 rules match is not reported at all. There is no daemon, no dashboard and no alerting:
   it runs where you run it and exits.</p>
   <table class="bench" data-mo="rows" style="margin-top:var(--sp-6)">
     <thead><tr><th>command</th><th>what it does</th></tr></thead>
@@ -475,7 +475,7 @@ keyhawk scan .</pre>
   <h2 class="sys-h2">One release, so one entry.</h2>
   <ul class="sys-log">
     <li><span class="d">2026-12-24</span><span class="tag">released</span>
-      <span>1.0.0: 76 content rules and 10 file rules, confidence scoring, git history and stdin inputs, table, JSON, SARIF,
+      <span>1.0.0: 77 content rules and 10 file rules, confidence scoring, git history and stdin inputs, table, JSON, SARIF,
       Markdown and CSV output, baseline suppression, and the 11,428-file measurement that this page quotes.</span></li>
   </ul>
   <p class="note">CHANGELOG.md carries one version. When there is a second, it appears here with its own date; nothing is
