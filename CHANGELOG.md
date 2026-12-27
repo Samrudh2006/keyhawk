@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- A fourth secret-known entry, and a miss that names a real limit: `line/centraldogma` at tag
+  `centraldogma-0.83.0` carries `private static final String DEFAULT_SECRET = "ch4n3m3";` in
+  `ZooKeeperReplicationConfig.java:53`, named by GHSA-2j95-gqxf-v3vg, and keyhawk does not report
+  it. The value is seven characters; every rule that reads a credential name requires at least
+  twelve, because a short literal is far more often a word than a key, and this one is leetspeak for
+  "change me", which is exactly what the placeholder filter is built to keep quiet - while being a
+  real secret in the shipped default. The page reads 3 of the 4 entries, which is the honest number.
 - A third secret-known entry, and a hit: `aelassas/wexflow` at tag `v10.2` ships a literal
   `JwtSecret` in `appsettings.json` that GHSA-mr7r-4p97-52m2 names, and `credential-named-key`
   reports it - the rule that reads a camelCase credential name in a JSON file, which is the same
