@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- "No network" was one word too strong. `keyhawk/verify.py` can send a request - that is what
+  `--verify-canary` is - so "there is no network code in it" was false as written, and the page said
+  "no network" in the kicker and "makes no network calls at all" beside the console. The precise claim
+  is the one the code supports: the scanning path has no network code, the canary check is asked for by
+  name and sends exactly one request to an endpoint the user names, and the console does not ship the
+  module that can send it. All three places say that now.
 - An arrow in a string is code being described, not a secret being stored. Brahma carries
   `// key: "causeNode->effectNode"`, which the assignment rule read as an assigned secret; a value
   containing `->` or `=>` is rejected now. His 33 repositories: 15 findings to 14, and Brahma scans

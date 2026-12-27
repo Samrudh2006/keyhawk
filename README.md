@@ -88,8 +88,9 @@ MEDIUM    0.49  generic-secret-env  .env:2            wJal...Q4aT (40 chars)
 6 findings in 2 files (4 critical, 1 high, 1 medium)
 ```
 
-Values are redacted in every output format unless you pass `--show-secrets`. The tool never sends a secret
-anywhere: there is no network code in it.
+Values are redacted in every output format unless you pass `--show-secrets`. The scanning path has no network
+code in it, so a scan cannot send a secret anywhere. The one exception is asked for by name: `--verify-canary`
+sends exactly one request, to an endpoint you name, and only with a value you planted for the purpose.
 
 The terminal block on the page is a run of a three-file tree that `scripts/make_sample_tree.py` builds in the checkout, and `scripts/check_page.py` re-runs that scan and fails on any drift in the block, so it is reproducible rather than captured.
 

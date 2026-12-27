@@ -219,7 +219,7 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
     <a class="sys-btn" href="#install">Install in one line</a>
     <a class="sys-btn sys-btn--secondary" href="https://github.com/Samrudh2006/keyhawk">Read the source</a>
   </div>
-  <p class="note" style="margin:10px 0 0;font-size:13px;line-height:1.55;opacity:.8">Use now opens a console that runs the scanner on the file you paste or drop, in this tab: the findings, the confidence and the summary are computed from your input, and nothing leaves the page. The console fetches the Python runtime from a CDN on first load (about 10 MB, then cached); the scanner itself makes no network calls at all, which is why it can run in the tab.</p>
+  <p class="note" style="margin:10px 0 0;font-size:13px;line-height:1.55;opacity:.8">Use now opens a console that runs the scanner on the file you paste or drop, in this tab: the findings, the confidence and the summary are computed from your input, and nothing leaves the page. The console fetches the Python runtime from a CDN on first load (about 10 MB, then cached); the engine it runs has no network code at all - the one module that can send a request, the canary check, is not shipped to the browser - which is why it can run in the tab.</p>
   <div class="rail2">
     <div><b data-count>11,438</b><span>files scanned</span></div>
     <div><b data-count>14</b><span>findings, 10 real</span></div>
@@ -486,7 +486,7 @@ keyhawk scan .</pre>
     </div>
   </div>
   <p class="lede" style="max-width:66ch;margin-top:var(--sp-5)"><b>What it does not do:</b> keyhawk is not an active
-  defence and it does not verify. It makes no network calls, so a key that was rotated last week still reads as a finding,
+  defence and it does not verify. It makes no network calls on the scanning path - the canary check above is the one you ask for by name - so a key that was rotated last week still reads as a finding,
   and a secret that none of its 88 rules match is not reported at all. There is no daemon, no dashboard and no alerting:
   it runs where you run it and exits.</p>
   <table class="bench" data-mo="rows" style="margin-top:var(--sp-6)">
