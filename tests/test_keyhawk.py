@@ -262,6 +262,23 @@ class TestFalsePositiveControl(unittest.TestCase):
         self.assertIn("credential-named-key",
                       ids('var authToken = "kR8vQ2mX7pL4nT9zB6wJ3sY1";'))
 
+    # A shipped default is a credential when nobody overrides it, however short the value is.
+    def test_a_shipped_default_credential_is_reported(self):
+        hits = [f for f in scan_text('    private static final String DEFAULT_SECRET = "ch4n3m3";',
+                                     path="ZooKeeperReplicationConfig.java")
+                if f.rule_id == "default-credential-constant"]
+        self.assertEqual(len(hits), 1, "the centraldogma default secret was not reported")
+
+    def test_a_default_that_is_an_instruction_is_quiet(self):
+        for text in ('DEFAULT_PASSWORD = "changeme"', 'DEFAULT_TOKEN = "your-token-here"',
+                     'default_password: "secret"', 'DEFAULT_SECRET = "password"'):
+            self.assertNotIn("default-credential-constant", ids(text), text)
+
+    def test_a_generated_default_is_reported(self):
+        for text in ('DEFAULT_KEY = "b7a3c04f10e84c3f95a3f3497bda8e32"',
+                     'FALLBACK_SIGNING_KEY = "abc123def456"'):
+            self.assertIn("default-credential-constant", ids(text), text)
+
     def test_only_the_query_string_rule_declares_the_exemption(self):
         from keyhawk.rules import RULES
         self.assertEqual([r.id for r in RULES if r.doc_exempt], ["query-string-credential"])

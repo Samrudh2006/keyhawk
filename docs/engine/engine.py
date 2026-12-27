@@ -321,6 +321,13 @@ def _rule_extra_check(rule: Rule, value: str, path: str = "") -> bool:
         if "->" in value or "=>" in value:
             return False
         return True
+    if rule.id == "default-credential-constant":
+        lowered = value.lower()
+        if any(word in lowered for word in PLACEHOLDER_WORDS):
+            return False
+        # A default that is a word is an instruction to change it; one with a digit, or one long
+        # enough to be generated, is a value somebody may be running on.
+        return any(ch.isdigit() for ch in value) or len(value) >= 12
     if rule.id == "credential-named-key":
         # A value that is itself an environment variable's name is a reference, not a value:
         # TOKEN_VAR = "PHISHSCOPE_INGEST_TOKEN" names the variable the token will come from.

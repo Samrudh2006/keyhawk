@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- A shipped default credential is reported, however short. `line/centraldogma` shipped
+  `DEFAULT_SECRET = "ch4n3m3"` and keyhawk read it as a word, because every credential rule wanted
+  twelve characters and this one is seven. `default-credential-constant` reads the name instead:
+  DEFAULT, FALLBACK, SHIPPED or BUILTIN followed by a credential word, with a value that carries a
+  digit or is long enough to be generated, and an instruction such as `changeme` or `your-token-here`
+  still quiet. Precision on the ten-repository corpus is unchanged at 18 findings, and the
+  secret-known corpus goes from 3 of 4 to 4 of 4. 83 content rules, 93 in total.
 - A fourth secret-known entry, and a miss that names a real limit: `line/centraldogma` at tag
   `centraldogma-0.83.0` carries `private static final String DEFAULT_SECRET = "ch4n3m3";` in
   `ZooKeeperReplicationConfig.java:53`, named by GHSA-2j95-gqxf-v3vg, and keyhawk does not report

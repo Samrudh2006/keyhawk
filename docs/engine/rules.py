@@ -317,6 +317,20 @@ RULES = [
              "Context decides whether it is a real value or a placeholder.",
     ),
     Rule(
+        "default-credential-constant",
+        "Shipped default credential",
+        # A default that ships in the source is a credential whenever nobody overrides it, and the
+        # value is often short because it is meant to be typed: ZooKeeperReplicationConfig shipped
+        # "ch4n3m3", leetspeak for "change me", and every length rule reads that as a word.
+        _r(r"(?i)\b(?:DEFAULT|FALLBACK|SHIPPED|BUILTIN)[_\- ]?(?:SECRET|PASSWORD|PASSWD|TOKEN|"
+           r"KEY|CREDENTIAL|SIGNING_KEY)\b\s*[:=]\s*[\"']([^\"'\s]{6,120})[\"']"),
+        MEDIUM,
+        0.55,
+        secret_group=1,
+        note="A default credential constant shipped in the source. If nothing overrides it, it is "
+             "the credential, however short it is.",
+    ),
+    Rule(
         "credential-named-key",
         "Credential under any spelling of its name",
         # Configs name the same thing four ways: JWT_SECRET in a JSON or YAML file, jwt-secret in
@@ -479,6 +493,7 @@ PREFILTER = re.compile(
     r"|accessToken|refreshToken|apiKey|apiToken|clientSecret|privateKey|signingKey|signingSecret"
     r"|sessionSecret|encryptionKey|encryptionSecret)['\"]?\s*[:=]|"
     # any name that ends in a credential word, in any of the spellings a config uses
+    r"|(?:DEFAULT|FALLBACK|SHIPPED|BUILTIN)[_\- ]?(?:SECRET|PASSWORD|PASSWD|TOKEN|KEY|CREDENTIAL|SIGNING_KEY)[\"']?\s*[:=]"
     r"|[A-Za-z0-9_.\-]*(?:secret|token|apikey|api[_-]key|access[_-]?key|private[_-]?key|password|passwd|pwd|credential)[A-Za-z0-9_.\-]*['\"]?\s*[:=]|"
     r"['\"][A-Za-z0-9+/=_\-]{20,}['\"]"
     r")"
