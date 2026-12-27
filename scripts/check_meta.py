@@ -30,6 +30,8 @@ ARTEFACTS = [
     ("docs/engine/engine.py", ["scripts/check_console.py"]),
     ("bench/results/public.json", ["scripts/check_page.py"]),
     ("bench/results/removal-2026-12-27.json", ["scripts/check_page.py"]),
+    ("docs/console.html", ["scripts/check_console.py"]),
+    ("bench/results/repo-facts.json", ["scripts/check_page.py"]),
 ]
 
 
