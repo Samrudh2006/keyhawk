@@ -248,6 +248,20 @@ class TestFalsePositiveControl(unittest.TestCase):
             self.assertNotIn("fused-credential-assignment",
                              ids("const jwtSecret = '%s';" % value), value)
 
+    # Two shapes that are references rather than values, both found on the user's own code:
+    # a token that names the environment variable it comes from, and a token prefix.
+    def test_a_value_that_names_an_environment_variable_is_quiet(self):
+        for text in ('TOKEN_VAR = "PHISHSCOPE_INGEST_TOKEN"',
+                     'const KEY_NAME = "STRIPE_SECRET_KEY";',
+                     '  "password_var": "APP_DB_PASSWORD",'):
+            self.assertNotIn("credential-named-key", ids(text), text)
+
+    def test_a_prefix_is_quiet_and_the_finished_value_is_not(self):
+        self.assertNotIn("credential-named-key",
+                         ids('var AUTH_TOKEN_PREFIX = "base64url.bearer.phx.";'))
+        self.assertIn("credential-named-key",
+                      ids('var authToken = "kR8vQ2mX7pL4nT9zB6wJ3sY1";'))
+
     def test_only_the_query_string_rule_declares_the_exemption(self):
         from keyhawk.rules import RULES
         self.assertEqual([r.id for r in RULES if r.doc_exempt], ["query-string-credential"])

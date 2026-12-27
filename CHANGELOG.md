@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Two shapes the spelling rule read as credentials are references, both found by scanning the
+  user's own repositories with the wider rule surface: `TOKEN_VAR = "PHISHSCOPE_INGEST_TOKEN"`
+  names the environment variable the token comes from, and
+  `AUTH_TOKEN_PREFIX = "base64url.bearer.phx."` is a fragment being assembled. A value that is
+  itself an UPPER_SNAKE credential name, and a value that ends in a separator, are now quiet, each
+  with a recall guard beside it - the finished token under the same name is still reported.
+  Precision on the ten-repository corpus is unchanged at 18 findings.
 - A lockfile is not a place a credential is committed. The spelling rule produced 20 findings in
   `client/package-lock.json` on the FUXA tree, where every value is a package hash under a name
   that mentions tokens and keys; the rule now rejects lockfile paths by name (package-lock, yarn,

@@ -59,6 +59,11 @@ SOFT_CONTEXT_RE = re.compile(
     r"documentation|docs?|tutorial|snippet|illustration|notreal|redacted|sanitized)\b"
 )
 
+# A name in UPPER_SNAKE that reads as a credential: the value of an assignment like
+# TOKEN_VAR = "PHISHSCOPE_INGEST_TOKEN" is where the credential will come from, not a credential.
+ENV_NAME_RE = re.compile(r"^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*_(?:TOKEN|KEY|SECRET|PASSWORD|PASSWD|CREDENTIAL)$")
+
+
 LOCKFILE_RE = re.compile(
     r"(?i)(?:^|/)(?:package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|"
     r"poetry\.lock|Pipfile\.lock|Cargo\.lock|composer\.lock|go\.sum|Gemfile\.lock|"
@@ -317,6 +322,14 @@ def _rule_extra_check(rule: Rule, value: str, path: str = "") -> bool:
             return False
         return True
     if rule.id == "credential-named-key":
+        # A value that is itself an environment variable's name is a reference, not a value:
+        # TOKEN_VAR = "PHISHSCOPE_INGEST_TOKEN" names the variable the token will come from.
+        if ENV_NAME_RE.match(value):
+            return False
+        # A fragment that ends in a separator is a prefix being assembled, not a key:
+        # AUTH_TOKEN_PREFIX = "base64url.bearer.phx." is the start of a token, not one.
+        if value.endswith((".", "-", "_", "/", ":")):
+            return False
         # A lockfile is machine-generated and full of hashes under names that mention tokens and
         # keys: twenty of this rule's twenty-seven findings on the FUXA tree were package-lock
         # entries. Nothing in a lockfile is a committed credential - the packages are public by
