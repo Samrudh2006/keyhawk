@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- `scripts/check_worktree_matches_index.py`: git's stat cache can answer "unmodified" for a file
+  whose content changed, so `git add -A` leaves the edit out and the commit describes a change it
+  does not contain. The guard hashes every tracked file and compares it with the blob the index
+  holds, skips the paths git already calls dirty, and fails only on the case that hides: a file git
+  calls clean whose content is not the blob. Proven by making a file assume-unchanged, editing it
+  and watching the guard name it and exit 1; the suite now runs 15 guards.
 - A credential named in camelCase is reported. `frangoteam/FUXA` at `v1.2.11` carries the fallback
   JWT signing secret CVE-2025-69971 names, `var secretCode = 'frangoteam751';`, and keyhawk
   reported seven findings on that tree without this one: a word boundary before "secret" never
