@@ -31,7 +31,11 @@ FORBIDDEN = ["8 of 8", "4 of 11", "15 of 16", "1,500-file", "eight findings on 1
              "0 false positives", "zero false positives",
              # The console block is a capture from a tree that is not committed, so the
              # page must not call it a run a reader could repeat.
-             "real run"]
+             "real run",
+             # The absolute network claim, in the forms it took before verify.py was
+             # noticed: true of the scanning path, false of the package.
+             "no config file and no network call", "no network calls at all", "never calls out",
+             "there is no network code in it"]
 # A tool name may appear only where the page describes that tool, never beside a
 # number attributed to it.
 TOOLS = ["gitleaks", "trufflehog", "detect-secrets", "noseyparker"]

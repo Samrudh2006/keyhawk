@@ -445,7 +445,7 @@ HIGH      0.76  env-credential-assignment  .env:3            wJal...aTz8 (37 cha
     <div class="col us">
       <p class="head">keyhawk</p>
       <ul>
-        <li>never calls out, so it cannot say whether a credential is still valid</li>
+        <li>does not call out on the scanning path, so it cannot say whether a credential is still valid</li>
         <li>78 content rules and 10 file rules, one commit each in the corpus</li>
         <li>14 findings, six repositories</li>
         <li>publishes the confidence score and the false positives behind it, by name</li>
@@ -465,7 +465,7 @@ HIGH      0.76  env-credential-assignment  .env:3            wJal...aTz8 (37 cha
           <tr><td class="k">windows (cmd, powershell)</td><td>Python 3.8 or newer, nothing compiled, no admin rights</td></tr>
           <tr><td class="k">linux, including kali</td><td>Python 3.8 or newer; pip from the system packages is enough</td></tr>
           <tr><td class="k">termux (android)</td><td>Python from <span class="mono">pkg install python</span>; the install line is the same</td></tr>
-          <tr><td class="k">docker, zeek, a database</td><td>not required. There is no service, no config file and no network call</td></tr>
+          <tr><td class="k">docker, zeek, a database</td><td>not required. There is no service and no config file, and no network call on the scanning path</td></tr>
         </tbody>
       </table>
     </div>

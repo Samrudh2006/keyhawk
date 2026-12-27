@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Two more absolute claims about the network, found by reading for absolutes rather than for
+  numbers: "never calls out, so it cannot say whether a credential is still valid" and "there is no
+  service, no config file and no network call". Both are true of the scanning path and false of the
+  package, which can send one request when `--verify-canary` is asked for. Both now say "on the
+  scanning path", and `scripts/check_page.py` forbids the old forms so the absolute cannot come back.
 - Three holes a long session finds, closed together. The commit-identity guard read a 50-commit
   window, which is exactly the window that hides the commits a misconfigured identity writes first;
   it now reads the whole history (82 commits today) and says how many it read. `check_all.py` prints
