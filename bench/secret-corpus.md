@@ -79,3 +79,13 @@ the query-string rule sets, with the reason at the point of the exemption - a no
 not documentation of a credential - and a recall guard beside it, a real secret in a genuine
 documentation path that must still stay under the threshold, so the exemption cannot be copied
 into a hole for every rule.
+
+## Entries that were rejected, and why
+
+A source naming a repository is not proof that the tree carries a credential. Each candidate is
+opened before it becomes an entry, and a candidate whose tree does not hold what the source says
+is recorded here rather than quietly dropped, so the next person does not re-do the check.
+
+| repository | source | what the source says | what the tree holds |
+| --- | --- | --- | --- |
+| `openises/tickets` | CVE-2026-48242 / GHSA-5HXH-6MG6-F5MH, 2026-05-21: https://github.com/advisories/GHSA-5HXH-6MG6-F5MH | hardcoded MySQL connection credentials (host, username, password, database name) in `import_mdb.php`, fixed in v3.44.2 | host `localhost`, user `tickets`, an empty password, database `tickets_320`. That is configuration with no credential in it, at `v3.44.1`, at the commit the advisory names, and in every revision of the file across 200 commits. Nothing for a secret scanner to find, so there is no measurement to record. |
