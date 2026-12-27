@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- A third secret-known entry, and a hit: `aelassas/wexflow` at tag `v10.2` ships a literal
+  `JwtSecret` in `appsettings.json` that GHSA-mr7r-4p97-52m2 names, and `credential-named-key`
+  reports it - the rule that reads a camelCase credential name in a JSON file, which is the same
+  shape as the FUXA signing secret it was written for. The page reads 3 of the 3 entries, from
+  `bench/results/secret-corpus.json`.
 - `bench/run_own_repos.py` and `bench/results/own-repos-2026-12-28.json`: the rules added today
   measured against the user's own repositories, so "what the new rules find in his code" is a
   committed, re-runnable number rather than a claim in a message. 32 repositories, 3,794 files,
