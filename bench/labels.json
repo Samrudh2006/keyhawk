@@ -31,6 +31,16 @@
       "reason": "a doctest example string: token = 'variable|default:\"Default value\"|date:\"Y-m-d\"'",
       "short": "not a secret: doctest example string"
     },
+    "encode__httpx/httpx/_urls.py": {
+      "label": "not-a-secret",
+      "reason": "a docstring example that breaks a URL into its parts; the password field literally reads a%20secret",
+      "short": "not a secret"
+    },
+    "encode__httpx/tests/fixtures/.netrc": {
+      "label": "not-a-secret",
+      "reason": "a test fixture with example values: machine netrcexample.org, login example-username, password example-password",
+      "short": "not a secret"
+    },
     "pallets__flask/tests/test_apps/.env": {
       "label": "known-real",
       "reason": "a committed environment file with live-looking values; one of the findings the corpus is known for",

@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, "docs", "index.html")
 RESULTS = os.path.join(ROOT, "bench", "results", "public.json")
 COVERAGE = os.path.join(ROOT, "bench", "results", "coverage-2026-12-27.json")
-COVERAGE_PUBLIC = os.path.join(ROOT, "bench", "results", "coverage-public-2026-12-27.json")
+COVERAGE_PUBLIC = os.path.join(ROOT, "bench", "results", "coverage-public-2026-12-28.json")
 REMOVAL = os.path.join(ROOT, "bench", "results", "removal-2026-12-27.json")
 FACTS = os.path.join(ROOT, "bench", "results", "repo-facts.json")
 
@@ -84,6 +84,11 @@ def word_numbers() -> dict:
             if 0 < value < 10:
                 words["%s-%s" % (tens, one)] = base + value
     return words
+
+
+def word_of(n: int) -> str:
+    """The word for a small number, so a claim written in words can be pinned as itself."""
+    return next((w for w, v in word_numbers().items() if v == n and "-" not in w), str(n))
 
 
 NUMBER_WORD_RE = re.compile(
@@ -202,6 +207,9 @@ def main(argv: list[str] | None = None) -> int:
             failures.append("page does not carry the removal scenario %r" % scenario["scenario"])
     coverage = json.load(open(COVERAGE, encoding="utf-8"))["totals"]
     public = json.load(open(COVERAGE_PUBLIC, encoding="utf-8"))["totals"]
+    checks += 1
+    if f"On the {word_of(len(json.load(open(COVERAGE_PUBLIC, encoding='utf-8'))['repos']))} public repositories" not in page:
+        failures.append("page does not say how many public repositories the coverage run covered, in words")
     for phrase, what in ((f"{public['files']:,} files considered", "public files considered"),
                          (f"{public['read']:,} read", "public files read"),
                          (f"{public['skipped_total']:,} skipped", "public files skipped"),
@@ -225,6 +233,19 @@ def main(argv: list[str] | None = None) -> int:
         checks += 1
         if text not in page:
             failures.append(f"page is missing {text!r} ({why})")
+
+    # The same two claims written as words. A number word is only caught by the digit
+    # scan above when no committed file happens to contain that digit, and "eighteen
+    # findings" passed that way once. The sentence is pinned here as the claim it is.
+    for text, why in ((f"{word_of(totals['findings']).capitalize()} findings is a small sample",
+                       "the limits section names the sample size in words"),
+                      (f"The corpus is {word_of(totals['repos'])} public repositories at one commit each",
+                       "the limits section names the corpus size in words"),
+                      (f"{totals['findings']} findings, {word_of(totals['repos'])} repositories",
+                       "the comparison names the run's findings and corpus size")):
+        checks += 1
+        if text not in page:
+            failures.append(f"page does not state {text!r} ({why})")
 
     # The total is made of a breakdown, and the page states it: the counts it prints
     # must be the counts the run file's judged field produces.

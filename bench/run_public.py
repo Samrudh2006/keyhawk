@@ -23,7 +23,10 @@ import sys
 import tempfile
 
 REPOS = ["pallets/flask", "psf/requests", "expressjs/express", "axios/axios",
-         "tiangolo/fastapi", "django/django"]
+         "tiangolo/fastapi", "django/django",
+         # added 2026-12-28: four more maintained public repositories, chosen for being
+         # widely used application code rather than for what the scanner found in them
+         "encode/httpx", "pallets/click", "psf/black", "encode/starlette"]
 
 
 def sh(cmd, cwd=None, timeout=1800):
@@ -90,8 +93,13 @@ def main() -> int:
                 result["repos"].append({"repo": name, "error": clone.stderr.strip()[-300:]})
                 continue
             commit = sh(["git", "rev-parse", "HEAD"], cwd=dest).stdout.strip()
-            files = [os.path.join(dp, f) for dp, _, fs in os.walk(dest) for f in fs
-                     if ".git" not in dp]
+            # Count with the scanner's own walker, so the "files" figure here is the same
+            # number bench/run_coverage.py reports for the same tree. An os.walk with a
+            # substring filter on ".git" silently dropped every .github directory and kept
+            # files the scanner never opens, and the page then carried two different counts.
+            sys.path.insert(0, HERE)
+            from keyhawk.engine import walk_files
+            files = [rel for rel, _full, _reason in walk_files(dest, None, 2_000_000)]
             findings = keyhawk_findings(dest)
             apply_labels(findings, labels.get("labels", {}), labels.get("unlabelled_reason", ""))
             result["repos"].append({

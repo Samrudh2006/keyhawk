@@ -32,7 +32,7 @@ class DocsNumberTests(unittest.TestCase):
         return self.guard.check_section(text, self.accounted, self.allowed, "README")
 
     def test_the_real_figures_pass(self):
-        self.assertEqual(self.failures("14 findings on 11,438 files, 10 are real"), [])
+        self.assertEqual(self.failures("16 findings on 12,590 files, 10 are real"), [])
 
     def test_a_digit_that_no_file_produces_fails(self):
         self.assertTrue(self.failures("16 findings on 11,438 files"))

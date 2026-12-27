@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/Samrudh2006/keyhawk/main/docs/img/keyhawk-header.svg" alt="keyhawk: 10 real secrets found and 1 false positive across 11,438 files from six real repositories" width="940">
+  <img src="https://raw.githubusercontent.com/Samrudh2006/keyhawk/main/docs/img/keyhawk-header.svg" alt="keyhawk: 10 real secrets found and 1 false positive across 12,590 files from ten real repositories" width="940">
 </div>
 
 **[Live page: samrudh2006.github.io/keyhawk](https://samrudh2006.github.io/keyhawk/)** &nbsp;·&nbsp; runs in the browser, no install, no account, no key
@@ -44,10 +44,10 @@ Two different files produce two different reports, and an empty box produces not
 
 ### Screenshots
 
-| The page, with the error rate first | Fifteen findings, every one opened |
+| The page, with the error rate first | Sixteen findings, every one opened |
 | --- | --- |
 | <img src="https://raw.githubusercontent.com/Samrudh2006/keyhawk/main/docs/img/kh-hero-1440.png" alt="keyhawk landing page at 1440" width="640"> | <img src="https://raw.githubusercontent.com/Samrudh2006/keyhawk/main/docs/img/kh-findings-1440.png" alt="The findings list, each with the rule, the file and the line" width="640"> |
-| What a visitor sees: the claim, and directly under it the error rate, because on a secret scanner that is the product and not the fine print. | Fifteen findings, every one opened and named, so a reader can disagree with a specific one instead of with the whole tool. Captured from <https://samrudh2006.github.io/keyhawk/>, not from a local build. |
+| What a visitor sees: the claim, and directly under it the error rate, because on a secret scanner that is the product and not the fine print. | Sixteen findings, every one opened and named, so a reader can disagree with a specific one instead of with the whole tool. Captured from <https://samrudh2006.github.io/keyhawk/>, not from a local build. |
 
 ### Architecture
 
@@ -112,10 +112,10 @@ it is a trailing `# coverage` row, so the header stays intact), and JSON and SAR
 3 files considered, 3 read, 0 skipped, 560 bytes inspected.
 ```
 
-A file the scanner does not open is counted and named, not dropped: `binary extension`, `over the size cap`, `binary content`, `excluded by glob`. A UTF-16 file is text and is decoded rather than skipped. On the six public repositories the
-benchmark already scans, at one commit each, that line reads **11,468 files considered, 9,867 read
-(86.0%), 1,601 skipped (1,309 binary content, 291 binary extension, 1 over the size cap), 70,321,338
-bytes inspected** (`bench/results/coverage-public-2026-12-27.json`). The same run over his own
+A file the scanner does not open is counted and named, not dropped: `binary extension`, `over the size cap`, `binary content`, `excluded by glob`. A UTF-16 file is text and is decoded rather than skipped. On the ten public repositories the
+benchmark already scans, at one commit each, that line reads **12,590 files considered, 10,971 read
+(87.1%), 1,619 skipped (1,309 binary content, 309 binary extension, 1 over the size cap), 80,735,007
+bytes inspected** (`bench/results/coverage-public-2026-12-28.json`). The same run over his own
 thirty-three repositories reads **8,927 files considered, 6,999 read (78.4%), 1,928 skipped (1,902
 binary extension, 14 binary content, 12 over the size cap), 85,038,718 bytes inspected**
 (`bench/results/coverage-2026-12-27.json`). Both are checked against the committed
@@ -144,7 +144,7 @@ What it cannot prove, and says so: a copy taken before the rewrite, the remote, 
 ## Measured accuracy: the 2026-12-24 comparison, kept for the record
 
 This section is one measurement, dated, and it is not the corpus the page's current figures come from. That
-corpus is `bench/results/public.json` - 14 findings on 11,438 files at the recorded commits, hand-labelled in
+corpus is `bench/results/public.json` - 16 findings on 12,590 files at the recorded commits, hand-labelled in
 `bench/labels.json` - and it is the one the page states. This table is the older run: 1,500 files, 8 findings,
 four tools, no result file left in the repository and therefore not reproducible. It is here because deleting a
 measurement that turned out to be weaker is worse than showing it with its date on it.
@@ -170,7 +170,7 @@ and the harness is in [`bench/run_bench.py`](bench/run_bench.py) so you can re-r
 ## Rebuild the measurement
 
 ```bash
-# 1. the corpus: six public repositories at default-branch HEAD, shallow-cloned
+# 1. the corpus: ten public repositories at default-branch HEAD, shallow-cloned
 mkdir -p corpus/real && cd corpus/real
 for r in pallets/flask psf/requests expressjs/express axios/axios tiangolo/fastapi django/django; do
   git clone --depth 1 "https://github.com/$r" "$(basename $r)"
@@ -309,8 +309,8 @@ anywhere accepted a stale one because an older copy of it was still on the page.
 
 ## Honest limits
 
-- Eight findings in the 2026-12-24 comparison is a small sample, and that comparison is not reproducible; the current corpus is 14 findings on 11,438 files, and it is the one with a committed result file.
-- The corpus is six public repositories at one commit each, not a scan of the internet.
+- Eight findings in the 2026-12-24 comparison is a small sample, and that comparison is not reproducible; the current corpus is 16 findings on 12,590 files, and it is the one with a committed result file.
+- The corpus is ten public repositories at one commit each, not a scan of the internet.
 - trufflehog was run with verification off to keep the run offline and repeatable. That is a different
   configuration from trufflehog with verification on, and the table labels it that way.
 - keyhawk finds credentials in files. It does not check a leaked key against the provider: `--verify-canary URL --canary-file PATH` sends exactly one request, to the endpoint you name, and only with a value you planted for the purpose. Every other finding is reported `unverified` with the reason, because a key found in a repository is evidence of a leak and not permission to use it.

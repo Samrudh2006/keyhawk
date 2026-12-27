@@ -1,0 +1,236 @@
+{
+ "measurement": "coverage",
+ "repos": [
+  {
+   "commit": "336118113ba9",
+   "coverage": {
+    "bytes_read": 4201027,
+    "bytes_skipped": 992726,
+    "encodings": {
+     "utf-8": 520
+    },
+    "files": 535,
+    "percent_read": 97.2,
+    "read": 520,
+    "skipped": {
+     "binary extension": 15
+    },
+    "skipped_total": 15,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
+   },
+   "repo": "axios"
+  },
+  {
+   "commit": "f958484d6643",
+   "coverage": {
+    "bytes_read": 6391429,
+    "bytes_skipped": 228359,
+    "encodings": {
+     "utf-8": 606
+    },
+    "files": 608,
+    "percent_read": 99.7,
+    "read": 606,
+    "skipped": {
+     "binary extension": 2
+    },
+    "skipped_total": 2,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
+   },
+   "repo": "black"
+  },
+  {
+   "commit": "fb0a8e1a6283",
+   "coverage": {
+    "bytes_read": 1585136,
+    "bytes_skipped": 90783,
+    "encodings": {
+     "utf-8": 232
+    },
+    "files": 234,
+    "percent_read": 99.1,
+    "read": 232,
+    "skipped": {
+     "binary extension": 2
+    },
+    "skipped_total": 2,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
+   },
+   "repo": "click"
+  },
+  {
+   "commit": "bb4be85f88aa",
+   "coverage": {
+    "bytes_read": 36871042,
+    "bytes_skipped": 8429637,
+    "encodings": {
+     "latin-1": 2,
+     "utf-8": 5650,
+     "utf-8-sig": 1
+    },
+    "files": 7037,
+    "percent_read": 80.3,
+    "read": 5653,
+    "skipped": {
+     "binary content": 1309,
+     "binary extension": 75
+    },
+    "skipped_total": 1384,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
+   },
+   "repo": "django"
+  },
+  {
+   "commit": "43fca52d28a4",
+   "coverage": {
+    "bytes_read": 726782,
+    "bytes_skipped": 0,
+    "encodings": {
+     "utf-8": 216
+    },
+    "files": 216,
+    "percent_read": 100.0,
+    "read": 216,
+    "skipped": {},
+    "skipped_total": 0,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
+   },
+   "repo": "express"
+  },
+  {
+   "commit": "daed8bb9bb6b",
+   "coverage": {
+    "bytes_read": 25528837,
+    "bytes_skipped": 10647173,
+    "encodings": {
+     "utf-8": 3126
+    },
+    "files": 3317,
+    "percent_read": 94.2,
+    "read": 3126,
+    "skipped": {
+     "binary extension": 191
+    },
+    "skipped_total": 191,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
+   },
+   "repo": "fastapi"
+  },
+  {
+   "commit": "49943b5a9441",
+   "coverage": {
+    "bytes_read": 1447561,
+    "bytes_skipped": 339932,
+    "encodings": {
+     "utf-8": 231
+    },
+    "files": 236,
+    "percent_read": 97.9,
+    "read": 231,
+    "skipped": {
+     "binary extension": 5
+    },
+    "skipped_total": 5,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
+   },
+   "repo": "flask"
+  },
+  {
+   "commit": "e347fb5e93b9",
+   "coverage": {
+    "bytes_read": 991153,
+    "bytes_skipped": 2329965,
+    "encodings": {
+     "utf-8": 115
+    },
+    "files": 125,
+    "percent_read": 92.0,
+    "read": 115,
+    "skipped": {
+     "binary extension": 10
+    },
+    "skipped_total": 10,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
+   },
+   "repo": "httpx"
+  },
+  {
+   "commit": "411597aec6a5",
+   "coverage": {
+    "bytes_read": 1548450,
+    "bytes_skipped": 2903730,
+    "encodings": {
+     "utf-8": 122
+    },
+    "files": 128,
+    "percent_read": 95.3,
+    "read": 122,
+    "skipped": {
+     "binary extension": 5,
+     "over the size cap": 1
+    },
+    "skipped_total": 6,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
+   },
+   "repo": "requests"
+  },
+  {
+   "commit": "a82d6354056b",
+   "coverage": {
+    "bytes_read": 1443590,
+    "bytes_skipped": 2673528,
+    "encodings": {
+     "utf-8": 150
+    },
+    "files": 154,
+    "percent_read": 97.4,
+    "read": 150,
+    "skipped": {
+     "binary extension": 4
+    },
+    "skipped_total": 4,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
+   },
+   "repo": "starlette"
+  }
+ ],
+ "tool": "keyhawk",
+ "totals": {
+  "bytes_read": 80735007,
+  "bytes_skipped": 28635833,
+  "encodings": {
+   "latin-1": 2,
+   "utf-8": 10968,
+   "utf-8-sig": 1
+  },
+  "files": 12590,
+  "percent_read": 87.1,
+  "read": 10971,
+  "skipped": {
+   "binary content": 1309,
+   "binary extension": 309,
+   "over the size cap": 1
+  },
+  "skipped_total": 1619
+ }
+}

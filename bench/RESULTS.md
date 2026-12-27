@@ -4,26 +4,30 @@
 
 Last re-measured 2026-12-27 at the commits below; the figures in this section are that run.
 
-`python3 bench/run_public.py --out bench/results/public.json` clones the six repositories
+`python3 bench/run_public.py --out bench/results/public.json` clones the ten repositories
 below shallow at their default-branch HEAD, records each commit, scans with keyhawk in its
 default configuration and writes every finding as a path and line.
 
-The run recorded in `bench/results/public.json`: **14 findings on 11,438 files** across the
-six repositories, every one opened at the recorded commit and judged, with the judgement and
+The run recorded in `bench/results/public.json`: **16 findings on 12,590 files** across the
+ten repositories, every one opened at the recorded commit and judged, with the judgement and
 its reason in `bench/labels.json`.
 
 **10 are real credentials**: flask's `tests/test_apps/.env`, the seven keys and certs under
 psf/requests `tests/certs`, and two in axios `tests/unit/adapters` (`key.pem` twice).
 
-**3 are not secrets at all**: axios `cert.pem` (a public certificate with no private key in
-the file), django `django/contrib/auth/views.py:246` (a session-key name, not a token) and
-`django/template/base.py:874` (a doctest example string).
+**5 are not secrets at all**: axios `cert.pem` (a public certificate with no private key in
+the file), django `django/contrib/auth/views.py:246` (a session-key name, not a token),
+`django/template/base.py:874` (a doctest example string), and two in encode/httpx -
+`tests/fixtures/.netrc` (a fixture reading `example-username` / `example-password`) and
+`httpx/_urls.py:34` (a docstring that breaks a URL into its parts).
 
 **1 is a false positive**: `django/db/models/base.py:1601` is `errors.setdefault(key, [])`
 and the finding is on the variable name.
 
-Precision on this corpus is therefore 10 of 14, and the four findings that are not
-credentials are named rather than folded into a rate. The corpus is smaller than the
+Precision on this corpus is therefore 10 of 16, and the six findings that are not
+credentials are named rather than folded into a rate. The ratio is lower than the ten of
+fourteen it replaced because the corpus grew from six repositories to ten on 2026-12-28 -
+4,071 more files and two more findings, both fixtures - not because the tool found less. The corpus is smaller than the
 seventeen-finding run of 2026-12-25 because two false-positive classes were removed from it,
 not because the run was cut short: `postgres:postgres@localhost` in fastapi's tutorial files
 is the documented local default, and django's `views/decorators/debug.py:22` reads

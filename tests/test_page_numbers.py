@@ -38,12 +38,12 @@ class PageNumberTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_the_guard_fails_when_the_files_scanned_moves(self):
-        self.assertIn("<b data-count>11,438</b>", self.page)
-        self.assert_fails(self.page.replace("<b data-count>11,438</b>", "<b data-count>11,439</b>", 1),
-                          "11,439")
+        self.assertIn("<b data-count>12,590</b>", self.page)
+        self.assert_fails(self.page.replace("<b data-count>12,590</b>", "<b data-count>12,510</b>", 1),
+                          "12,510")
 
     def test_the_guard_fails_when_the_finding_count_moves(self):
-        self.assert_fails(self.page.replace("14 findings", "16 findings"), "16")
+        self.assert_fails(self.page.replace("16 findings", "18 findings"), "'16 findings'")
 
     def test_the_guard_fails_when_the_measurement_date_moves(self):
         """The stamp is the run's own date, so a different date is a failure."""
@@ -53,9 +53,9 @@ class PageNumberTests(unittest.TestCase):
 
     def test_the_guard_fails_when_a_number_written_as_a_word_moves(self):
         """A number word is the same claim as its digits, so it is guarded the same way."""
-        self.assertIn("Fourteen findings is a small sample", self.page)
-        self.assert_fails(self.page.replace("Fourteen findings is a small sample",
-                                            "Sixteen findings is a small sample", 1), "sixteen")
+        self.assertIn("Sixteen findings is a small sample", self.page)
+        self.assert_fails(self.page.replace("Sixteen findings is a small sample",
+                                            "Eighteen findings is a small sample", 1), "small sample")
 
     def test_the_guard_fails_when_the_rule_counts_move(self):
         """The counts are imported from the package, so a typed one cannot pass."""

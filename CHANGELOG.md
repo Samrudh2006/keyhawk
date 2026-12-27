@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- The corpus grew to ten public repositories and the published precision fell from ten of fourteen to
+  ten of sixteen, in the same commit as the labels and every derived figure, with the reason on the page
+  and here: the corpus grew, the tool did not get worse. `encode/httpx`, `pallets/click`, `psf/black` and
+  `encode/starlette` were added for being widely used application code, not for anything the scanner
+  found in them; the run is 16 findings on 12,590 files at ten recorded commits, and the two new findings
+  are both in httpx and both judged not a secret - a fixture `.netrc` reading `example-username` /
+  `example-password`, and a docstring in `httpx/_urls.py` that breaks a URL into its parts. Coverage was
+  re-measured over the same ten trees (`bench/results/coverage-public-2026-12-28.json`): 12,590 files
+  considered, 10,971 read (87.1%), 1,619 skipped with the reason named, 80,735,007 bytes inspected.
+- The file count had been taken with an `os.walk` that filtered on the substring `.git`, which dropped
+  every `.github` directory and kept files the scanner never opens, so the page carried 12,509 files
+  while the coverage run over the same trees said 12,590. `bench/run_public.py` now counts with the
+  scanner's own `walk_files`, the two figures agree by construction, and the page's per-repository rows
+  are regenerated from the run file rather than typed.
+- Two claims written in words are now pinned as words. "Eighteen findings is a small sample" passed the
+  guard, because the digit scan only catches a number word whose value no committed file happens to
+  produce, and 18 appears in one. The limits sentence, the corpus-size sentence and the comparison row
+  are checked as the phrases they are, so a drift fails by name. 611 page checks.
 - Every format says what it read. The README promised "every report ends with a coverage line", and
   only table and JSON kept it: SARIF, CSV and Markdown printed findings with no word about how much of
   the tree had been opened, which is exactly the failure the line exists to prevent - a clean scan and a

@@ -1,11 +1,11 @@
 {
   "cloned_at_head": true,
   "labels_source": "bench/labels.json",
-  "measured_at": "2026-12-27T19:53:56Z",
+  "measured_at": "2026-12-27T20:52:37Z",
   "repos": [
     {
       "commit": "49943b5a94413a530761350f04e896f76e8d620e",
-      "files": 227,
+      "files": 236,
       "finding_count": 1,
       "findings": [
         {
@@ -21,7 +21,7 @@
     },
     {
       "commit": "411597aec6a58dd07c89e27edfd3c092fc5a9cb8",
-      "files": 109,
+      "files": 128,
       "finding_count": 7,
       "findings": [
         {
@@ -85,14 +85,14 @@
     },
     {
       "commit": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
-      "files": 210,
+      "files": 216,
       "finding_count": 0,
       "findings": [],
       "repo": "expressjs/express"
     },
     {
       "commit": "336118113ba94460b58e93842315e8701163ab9f",
-      "files": 524,
+      "files": 535,
       "finding_count": 3,
       "findings": [
         {
@@ -123,15 +123,15 @@
       "repo": "axios/axios"
     },
     {
-      "commit": "0ec2409769f0e71e6e25d930ef9bd58bce56dd5c",
-      "files": 3289,
+      "commit": "daed8bb9bb6b89cfff877aa7014fe82d6352add1",
+      "files": 3317,
       "finding_count": 0,
       "findings": [],
       "repo": "tiangolo/fastapi"
     },
     {
       "commit": "bb4be85f88aa6535bcebf2cf2f7ea5661d8b45b5",
-      "files": 7079,
+      "files": 7037,
       "finding_count": 3,
       "findings": [
         {
@@ -160,6 +160,51 @@
         }
       ],
       "repo": "django/django"
+    },
+    {
+      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "files": 125,
+      "finding_count": 2,
+      "findings": [
+        {
+          "judged": "not-a-secret",
+          "judged_reason": "a test fixture with example values: machine netrcexample.org, login example-username, password example-password",
+          "line": 0,
+          "path": "tests/fixtures/.netrc",
+          "rule": null,
+          "severity": "high"
+        },
+        {
+          "judged": "not-a-secret",
+          "judged_reason": "a docstring example that breaks a URL into its parts; the password field literally reads a%20secret",
+          "line": 34,
+          "path": "httpx/_urls.py",
+          "rule": null,
+          "severity": "high"
+        }
+      ],
+      "repo": "encode/httpx"
+    },
+    {
+      "commit": "fb0a8e1a6283e5267478120a6cc0a01909fff3b0",
+      "files": 234,
+      "finding_count": 0,
+      "findings": [],
+      "repo": "pallets/click"
+    },
+    {
+      "commit": "f958484d6643629abad0bed06a971d19e323ad3e",
+      "files": 608,
+      "finding_count": 0,
+      "findings": [],
+      "repo": "psf/black"
+    },
+    {
+      "commit": "a82d6354056b4a4e6454d95868677077b7fbb60d",
+      "files": 154,
+      "finding_count": 0,
+      "findings": [],
+      "repo": "encode/starlette"
     }
   ],
   "rule_note": "keyhawk's JSON report carries no rule id, so .rule is null on every finding",
@@ -167,8 +212,8 @@
     "keyhawk"
   ],
   "totals": {
-    "files": 11438,
-    "findings": 14,
-    "repos": 6
+    "files": 12590,
+    "findings": 16,
+    "repos": 10
   }
 }
