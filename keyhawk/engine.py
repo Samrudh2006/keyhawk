@@ -180,6 +180,12 @@ def _context_adjustment(value: str, line: str, path: str, rule: Rule,
     factor = 1.0
     reasons: List[str] = []
 
+    if rule.id == "private-key-block" and "\\n" in line and len(line) < 400:
+        # A one-line string whose newlines are the two characters backslash-n is a
+        # fixture in a test, not a key: a real block spans lines.
+        factor *= 0.05
+        reasons.append("single-line key fixture")
+
     if minified and rule.base_confidence < 0.9:
         factor *= 0.6
         reasons.append("minified bundle")
@@ -284,6 +290,10 @@ def _rule_extra_check(rule: Rule, value: str) -> bool:
                                "http://0.0.0.0", "https://0.0.0.0")):
             return False
         return True
+    if rule.id == "generic-password-in-url":
+        # A URL built from a secret at run time is not a committed credential:
+        # https://x-access-token:$TOK@github.com/... is how a workflow signs in.
+        return not (value.startswith(("$", "{{", "<%", "%(")) or "${" in value)
     if rule.id == "database-url":
         # A connection string whose password field is "password" is a template.
         return _database_url_has_credentials(value)

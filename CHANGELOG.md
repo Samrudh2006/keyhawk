@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- A credential built at run time is not a committed credential. Two more classes, both found by
+  reading the findings rather than the code: a URL whose password is a variable
+  (`https://x-access-token:$TOK@github.com/...`, how a workflow pushes) was reported as a password in
+  a URL, and a one-line `"-----BEGIN OPENSSH PRIVATE KEY-----\\n..."` string in a bench script - a
+  fixture whose newlines are the two characters backslash-n, not a key - was reported as a key block.
+  His 33 repositories go from 24 findings to 21; the public corpus is unchanged at 17.
 - The coverage paragraph is two paragraphs. One block carried the public run, his run, the two
   file names and the reason the line exists, which is four claims in one breath; it now reads public
   first, his second, and says which guard checks both against the page.

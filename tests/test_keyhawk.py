@@ -327,3 +327,24 @@ class TestMockValues(unittest.TestCase):
     def test_a_real_looking_secret_in_the_same_shape_is_still_reported(self):
         line = "RAZORPAY_KEY_SECRET=9fQ2xLm7Rt4Vb1Kp8Zs3Wd6Yh5Nc0Ej"
         self.assertIn("env-credential-assignment", ids(line))
+
+
+class TestNotACommittedCredential(unittest.TestCase):
+    """A value built at run time, and a key that is a fixture.
+
+    shruti builds its push URL as https://x-access-token:$TOK@github.com/... and
+    vajra's bench carries a one-line "-----BEGIN OPENSSH PRIVATE KEY-----\\n..."
+    string literal; neither is a credential in the tree.
+    """
+
+    def test_url_with_a_variable_password_is_not_a_leak(self):
+        line = 'git push -q "https://x-access-token:$TOK@github.com/me/repo.git" HEAD:main'
+        self.assertNotIn("generic-password-in-url", ids(line))
+
+    def test_url_with_a_literal_password_still_is(self):
+        line = "conn = https://admin:" + "Sup3rS3cretPw" + "@internal.corp/api"
+        self.assertIn("generic-password-in-url", ids(line))
+
+    def test_a_one_line_pem_fixture_is_not_a_key_block(self):
+        line = '    key = "-----BEGIN OPENSSH PRIVATE KEY-----\\nb3BlbnNzaC1rZXktdjEAAAAA\\n"'
+        self.assertNotIn("private-key-block", ids(line))
