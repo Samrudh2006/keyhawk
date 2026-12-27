@@ -307,6 +307,9 @@ def _rule_extra_check(rule: Rule, value: str) -> bool:
         if "->" in value or "=>" in value:
             return False
         return True
+    if rule.id == "fused-credential-assignment":
+        lowered = value.lower()
+        return not any(word in lowered for word in PLACEHOLDER_WORDS)
     if rule.id == "static-api-key":
         # The value is a phrase on purpose, and a phrase that ends in "key" is still the key
         # a CVE was filed for ("shannon-router-key"). What disqualifies it is being an

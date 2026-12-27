@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- A credential named in camelCase is reported. `frangoteam/FUXA` at `v1.2.11` carries the fallback
+  JWT signing secret CVE-2025-69971 names, `var secretCode = 'frangoteam751';`, and keyhawk
+  reported seven findings on that tree without this one: a word boundary before "secret" never
+  occurs inside `secretCode`. `fused-credential-assignment` names the camelCase spellings -
+  secretCode, jwtSecret, secretKey, authToken, accessToken, refreshToken, apiKey, apiToken,
+  clientSecret, privateKey, signingKey, signingSecret, sessionSecret, encryptionKey - rather than
+  guessing from a suffix, because a suffix pattern reads "secretary" as a credential. Precision on
+  the ten-repository corpus is unchanged at 18 findings, and the secret-known corpus goes from 1 of
+  2 to 2 of 2. 81 content rules, 91 in total.
 - A second entry in the secret-known corpus, and it is a miss, which is the point of the corpus:
   `frangoteam/FUXA` at tag `v1.2.11` carries the static fallback JWT signing secret
   `frangoteam751` that CVE-2025-69971 names, at `server/api/jwt-helper.js:6`, and keyhawk reports

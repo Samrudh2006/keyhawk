@@ -317,6 +317,22 @@ RULES = [
              "Context decides whether it is a real value or a placeholder.",
     ),
     Rule(
+        "fused-credential-assignment",
+        "Credential under a fused name",
+        # Config and code name credentials in camelCase: secretCode, jwtSecret, authToken.
+        # A word boundary before "secret" never occurs inside those names, so the generic
+        # assignment rule cannot see them. The names are listed rather than guessed from a
+        # suffix pattern, because a suffix pattern reads "secretary" as a credential.
+        _r(r"(?i)\b(secretCode|jwtSecret|secretKey|authToken|accessToken|refreshToken|apiKey|"
+           r"apiToken|clientSecret|privateKey|signingKey|signingSecret|sessionSecret|"
+           r"encryptionKey|encryptionSecret)\b\s*[:=]\s*['\"]([^'\"\s]{8,120})['\"]"),
+        MEDIUM,
+        0.5,
+        secret_group=2,
+        entropy_min=3.0,
+        note="An assignment to a camelCase credential name, which a word-boundary rule cannot see.",
+    ),
+    Rule(
         "static-api-key",
         "Static key in a config file",
         # A shared key is often a readable phrase, not a random string: a CVE was filed
@@ -439,7 +455,9 @@ PREFILTER = re.compile(
     # here: "APIKEY": "..." is a config key, and the prefilter is the gate every rule sits behind.
     r"(?:key|secret|token|passwd|password|pwd|credential|auth|passphrase"
     r"|apikey|api_key|api-key|apitoken|api_token|authkey|auth_key|accesskey|access_key"
-    r"|secretkey|secret_key|clientsecret|client_secret)['\"]?\s*[:=]|"
+    r"|secretkey|secret_key|clientsecret|client_secret|secretCode|jwtSecret|secretKey|authToken"
+    r"|accessToken|refreshToken|apiKey|apiToken|clientSecret|privateKey|signingKey|signingSecret"
+    r"|sessionSecret|encryptionKey|encryptionSecret)['\"]?\s*[:=]|"
     r"['\"][A-Za-z0-9+/=_\-]{20,}['\"]"
     r")"
 )

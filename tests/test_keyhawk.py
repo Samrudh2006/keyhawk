@@ -228,6 +228,24 @@ class TestFalsePositiveControl(unittest.TestCase):
             text = '  "api_key": "%s"' % value
             self.assertNotIn("static-api-key", ids(text), value)
 
+    # A credential named in camelCase has no word boundary before "secret", which is how a
+    # JWT signing secret a CVE names went unreported. The names are listed, not guessed.
+    def test_a_fused_credential_name_is_reported(self):
+        hits = [f for f in scan_text("var secretCode = 'frangoteam751';",
+                                     path="server/api/jwt-helper.js")
+                if f.rule_id == "fused-credential-assignment"]
+        self.assertEqual(len(hits), 1, "the FUXA signing secret was not reported")
+
+    def test_a_word_that_only_starts_like_a_credential_is_quiet(self):
+        for text in ("secretary = 'Ms. Smith'", "const tokenizer = 'bert-base-uncased'",
+                     "this.secretaryName = 'front desk'"):
+            self.assertNotIn("fused-credential-assignment", ids(text), text)
+
+    def test_a_fused_name_holding_an_instruction_is_quiet(self):
+        for value in ("your-secret-here", "change-me-please", "example-secret-value"):
+            self.assertNotIn("fused-credential-assignment",
+                             ids("const jwtSecret = '%s';" % value), value)
+
     def test_only_the_query_string_rule_declares_the_exemption(self):
         from keyhawk.rules import RULES
         self.assertEqual([r.id for r in RULES if r.doc_exempt], ["query-string-credential"])
