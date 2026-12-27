@@ -54,15 +54,24 @@ class PageNumberTests(unittest.TestCase):
         self.assert_fails(self.page.replace("the one number", "the one number 412", 1), "412")
 
 
-    def test_the_guard_fails_when_the_console_block_is_called_a_real_run(self):
-        """The sample tree is not committed, so the page may not imply it is repeatable."""
-        self.assertIn("captured output", self.page)
-        self.assert_fails(self.page.replace("captured output", "real run", 1), "real run")
+    def test_the_guard_fails_when_a_terminal_figure_moves(self):
+        """The block is a re-run of the sample tree, so a figure in it is checkable."""
+        self.assertIn("0.93  aws-access-key-id", self.page)
+        self.assert_fails(self.page.replace("0.93  aws-access-key-id", "0.94  aws-access-key-id", 1),
+                          "where the run says")
 
-    def test_the_guard_fails_when_the_reproducibility_note_is_dropped(self):
-        self.assert_fails(
-            self.page.replace("not something a\n    reader can reproduce", "not something", 1),
-            "cannot be reproduced")
+    def test_the_guard_fails_when_the_bar_finding_count_moves(self):
+        self.assertIn("3 files &middot; 6 findings", self.page)
+        self.assert_fails(self.page.replace("3 files &middot; 6 findings",
+                                            "3 files &middot; 7 findings", 1), "6 findings")
+
+    def test_the_guard_fails_when_the_block_is_called_a_real_run(self):
+        """It is a synthetic tree built by a script, so the page may not call it real."""
+        self.assert_fails(self.page.replace("a run you can repeat", "a real run", 1), "real run")
+
+    def test_the_guard_fails_when_a_terminal_line_is_dropped(self):
+        self.assert_fails(self.page.replace("MEDIUM    0.49  generic-secret-env", "MEDIUM    0.49  env-rule", 1),
+                          "where the run says")
 
 if __name__ == "__main__":
     unittest.main()

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- The page's terminal block is now a run a reader can repeat, and a guard repeats it.
+  It used to be a capture from a tree that was not in the repository, which made its six
+  figures and its 3-file/6-finding bar uncheckable; `scripts/make_sample_tree.py` builds
+  that tree from parts (so the checkout still carries no credential-shaped literal) and
+  `scripts/check_page.py` re-runs the scan and fails the build on a one-character drift in
+  any line, on a moved bar count, or on the block being called a real run.
 - The browser console scans the visitor's own input. It had two fixed sample trees and
   nothing else, so its report was the same six lines for every visitor; now a pasted file,
   a file picker and drag-and-drop all feed the same engine, and the run path calls the

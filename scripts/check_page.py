@@ -102,6 +102,27 @@ def rendered(value) -> set[str]:
     return forms
 
 
+def _sample_run():
+    """The terminal block the page must carry, produced the way the page says to."""
+    import subprocess
+    import tempfile
+
+    sys.path.insert(0, ROOT)
+    from keyhawk.engine import dedupe, scan_path, sort_findings
+    from keyhawk.report import summary, table
+
+    with tempfile.TemporaryDirectory() as tmp:
+        dest = os.path.join(tmp, "kwsample")
+        proc = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "make_sample_tree.py"),
+                               "--dest", dest], capture_output=True, text=True)
+        if proc.returncode != 0:
+            raise SystemExit("the sample tree could not be built: " + proc.stderr.strip())
+        findings = sort_findings(dedupe(scan_path(dest)))
+        files = sum(len(names) for _root, _dirs, names in os.walk(dest))
+    lines = table(findings, False).split("\n") + ["", summary(findings)]
+    return [line.rstrip() for line in lines], files, len(findings)
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     page_path = PAGE
@@ -172,17 +193,47 @@ def main(argv: list[str] | None = None) -> int:
         failures.append("page does not state the package's %d rules in total"
                         % (len(RULES) + len(FILE_RULES)))
 
-    # The console block is a capture from a sample tree that is not in the repository.
-    # Saying so is a claim like any other, so it is checked rather than left to the
-    # caption: a page that drops the disclaimer would otherwise pass silently.
-    flat = re.sub(r"\s+", " ", page)
+    # The terminal block used to be a capture from a tree that was not in the
+    # repository, which made its figures uncheckable. It is now a run of a tree
+    # scripts/make_sample_tree.py builds, so the page's own commands reproduce it.
+    # Re-run them here and compare the block line by line.
+    expected_lines, expected_files, expected_findings = _sample_run()
+    block = re.search(r'<pre class="wide-only">(.*?)</pre>', page, re.S)
     checks += 1
-    if "captured output" not in flat:
-        failures.append("the console block no longer says it is captured output")
-    checks += 1
-    if "not something a reader can reproduce" not in flat:
-        failures.append("the page no longer says the console block cannot be reproduced "
-                        "from the source")
+    if not block:
+        failures.append("the page has no terminal block to check")
+    else:
+        shown = html.unescape(re.sub(r"<[^>]+>", "", block.group(1)))
+        lines = [line.rstrip() for line in shown.strip("\n").split("\n")]
+        if lines and lines[0].lstrip().startswith("$"):
+            lines = lines[1:]
+        while lines and lines[-1].strip() and "redacted by default" in lines[-1]:
+            lines.pop()
+        while lines and not lines[-1].strip():
+            lines.pop()
+        checks += 1
+        if lines != expected_lines:
+            for i, (want, got) in enumerate(zip(expected_lines, lines)):
+                if want != got:
+                    failures.append("terminal block line %d says %r where the run says %r"
+                                    % (i + 1, got, want))
+                    break
+            else:
+                failures.append("terminal block has %d lines where the run has %d"
+                                % (len(lines), len(expected_lines)))
+        bar = re.search(r'<div class="bar"><span>[^<]*</span><span>(.*?)</span></div>', page, re.S)
+        checks += 1
+        if not bar:
+            failures.append("the terminal block lost its bar, so its counts are unchecked")
+        else:
+            caption = html.unescape(re.sub(r"<[^>]+>", "", bar.group(1)))
+            checks += 1
+            if ("%d files" % expected_files) not in caption:
+                failures.append("the bar says %r but the tree has %d files"
+                                % (caption.strip(), expected_files))
+            checks += 1
+            if ("%d findings" % expected_findings) not in caption:
+                failures.append("the bar does not carry the run's %d findings" % expected_findings)
 
     # Every number on the page must be one the committed files produce, or the rule
     # counts imported above, or named in ALLOWED with its reason. A presence check
@@ -214,9 +265,8 @@ def main(argv: list[str] | None = None) -> int:
     if failures:
         print(f"{len(failures)} of {checks} checks failed")
         return 1
-    print("unguarded on this page (no committed source): the console sample block - "
-          "its scores and character counts come from a sample tree that is not committed")
-    print(f"page numbers match the committed run ({checks + len(accounted)} checks)")
+    print("page numbers match the committed run, and the terminal block is a re-run of "
+          "scripts/make_sample_tree.py (%d checks)" % (checks + len(accounted)))
     return 0
 
 
