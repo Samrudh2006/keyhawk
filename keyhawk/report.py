@@ -95,7 +95,7 @@ def to_json(findings: List[Finding], show_secrets: bool = False, coverage=None) 
     return json.dumps(payload, indent=2)
 
 
-def to_sarif(findings: List[Finding]) -> str:
+def to_sarif(findings: List[Finding], coverage=None) -> str:
     """SARIF 2.1.0 so the results land in GitHub code scanning."""
     used_rules = {f.rule_id for f in findings}
     rule_index = {rid: i for i, rid in enumerate(sorted(used_rules))}
@@ -155,13 +155,22 @@ def to_sarif(findings: List[Finding]) -> str:
                     }
                 },
                 "results": results,
+                **({"properties": {"coverage": coverage.to_dict() if hasattr(coverage, "to_dict")
+                                   else dict(coverage)}} if coverage is not None else {}),
             }
         ],
     }
     return json.dumps(payload, indent=2)
 
 
-def to_markdown(findings: List[Finding], title: str = "keyhawk report") -> str:
+def _coverage_line(coverage) -> str:
+    """The same sentence the table prints, for the formats that carry text."""
+    if hasattr(coverage, "line"):
+        return coverage.line()
+    return str(coverage)
+
+
+def to_markdown(findings: List[Finding], title: str = "keyhawk report", coverage=None) -> str:
     lines = [f"# {title}", "", summary(findings), ""]
     if findings:
         lines.append("| Severity | Confidence | Rule | Location | Value |")
@@ -171,10 +180,12 @@ def to_markdown(findings: List[Finding], title: str = "keyhawk report") -> str:
             lines.append(
                 f"| {f.severity} | {f.confidence:.2f} | `{f.rule_id}` | `{where}` | `{redact(f.secret)}` |"
             )
+    if coverage is not None:
+        lines += ["", _coverage_line(coverage)]
     return "\n".join(lines) + "\n"
 
 
-def to_csv(findings: List[Finding], show_secrets: bool = False) -> str:
+def to_csv(findings: List[Finding], show_secrets: bool = False, coverage=None) -> str:
     buf = io.StringIO()
     writer = csv.writer(buf)
     writer.writerow(["severity", "confidence", "rule_id", "rule_name", "path", "line", "column", "entropy", "secret"])
@@ -192,6 +203,10 @@ def to_csv(findings: List[Finding], show_secrets: bool = False) -> str:
                 f.secret if show_secrets else redact(f.secret),
             ]
         )
+    if coverage is not None:
+        # A trailing comment row: the counts travel with the file without breaking
+        # the header, and a reader who does not want it can drop the last line.
+        writer.writerow(["# coverage", "", "", "", "", "", "", "", _coverage_line(coverage)])
     return buf.getvalue()
 
 

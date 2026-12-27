@@ -438,3 +438,32 @@ class TestArrowValues(unittest.TestCase):
         # a provider rule takes this span; what matters is that it is reported
         self.assertTrue(ids('api_key="sk-proj-AbCdEfGhIjKlMnOpQrSt"'))
         self.assertIn("generic-secret-assignment", ids('api_key="Zx8-Qw2Lp9Rt4Vb6N"'))
+
+
+class TestCoverageInEveryFormat(unittest.TestCase):
+    """Every report says what it read, in the shape its format allows.
+
+    The page and the README both promise this, and table and json were the only
+    formats that kept it: sarif, csv and markdown reported findings with no word
+    about how much of the tree had been opened.
+    """
+
+    def test_every_format_carries_the_counts(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, "a.env"), "w", encoding="utf-8") as fh:
+                fh.write("AWS_ACCESS_KEY_ID=%s\n" % AWS_ID)
+            for fmt in ("table", "json", "sarif", "csv", "markdown"):
+                out = subprocess.run(
+                    [sys.executable, "-m", "keyhawk", "scan", tmp, "--format", fmt,
+                     "--fail-on", "never"],
+                    cwd=ROOT, capture_output=True, text=True)
+                self.assertEqual(out.returncode, 0, out.stderr)
+                text = out.stdout.lower()
+                if fmt in ("json", "sarif"):
+                    # a structured report carries the counts as fields
+                    self.assertIn('"coverage"', text, fmt)
+                    self.assertIn('"bytes_read"', text, fmt)
+                else:
+                    self.assertIn("considered", text, fmt)
+                    self.assertIn("bytes inspected", text, fmt)

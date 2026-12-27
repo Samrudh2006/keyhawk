@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Every format says what it read. The README promised "every report ends with a coverage line", and
+  only table and JSON kept it: SARIF, CSV and Markdown printed findings with no word about how much of
+  the tree had been opened, which is exactly the failure the line exists to prevent - a clean scan and a
+  scan that could not look printing the same thing. Markdown gets the line, CSV a trailing `# coverage`
+  row so the header stays intact, and SARIF a `properties.coverage` block. A test runs the CLI in all
+  five formats and requires the counts in each, in the shape that format allows.
 - The console's stated size limits are checked against its own constants. The first version of that
   check passed a wrong hint, because the same numbers appear in the error strings - the page still said
   "2 MB per file" in the message it prints when you exceed the limit. The check now reads the hint

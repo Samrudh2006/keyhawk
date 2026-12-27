@@ -148,11 +148,11 @@ def _run_scan(args: argparse.Namespace) -> int:
     elif args.format == "json":
         body = to_json(findings, args.show_secrets, coverage)
     elif args.format == "sarif":
-        body = to_sarif(findings)
+        body = to_sarif(findings, coverage)
     elif args.format == "markdown":
-        body = to_markdown(findings)
+        body = to_markdown(findings, coverage=coverage)
     else:
-        body = to_csv(findings, args.show_secrets)
+        body = to_csv(findings, args.show_secrets, coverage)
 
     if args.output:
         with open(args.output, "w", encoding="utf-8") as fh:
