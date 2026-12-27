@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Every report says what it read. A scan that reported "no findings" over files it never
+  opened read exactly like a clean scan; the report now ends with a coverage line and the
+  JSON carries the same block: files considered, read, skipped with the reason (binary
+  extension, over the size cap, binary content, excluded by glob), and bytes inspected.
+  UTF-16 files are decoded rather than mistaken for binary. Measured on the 31 repositories
+  in `bench/results/coverage-2026-12-27.json`: 7,488 files considered, 5,755 read (76.9%),
+  1,733 skipped, 69,071,462 bytes inspected. The page states those four figures and
+  `scripts/check_page.py` fails if any of them drifts from the committed run.
 - The generic-secret-assignment rule stops firing on dictionary keys, slugs and prose.
   A quoted literal after the word "key" is usually `{ key: 'published' }`, `'lunar_timing'`
   or `'av-feedback-hidden-until'`, and on his 31 repos that was 95 of 111 findings with no

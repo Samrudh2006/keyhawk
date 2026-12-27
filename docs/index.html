@@ -239,7 +239,7 @@ HIGH      0.80  env-file                   .env              .***
 HIGH      0.76  env-credential-assignment  .env:3            wJal...aTz8 (37 chars)
 
 <span class="g">6 findings in 2 files (4 critical, 2 high)</span>
-<span class="d">values redacted by default - nothing leaves the machine</span></pre>
+<span class="d">3 files considered, 3 read, 0 skipped, 560 bytes inspected.</span></pre>
     <p class="caveat"><b>A tree of three files, built by a script in this repository.</b> A committed <code>.env</code> and a
     key under <code>src/</code>, written by <code>scripts/make_sample_tree.py</code>, so the two commands above reproduce the
     block character for character on a clean checkout; <code>scripts/check_page.py</code> re-runs them and fails the build if
@@ -274,6 +274,7 @@ HIGH      0.76  env-credential-assignment  .env:3            wJal...aTz8 (37 cha
 <section id="limits"><div class="sys-wrap"><div class="sys-center">
   <p class="sys-kicker">what this does not claim</p>
   <h2 class="sys-h2">The error rate comes first, because it is the product.</h2>
+  <p class="note" style="max-width:72ch;margin:0 0 var(--sp-5)">Every report also says what it read. Across his 31 repositories: 7,488 files considered, 5,755 read, 1,733 skipped with the reason named (binary extension, over the size cap, binary content), and 69,071,462 bytes inspected. The numbers are the run in <code>bench/results/coverage-2026-12-27.json</code>. Before that line existed, a clean scan and a scan that could not look printed the same two words.</p>
   <div class="limits"><ol data-mo="steps"><li><span class="n">01</span><p><b>Seventeen findings is a small sample.</b> Ten are real, six are not secrets and one is a false positive, so the precision on this corpus is 10 of 17 and rests on seventeen judgements.</p></li><li><span class="n">02</span><p><b>The corpus is six public repositories at one commit each,</b> not a scan of the internet.</p></li><li><span class="n">03</span><p><b>detect-secrets did not complete in the harness,</b> so it has no row rather than a bad row.</p></li><li><span class="n">04</span><p><b>trufflehog was run with verification off</b> to keep the run offline and repeatable. That is a different tool from trufflehog with verification on, and it is labelled that way.</p></li><li><span class="n">05</span><p><b>Verification is a canary, not a live check of a leaked key.</b> <span class="mono">--verify-canary</span> sends exactly one request, to an endpoint you name, and only with a value you planted for the purpose. Every other finding is reported unverified with the reason, because a key found in a repository is evidence of a leak and not permission to use it.</p></li></ol></div>
 </div></div></section>
 

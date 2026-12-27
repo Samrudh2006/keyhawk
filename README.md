@@ -12,7 +12,7 @@ Measured: on **1,500 files from six real public repositories** (axios, django, e
 <p align="center">
   <a href="https://github.com/Samrudh2006/keyhawk/actions/workflows/ci.yml"><img src="https://github.com/Samrudh2006/keyhawk/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
   <img src="https://img.shields.io/badge/python-3.8%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="python 3.8+">
-  <img src="https://img.shields.io/badge/tests-56%20passing-2ea043?style=flat-square" alt="56 tests">
+  <img src="https://img.shields.io/badge/tests-63%20passing-2ea043?style=flat-square" alt="63 tests">
   <img src="https://img.shields.io/badge/precision-8%2F8%20on%20real%20findings-E2542B?style=flat-square" alt="precision 8/8">
   <img src="https://img.shields.io/badge/network%20calls-0-EFE9DD?style=flat-square&labelColor=101114" alt="no network">
   <img src="https://img.shields.io/badge/license-MIT-6e7681?style=flat-square" alt="MIT">
@@ -92,6 +92,17 @@ Values are redacted in every output format unless you pass `--show-secrets`. The
 anywhere: there is no network code in it.
 
 The terminal block on the page is a run of a three-file tree that `scripts/make_sample_tree.py` builds in the checkout, and `scripts/check_page.py` re-runs that scan and fails on any drift in the block, so it is reproducible rather than captured.
+
+### What a scan read, and what it could not
+
+Every report ends with a coverage line, and every JSON report carries the same numbers:
+
+```
+6 findings in 2 files (4 critical, 2 high)
+3 files considered, 3 read, 0 skipped, 560 bytes inspected.
+```
+
+A file the scanner does not open is counted and named, not dropped: `binary extension`, `over the size cap`, `binary content`, `excluded by glob`. A UTF-16 file is text and is decoded rather than skipped. On the thirty-one repositories in `bench/results/coverage-2026-12-27.json` that line reads **7,488 files considered, 5,755 read, 1,733 skipped (1,712 binary extension, 14 binary content, 7 over the size cap), 69,071,462 bytes inspected** - so a clean scan and a scan that could not look no longer print the same two words.
 
 ## Measured accuracy
 
@@ -227,7 +238,7 @@ as a pre-commit hook or a CI gate.
 ## Tests and CI
 
 ```bash
-python3 -m unittest discover -s tests -v     # 56 tests
+python3 -m unittest discover -s tests -v     # 63 tests
 ```
 
 CI runs the unit tests on **ubuntu-latest, windows-latest and macos-latest** across **Python 3.8, 3.11 and

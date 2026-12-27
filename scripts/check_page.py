@@ -20,6 +20,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, "docs", "index.html")
 RESULTS = os.path.join(ROOT, "bench", "results", "public.json")
+COVERAGE = os.path.join(ROOT, "bench", "results", "coverage-2026-12-27.json")
 
 # Claims the recorded run does not support, in every form they took on this page.
 FORBIDDEN = ["8 of 8", "4 of 11", "15 of 16", "1,500-file", "eight findings on 1,500",
@@ -51,6 +52,7 @@ ALLOWED = {
     "02": "part of a sample timestamp",
     "12": "the month in the dates on the page",
     "52": "part of a commit timestamp",
+    "27": "the day in the coverage run's file name, bench/results/coverage-2026-12-27.json",
 }
 
 TOKEN = re.compile(r"(?<![\w.])[-+]?\d[\d,]*(?:\.\d+)?%?(?![\w])")
@@ -108,7 +110,7 @@ def _sample_run():
     import tempfile
 
     sys.path.insert(0, ROOT)
-    from keyhawk.engine import dedupe, scan_path, sort_findings
+    from keyhawk.engine import dedupe, scan_tree, sort_findings
     from keyhawk.report import summary, table
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -117,9 +119,10 @@ def _sample_run():
                                "--dest", dest], capture_output=True, text=True)
         if proc.returncode != 0:
             raise SystemExit("the sample tree could not be built: " + proc.stderr.strip())
-        findings = sort_findings(dedupe(scan_path(dest)))
+        findings, coverage = scan_tree(dest)
+        findings = sort_findings(dedupe(findings))
         files = sum(len(names) for _root, _dirs, names in os.walk(dest))
-    lines = table(findings, False).split("\n") + ["", summary(findings)]
+    lines = table(findings, False).split("\n") + ["", summary(findings), coverage.line()]
     return [line.rstrip() for line in lines], files, len(findings)
 
 
@@ -134,6 +137,14 @@ def main(argv: list[str] | None = None) -> int:
     checks = 0
 
     totals = data["totals"]
+    coverage = json.load(open(COVERAGE, encoding="utf-8"))["totals"]
+    for phrase, what in ((f"{coverage['files']:,} files considered", "files considered"),
+                         (f"{coverage['read']:,} read", "files read"),
+                         (f"{coverage['skipped_total']:,} skipped", "files skipped"),
+                         (f"{coverage['bytes_read']:,} bytes", "bytes inspected")):
+        checks += 1
+        if phrase not in page:
+            failures.append("page does not state the coverage run's %s as %r" % (what, phrase))
     checks += 1
     if totals["findings"] != sum(r.get("finding_count", 0) for r in data["repos"]):
         failures.append("results file disagrees with itself about the finding count")
@@ -239,7 +250,7 @@ def main(argv: list[str] | None = None) -> int:
     # counts imported above, or named in ALLOWED with its reason. A presence check
     # lets a wrong figure sit beside a right one; this does not.
     values: list = []
-    for path in (RESULTS, os.path.join(ROOT, "bench", "labels.json")):
+    for path in (RESULTS, COVERAGE, os.path.join(ROOT, "bench", "labels.json")):
         with open(path) as fh:
             numbers_in(json.load(fh), values)
     values.extend([len(RULES), len(FILE_RULES), len(RULES) + len(FILE_RULES)])

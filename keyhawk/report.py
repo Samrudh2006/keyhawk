@@ -79,7 +79,7 @@ def summary(findings: List[Finding]) -> str:
     return f"{len(findings)} finding{'s' if len(findings) != 1 else ''} in {files} file{'s' if files != 1 else ''} ({', '.join(parts)})"
 
 
-def to_json(findings: List[Finding], show_secrets: bool = False) -> str:
+def to_json(findings: List[Finding], show_secrets: bool = False, coverage=None) -> str:
     payload = {
         "tool": "keyhawk",
         "version": _version(),
@@ -90,6 +90,8 @@ def to_json(findings: List[Finding], show_secrets: bool = False) -> str:
         },
         "findings": [f.to_dict(show_secrets) for f in findings],
     }
+    if coverage is not None:
+        payload["coverage"] = coverage.to_dict() if hasattr(coverage, "to_dict") else dict(coverage)
     return json.dumps(payload, indent=2)
 
 

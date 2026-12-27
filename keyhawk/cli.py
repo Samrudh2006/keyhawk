@@ -17,12 +17,14 @@ from typing import List, Optional
 
 from . import __version__
 from .engine import (
+    Coverage,
     Finding,
     apply_baseline,
     dedupe,
     load_baseline,
     scan_path,
     scan_text,
+    scan_tree,
     sort_findings,
 )
 from . import verify
@@ -81,6 +83,7 @@ def _run_scan(args: argparse.Namespace) -> int:
     target = args.target
     use_entropy = not args.no_entropy
     findings: List[Finding] = []
+    coverage: Optional[Coverage] = None
     tmpdir: Optional[str] = None
 
     try:
@@ -92,9 +95,9 @@ def _run_scan(args: argparse.Namespace) -> int:
             tmpdir = tempfile.mkdtemp(prefix="keyhawk-")
             dest = os.path.join(tmpdir, "repo")
             clone_shallow(target, dest)
-            findings = scan_path(dest, min_confidence=args.min_confidence,
-                                 use_entropy=use_entropy, exclude=args.exclude,
-                                 max_bytes=args.max_file_size)
+            findings, coverage = scan_tree(dest, min_confidence=args.min_confidence,
+                                           use_entropy=use_entropy, exclude=args.exclude,
+                                           max_bytes=args.max_file_size)
             for f in findings:
                 f.path = f.path.lstrip("./")
         elif not os.path.exists(target):
@@ -107,9 +110,9 @@ def _run_scan(args: argparse.Namespace) -> int:
             findings = scan_git_history(target, min_confidence=args.min_confidence,
                                         use_entropy=use_entropy, max_commits=args.max_commits)
         else:
-            findings = scan_path(target, min_confidence=args.min_confidence,
-                                 use_entropy=use_entropy, exclude=args.exclude,
-                                 max_bytes=args.max_file_size)
+            findings, coverage = scan_tree(target, min_confidence=args.min_confidence,
+                                           use_entropy=use_entropy, exclude=args.exclude,
+                                           max_bytes=args.max_file_size)
     finally:
         if tmpdir:
             shutil.rmtree(tmpdir, ignore_errors=True)
@@ -134,8 +137,10 @@ def _run_scan(args: argparse.Namespace) -> int:
     if args.format == "table":
         body = "" if args.quiet else table(findings, args.show_secrets) + "\n\n"
         body += summary(findings)
+        if coverage is not None:
+            body += "\n" + coverage.line()
     elif args.format == "json":
-        body = to_json(findings, args.show_secrets)
+        body = to_json(findings, args.show_secrets, coverage)
     elif args.format == "sarif":
         body = to_sarif(findings)
     elif args.format == "markdown":
@@ -148,6 +153,8 @@ def _run_scan(args: argparse.Namespace) -> int:
             fh.write(body + ("\n" if not body.endswith("\n") else ""))
         if args.format == "table":
             print(summary(findings))
+            if coverage is not None:
+                print(coverage.line())
             print(f"report written to {args.output}")
     else:
         print(body)

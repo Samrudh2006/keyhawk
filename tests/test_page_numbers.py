@@ -43,12 +43,12 @@ class PageNumberTests(unittest.TestCase):
                           "11,429")
 
     def test_the_guard_fails_when_the_finding_count_moves(self):
-        self.assert_fails(self.page.replace("17 findings", "18 findings", 1), "18")
+        self.assert_fails(self.page.replace("17 findings", "18 findings"), "17 findings")
 
     def test_the_guard_fails_when_the_rule_counts_move(self):
         """The counts are imported from the package, so a typed one cannot pass."""
         self.assertIn("77 content rules", self.page)
-        self.assert_fails(self.page.replace("77 content rules", "78 content rules", 1), "78")
+        self.assert_fails(self.page.replace("77 content rules", "78 content rules"), "77 content rules")
 
     def test_the_guard_fails_on_a_number_no_committed_file_produces(self):
         self.assert_fails(self.page.replace("the one number", "the one number 412", 1), "412")

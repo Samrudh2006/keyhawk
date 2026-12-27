@@ -327,13 +327,67 @@ def scan_text(
     return findings
 
 
+class Coverage(dict):
+    """What a scan looked at, and what it could not.
+
+    A scanner that says "no findings" over files it never opened is telling a
+    comforting story. This records every file it considered, every file it read,
+    every file it skipped with the reason, and how many bytes it actually
+    inspected, so the report can say which of those two things happened.
+    """
+
+    def __init__(self):
+        super().__init__(
+            files=0, read=0, bytes_read=0, bytes_skipped=0,
+            skipped={}, encodings={},
+        )
+
+    def consider(self) -> None:
+        self["files"] += 1
+
+    def skip(self, reason: str, size: int) -> None:
+        self["skipped"][reason] = self["skipped"].get(reason, 0) + 1
+        self["bytes_skipped"] += max(0, size)
+
+    def keep(self, size: int, encoding: str) -> None:
+        self["read"] += 1
+        self["bytes_read"] += max(0, size)
+        self["encodings"][encoding] = self["encodings"].get(encoding, 0) + 1
+
+    def to_dict(self) -> Dict:
+        out = dict(self)
+        out["skipped_total"] = sum(self["skipped"].values())
+        out["percent_read"] = round(100.0 * self["read"] / self["files"], 1) if self["files"] else 0.0
+        return out
+
+    def line(self) -> str:
+        """One line for a terminal, in the shape of the summary line."""
+        if not self["files"]:
+            return "0 files considered."
+        parts = [f"{self['files']} files considered", f"{self['read']} read"]
+        if self["skipped"]:
+            detail = ", ".join(f"{n} {reason}" for reason, n in sorted(self["skipped"].items(), key=lambda kv: -kv[1]))
+            parts.append(f"{sum(self['skipped'].values())} skipped ({detail})")
+        else:
+            parts.append("0 skipped")
+        parts.append(f"{self['bytes_read']:,} bytes inspected")
+        return ", ".join(parts) + "."
+
+
 def iter_files(root: str, exclude: Optional[Iterable[str]] = None, max_bytes: int = 2_000_000):
     """Yield (path, absolute path) for scannable files under ``root``."""
+    for rel, full, reason in walk_files(root, exclude, max_bytes):
+        if reason is None:
+            yield rel, full
+
+
+def walk_files(root: str, exclude: Optional[Iterable[str]] = None, max_bytes: int = 2_000_000):
+    """Yield (path, absolute path, skip reason or None) for every file under ``root``."""
     import fnmatch
 
     excludes = list(exclude or [])
     if os.path.isfile(root):
-        yield root, root
+        yield root, root, None
         return
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
@@ -341,30 +395,93 @@ def iter_files(root: str, exclude: Optional[Iterable[str]] = None, max_bytes: in
             full = os.path.join(dirpath, name)
             rel = os.path.relpath(full, root)
             if any(fnmatch.fnmatch(rel, pat) or fnmatch.fnmatch(name, pat) for pat in excludes):
+                yield rel, full, "excluded by glob"
                 continue
             ext = os.path.splitext(name)[1].lower()
             if ext in BINARY_EXT:
+                yield rel, full, "binary extension"
                 continue
             try:
-                if os.path.getsize(full) > max_bytes:
-                    continue
+                size = os.path.getsize(full)
             except OSError:
+                yield rel, full, "unreadable"
                 continue
-            yield rel, full
+            if size > max_bytes:
+                yield rel, full, "over the size cap"
+                continue
+            yield rel, full, None
 
 
-def read_text(path: str) -> Optional[str]:
+def decode_text(chunk: bytes) -> Tuple[Optional[str], str]:
+    """Decode file bytes, and say how.
+
+    A UTF-16 file is text: it has a BOM and NUL bytes, and skipping it because of
+    the NULs would silently drop a Windows config file from every scan.
+    """
+    if chunk[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        try:
+            return chunk.decode("utf-16"), "utf-16"
+        except UnicodeDecodeError:
+            return None, "binary content"
+    if chunk[:3] == b"\xef\xbb\xbf":
+        try:
+            return chunk[3:].decode("utf-8"), "utf-8-sig"
+        except UnicodeDecodeError:
+            pass
+    if b"\x00" in chunk[:8192]:
+        return None, "binary content"
+    try:
+        return chunk.decode("utf-8"), "utf-8"
+    except UnicodeDecodeError:
+        return chunk.decode("latin-1", "replace"), "latin-1"
+
+
+def read_text(path: str, max_bytes: int = 2_000_000) -> Optional[str]:
+    text, _encoding = read_text_with_encoding(path, max_bytes)
+    return text
+
+
+def read_text_with_encoding(path: str, max_bytes: int = 2_000_000) -> Tuple[Optional[str], str]:
     try:
         with open(path, "rb") as fh:
-            chunk = fh.read(2_000_000)
+            chunk = fh.read(max_bytes)
     except OSError:
-        return None
-    if b"\x00" in chunk[:8192]:
-        return None
-    try:
-        return chunk.decode("utf-8")
-    except UnicodeDecodeError:
-        return chunk.decode("latin-1", "replace")
+        return None, "unreadable"
+    return decode_text(chunk)
+
+
+def scan_tree(
+    root: str,
+    min_confidence: float = 0.4,
+    use_entropy: bool = True,
+    exclude: Optional[Iterable[str]] = None,
+    max_bytes: int = 2_000_000,
+) -> Tuple[List[Finding], Coverage]:
+    """Scan a path and report what was read, in one pass."""
+    findings: List[Finding] = []
+    coverage = Coverage()
+    for rel, full, reason in walk_files(root, exclude, max_bytes):
+        coverage.consider()
+        if reason is not None:
+            try:
+                size = os.path.getsize(full)
+            except OSError:
+                size = 0
+            coverage.skip(reason, size)
+            continue
+        text, encoding = read_text_with_encoding(full, max_bytes)
+        if text is None:
+            try:
+                size = os.path.getsize(full)
+            except OSError:
+                size = 0
+            coverage.skip(encoding, size)
+            continue
+        coverage.keep(len(text.encode("utf-8", "replace")), encoding)
+        findings.extend(f for f in scan_file_rules(rel) if f.confidence >= min_confidence)
+        for i, line in enumerate(text.splitlines(), start=1):
+            findings.extend(scan_line(line, rel, i, min_confidence, use_entropy))
+    return findings, coverage
 
 
 def scan_path(
@@ -374,14 +491,7 @@ def scan_path(
     exclude: Optional[Iterable[str]] = None,
     max_bytes: int = 2_000_000,
 ) -> List[Finding]:
-    findings: List[Finding] = []
-    for rel, full in iter_files(root, exclude, max_bytes):
-        findings.extend(f for f in scan_file_rules(rel) if f.confidence >= min_confidence)
-        text = read_text(full)
-        if text is None:
-            continue
-        for i, line in enumerate(text.splitlines(), start=1):
-            findings.extend(scan_line(line, rel, i, min_confidence, use_entropy))
+    findings, _coverage = scan_tree(root, min_confidence, use_entropy, exclude, max_bytes)
     return findings
 
 

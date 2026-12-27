@@ -1,0 +1,579 @@
+{
+ "measurement": "coverage",
+ "repos": [
+  {
+   "commit": "c7f143a18cb1",
+   "coverage": {
+    "bytes_read": 1147311,
+    "bytes_skipped": 39720510,
+    "encodings": {
+     "utf-8": 127
+    },
+    "files": 353,
+    "percent_read": 36.0,
+    "read": 127,
+    "skipped": {
+     "binary content": 1,
+     "binary extension": 225
+    },
+    "skipped_total": 226
+   },
+   "repo": "Annavaram-website"
+  },
+  {
+   "commit": "ad20529dd906",
+   "coverage": {
+    "bytes_read": 7336935,
+    "bytes_skipped": 98969565,
+    "encodings": {
+     "utf-8": 470
+    },
+    "files": 651,
+    "percent_read": 72.2,
+    "read": 470,
+    "skipped": {
+     "binary extension": 177,
+     "over the size cap": 4
+    },
+    "skipped_total": 181
+   },
+   "repo": "AyuSwar-Mobile"
+  },
+  {
+   "commit": "b9810c574057",
+   "coverage": {
+    "bytes_read": 5758511,
+    "bytes_skipped": 25610608,
+    "encodings": {
+     "utf-8": 265
+    },
+    "files": 348,
+    "percent_read": 76.1,
+    "read": 265,
+    "skipped": {
+     "binary extension": 83
+    },
+    "skipped_total": 83
+   },
+   "repo": "Ayuswar-Ai"
+  },
+  {
+   "commit": "c846bd859e65",
+   "coverage": {
+    "bytes_read": 3713058,
+    "bytes_skipped": 10043016,
+    "encodings": {
+     "utf-8": 741
+    },
+    "files": 789,
+    "percent_read": 93.9,
+    "read": 741,
+    "skipped": {
+     "binary extension": 48
+    },
+    "skipped_total": 48
+   },
+   "repo": "Brahma"
+  },
+  {
+   "commit": "143747dad208",
+   "coverage": {
+    "bytes_read": 6386347,
+    "bytes_skipped": 62350164,
+    "encodings": {
+     "utf-8": 64
+    },
+    "files": 148,
+    "percent_read": 43.2,
+    "read": 64,
+    "skipped": {
+     "binary extension": 84
+    },
+    "skipped_total": 84
+   },
+   "repo": "MY_LINUX_JOURNEY"
+  },
+  {
+   "commit": "09942f0063d2",
+   "coverage": {
+    "bytes_read": 4416207,
+    "bytes_skipped": 39735092,
+    "encodings": {
+     "latin-1": 6,
+     "utf-8": 267
+    },
+    "files": 316,
+    "percent_read": 86.4,
+    "read": 273,
+    "skipped": {
+     "binary extension": 42,
+     "over the size cap": 1
+    },
+    "skipped_total": 43
+   },
+   "repo": "PhishScope"
+  },
+  {
+   "commit": "3b011167861f",
+   "coverage": {
+    "bytes_read": 187864,
+    "bytes_skipped": 0,
+    "encodings": {
+     "utf-8": 3
+    },
+    "files": 3,
+    "percent_read": 100.0,
+    "read": 3,
+    "skipped": {},
+    "skipped_total": 0
+   },
+   "repo": "Samrudh2006"
+  },
+  {
+   "commit": "282dcc12427c",
+   "coverage": {
+    "bytes_read": 5396,
+    "bytes_skipped": 67163,
+    "encodings": {
+     "utf-8": 3
+    },
+    "files": 9,
+    "percent_read": 33.3,
+    "read": 3,
+    "skipped": {
+     "binary extension": 6
+    },
+    "skipped_total": 6
+   },
+   "repo": "Samrudh2006.github.io"
+  },
+  {
+   "commit": "fc810c37aa42",
+   "coverage": {
+    "bytes_read": 1540276,
+    "bytes_skipped": 50798990,
+    "encodings": {
+     "utf-8": 115
+    },
+    "files": 305,
+    "percent_read": 37.7,
+    "read": 115,
+    "skipped": {
+     "binary extension": 190
+    },
+    "skipped_total": 190
+   },
+   "repo": "Sparkfolk"
+  },
+  {
+   "commit": "b2e065424d11",
+   "coverage": {
+    "bytes_read": 1481410,
+    "bytes_skipped": 2480631,
+    "encodings": {
+     "utf-8": 103
+    },
+    "files": 195,
+    "percent_read": 52.8,
+    "read": 103,
+    "skipped": {
+     "binary extension": 92
+    },
+    "skipped_total": 92
+   },
+   "repo": "anveshana"
+  },
+  {
+   "commit": "7c4fb6a0878f",
+   "coverage": {
+    "bytes_read": 3095681,
+    "bytes_skipped": 76993620,
+    "encodings": {
+     "utf-8": 282
+    },
+    "files": 321,
+    "percent_read": 87.9,
+    "read": 282,
+    "skipped": {
+     "binary content": 3,
+     "binary extension": 36
+    },
+    "skipped_total": 39
+   },
+   "repo": "beaconhunter"
+  },
+  {
+   "commit": "34c5679a2a79",
+   "coverage": {
+    "bytes_read": 1933266,
+    "bytes_skipped": 202515,
+    "encodings": {
+     "utf-8": 74
+    },
+    "files": 79,
+    "percent_read": 93.7,
+    "read": 74,
+    "skipped": {
+     "binary extension": 5
+    },
+    "skipped_total": 5
+   },
+   "repo": "chainfish"
+  },
+  {
+   "commit": "29ff7c960c45",
+   "coverage": {
+    "bytes_read": 1278255,
+    "bytes_skipped": 606978,
+    "encodings": {
+     "utf-8": 84
+    },
+    "files": 102,
+    "percent_read": 82.4,
+    "read": 84,
+    "skipped": {
+     "binary extension": 18
+    },
+    "skipped_total": 18
+   },
+   "repo": "dangle"
+  },
+  {
+   "commit": "c25588ee38a1",
+   "coverage": {
+    "bytes_read": 1366490,
+    "bytes_skipped": 218150,
+    "encodings": {
+     "utf-8": 36
+    },
+    "files": 41,
+    "percent_read": 87.8,
+    "read": 36,
+    "skipped": {
+     "binary content": 1,
+     "binary extension": 4
+    },
+    "skipped_total": 5
+   },
+   "repo": "dastavej"
+  },
+  {
+   "commit": "16c0353a0064",
+   "coverage": {
+    "bytes_read": 18064237,
+    "bytes_skipped": 72765041,
+    "encodings": {
+     "utf-8": 1898,
+     "utf-8-sig": 30
+    },
+    "files": 2285,
+    "percent_read": 84.4,
+    "read": 1928,
+    "skipped": {
+     "binary content": 1,
+     "binary extension": 354,
+     "over the size cap": 2
+    },
+    "skipped_total": 357
+   },
+   "repo": "drishti"
+  },
+  {
+   "commit": "06d906c59e26",
+   "coverage": {
+    "bytes_read": 1749718,
+    "bytes_skipped": 1846140,
+    "encodings": {
+     "utf-8": 255
+    },
+    "files": 329,
+    "percent_read": 77.5,
+    "read": 255,
+    "skipped": {
+     "binary extension": 74
+    },
+    "skipped_total": 74
+   },
+   "repo": "ioctrace"
+  },
+  {
+   "commit": "8d3118b17451",
+   "coverage": {
+    "bytes_read": 211568,
+    "bytes_skipped": 160142,
+    "encodings": {
+     "utf-8": 36
+    },
+    "files": 37,
+    "percent_read": 97.3,
+    "read": 36,
+    "skipped": {
+     "binary extension": 1
+    },
+    "skipped_total": 1
+   },
+   "repo": "kapala"
+  },
+  {
+   "commit": "73b41e1131ac",
+   "coverage": {
+    "bytes_read": 101075,
+    "bytes_skipped": 0,
+    "encodings": {
+     "utf-8": 17
+    },
+    "files": 17,
+    "percent_read": 100.0,
+    "read": 17,
+    "skipped": {},
+    "skipped_total": 0
+   },
+   "repo": "kavacham"
+  },
+  {
+   "commit": "a7dbb6c36a1f",
+   "coverage": {
+    "bytes_read": 346313,
+    "bytes_skipped": 1872894,
+    "encodings": {
+     "utf-8": 47
+    },
+    "files": 122,
+    "percent_read": 38.5,
+    "read": 47,
+    "skipped": {
+     "binary extension": 75
+    },
+    "skipped_total": 75
+   },
+   "repo": "keyhawk"
+  },
+  {
+   "commit": "7184ab863dd6",
+   "coverage": {
+    "bytes_read": 2321132,
+    "bytes_skipped": 33632838,
+    "encodings": {
+     "utf-8": 218
+    },
+    "files": 238,
+    "percent_read": 91.6,
+    "read": 218,
+    "skipped": {
+     "binary extension": 20
+    },
+    "skipped_total": 20
+   },
+   "repo": "loghawk"
+  },
+  {
+   "commit": "1a9f1695853f",
+   "coverage": {
+    "bytes_read": 1687175,
+    "bytes_skipped": 5053062,
+    "encodings": {
+     "utf-8": 199
+    },
+    "files": 234,
+    "percent_read": 85.0,
+    "read": 199,
+    "skipped": {
+     "binary content": 4,
+     "binary extension": 31
+    },
+    "skipped_total": 35
+   },
+   "repo": "orchids-curecoders"
+  },
+  {
+   "commit": "7cfa03614b83",
+   "coverage": {
+    "bytes_read": 1390462,
+    "bytes_skipped": 881204,
+    "encodings": {
+     "utf-8": 65
+    },
+    "files": 83,
+    "percent_read": 78.3,
+    "read": 65,
+    "skipped": {
+     "binary extension": 18
+    },
+    "skipped_total": 18
+   },
+   "repo": "overmatch"
+  },
+  {
+   "commit": "9d975238c7e7",
+   "coverage": {
+    "bytes_read": 147104,
+    "bytes_skipped": 0,
+    "encodings": {
+     "utf-8": 33
+    },
+    "files": 33,
+    "percent_read": 100.0,
+    "read": 33,
+    "skipped": {},
+    "skipped_total": 0
+   },
+   "repo": "pramana"
+  },
+  {
+   "commit": "34f4e2e6dba5",
+   "coverage": {
+    "bytes_read": 632797,
+    "bytes_skipped": 1908583,
+    "encodings": {
+     "utf-8": 64
+    },
+    "files": 87,
+    "percent_read": 73.6,
+    "read": 64,
+    "skipped": {
+     "binary content": 4,
+     "binary extension": 19
+    },
+    "skipped_total": 23
+   },
+   "repo": "sakshi"
+  },
+  {
+   "commit": "43021bfd47e3",
+   "coverage": {
+    "bytes_read": 7120,
+    "bytes_skipped": 0,
+    "encodings": {
+     "utf-8": 3
+    },
+    "files": 3,
+    "percent_read": 100.0,
+    "read": 3,
+    "skipped": {},
+    "skipped_total": 0
+   },
+   "repo": "scoop-drishti"
+  },
+  {
+   "commit": "0c3d3f9a9957",
+   "coverage": {
+    "bytes_read": 383749,
+    "bytes_skipped": 595292,
+    "encodings": {
+     "utf-8": 60
+    },
+    "files": 78,
+    "percent_read": 76.9,
+    "read": 60,
+    "skipped": {
+     "binary extension": 18
+    },
+    "skipped_total": 18
+   },
+   "repo": "shruti"
+  },
+  {
+   "commit": "bc9ab36b9865",
+   "coverage": {
+    "bytes_read": 968559,
+    "bytes_skipped": 11366808,
+    "encodings": {
+     "utf-8": 69
+    },
+    "files": 88,
+    "percent_read": 78.4,
+    "read": 69,
+    "skipped": {
+     "binary extension": 19
+    },
+    "skipped_total": 19
+   },
+   "repo": "soc-suite"
+  },
+  {
+   "commit": "8ff9b6beba66",
+   "coverage": {
+    "bytes_read": 33068,
+    "bytes_skipped": 0,
+    "encodings": {
+     "utf-8": 7
+    },
+    "files": 7,
+    "percent_read": 100.0,
+    "read": 7,
+    "skipped": {},
+    "skipped_total": 0
+   },
+   "repo": "uptime-monitor"
+  },
+  {
+   "commit": "18721761ef1f",
+   "coverage": {
+    "bytes_read": 17496,
+    "bytes_skipped": 0,
+    "encodings": {
+     "utf-8": 4
+    },
+    "files": 4,
+    "percent_read": 100.0,
+    "read": 4,
+    "skipped": {},
+    "skipped_total": 0
+   },
+   "repo": "uptime-worker"
+  },
+  {
+   "commit": "b1a1c25556aa",
+   "coverage": {
+    "bytes_read": 1064011,
+    "bytes_skipped": 1741772,
+    "encodings": {
+     "utf-8": 53
+    },
+    "files": 126,
+    "percent_read": 42.1,
+    "read": 53,
+    "skipped": {
+     "binary extension": 73
+    },
+    "skipped_total": 73
+   },
+   "repo": "vajra"
+  },
+  {
+   "commit": "bdc48431f960",
+   "coverage": {
+    "bytes_read": 298871,
+    "bytes_skipped": 0,
+    "encodings": {
+     "utf-8": 57
+    },
+    "files": 57,
+    "percent_read": 100.0,
+    "read": 57,
+    "skipped": {},
+    "skipped_total": 0
+   },
+   "repo": "website-audit-extension"
+  }
+ ],
+ "tool": "keyhawk",
+ "totals": {
+  "bytes_read": 69071462,
+  "bytes_skipped": 539620778,
+  "encodings": {
+   "latin-1": 6,
+   "utf-8": 5719,
+   "utf-8-sig": 30
+  },
+  "files": 7488,
+  "percent_read": 76.9,
+  "read": 5755,
+  "skipped": {
+   "binary content": 14,
+   "binary extension": 1712,
+   "over the size cap": 7
+  },
+  "skipped_total": 1733
+ }
+}
