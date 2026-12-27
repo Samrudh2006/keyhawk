@@ -109,6 +109,7 @@ class Finding:
     note: str = ""
     context: str = ""
     source: str = "file"
+    verification: Dict = field(default_factory=dict)
 
     def to_dict(self, show_secrets: bool = False) -> Dict:
         d = asdict(self)

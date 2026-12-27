@@ -202,7 +202,7 @@ failure was that interpreter install, not a test.
 - The corpus is six public repositories at one commit each, not a scan of the internet.
 - trufflehog was run with verification off to keep the run offline and repeatable. That is a different
   configuration from trufflehog with verification on, and the table labels it that way.
-- keyhawk finds credentials in files. It does not tell you whether they are still valid.
+- keyhawk finds credentials in files. It does not check a leaked key against the provider: `--verify-canary URL --canary-file PATH` sends exactly one request, to the endpoint you name, and only with a value you planted for the purpose. Every other finding is reported `unverified` with the reason, because a key found in a repository is evidence of a leak and not permission to use it.
 - Redaction is on by default, which means a finding you act on needs `--show-secrets` to be readable. That is a
   deliberate trade.
 

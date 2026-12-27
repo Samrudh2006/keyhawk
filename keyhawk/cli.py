@@ -25,6 +25,7 @@ from .engine import (
     scan_text,
     sort_findings,
 )
+from . import verify
 from .report import summary, table, to_csv, to_json, to_markdown, to_sarif
 from .rules import FILE_RULES, RULES, SEVERITY_ORDER
 from .sources import clone_shallow, looks_like_git_url, scan_git_history
@@ -54,6 +55,10 @@ def build_parser() -> argparse.ArgumentParser:
     scan.add_argument("--exclude", action="append", default=[], metavar="GLOB",
                       help="skip paths matching this glob (repeatable)")
     scan.add_argument("--no-entropy", action="store_true", help="disable entropy thresholds")
+    scan.add_argument("--verify-canary", default=None, metavar="URL",
+                      help="verify only the canary value, against this endpoint you control")
+    scan.add_argument("--canary-file", default=None, metavar="PATH",
+                      help="file holding the canary value; nothing else is ever sent")
     scan.add_argument("--show-secrets", action="store_true",
                       help="print full values instead of redacting them")
     scan.add_argument("--max-file-size", type=int, default=2_000_000, help="skip files larger than this many bytes")
@@ -111,6 +116,13 @@ def _run_scan(args: argparse.Namespace) -> int:
 
     findings = sort_findings(dedupe(findings))
     findings = _filter_severity(findings, args.severity)
+    canary = None
+    if args.canary_file:
+        with open(args.canary_file, encoding="utf-8") as fh:
+            canary = fh.read().strip()
+    # every finding carries a verification state, so a report that never asked for
+    # verification says so instead of leaving the field empty
+    findings = verify.annotate(findings, args.verify_canary, canary)
 
     if args.baseline:
         try:
