@@ -236,3 +236,76 @@ class TestCli(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def _jwt(payload_json: str) -> str:
+    import base64
+    enc = lambda b: base64.urlsafe_b64encode(b).decode().rstrip("=")
+    head = enc(b'{"alg":"HS256","typ":"JWT"}')
+    body = enc(payload_json.encode())
+    sig = enc(b"signature-bytes-0123456789abcdefghij")
+    return head + "." + body + "." + sig
+
+
+class TestTemplateValues(unittest.TestCase):
+    """A template, an identifier and a build output are not a leak.
+
+    Each of these fired on Farm_Intellect, a real repository of his: a
+    postgres://user:password@host template counted as three critical findings, an
+    .env.example counted as a committed env file, React setting names counted as
+    assigned secrets, and three names inside a minified vendor bundle.
+    """
+
+    def test_database_url_template_is_not_a_finding(self):
+        line = "DATABASE_URL=postgresql://user:password@localhost:5432/app?schema=public"
+        self.assertNotIn("database-url", ids(line))
+
+    def test_database_url_with_a_real_password_still_is(self):
+        self.assertIn("database-url", ids("DATABASE_URL=" + DB_URL))
+
+    def test_env_example_is_the_file_the_rule_asks_for(self):
+        self.assertNotIn("env-file", {f.rule_id for f in scan_file_rules("backend/.env.example")})
+        self.assertIn("env-file", {f.rule_id for f in scan_file_rules("backend/.env")})
+
+    def test_camel_case_setting_name_is_an_identifier(self):
+        line = '        { key: "enableRegistration", label: "Enable New Registrations" },'
+        self.assertNotIn("generic-secret-assignment", ids(line))
+
+    def test_placeholder_env_value_is_an_instruction(self):
+        self.assertNotIn("generic-secret-env", ids("JWT_SECRET=replace-with-strong-secret"))
+
+    def test_localhost_url_is_not_a_secret(self):
+        self.assertNotIn("generic-secret-env", ids("VITE_API_BASE_URL=http://localhost:3001"))
+
+    def test_service_role_key_is_critical(self):
+        key = _jwt('{"iss":"supabase","ref":"abc","role":"service_role","exp":2095023512}')
+        found = [f for f in scan_text("SUPABASE_SERVICE_ROLE_KEY=" + key) if f.rule_id == "supabase-service-role"]
+        self.assertEqual(len(found), 1)
+        self.assertEqual(found[0].severity, "critical")
+
+    def test_anon_key_is_not_called_a_service_role_key(self):
+        key = _jwt('{"iss":"supabase","ref":"abc","role":"anon","exp":2095023512}')
+        self.assertNotIn("supabase-service-role", ids("VITE_SUPABASE_ANON_KEY=" + key))
+
+
+class TestMinifiedBundle(unittest.TestCase):
+    """A build output is where a variable named like a secret lives.
+
+    The weak generic rules are judged harder inside one; a provider format keeps
+    its confidence, because a real key in a bundle is still a real key.
+    """
+
+    def _bundle(self, line):
+        return "var a=1;" * 2500 + "\n" + line + "\n" + "var b=2;" * 2500
+
+    def test_weak_generic_assignment_falls_below_the_threshold(self):
+        text = self._bundle('e.key="Zx8Qw2Lp9Rt4Vb6N"')
+        self.assertNotIn("generic-secret-assignment", {f.rule_id for f in scan_text(text, path="assets/index-CGmJMiyt.js")})
+
+    def test_provider_key_in_a_bundle_is_still_reported(self):
+        text = self._bundle('var k="' + AWS_ID + '";')
+        self.assertIn("aws-access-key-id", {f.rule_id for f in scan_text(text, path="assets/index-CGmJMiyt.js")})
+
+    def test_the_same_line_outside_a_bundle_is_judged_normally(self):
+        text = 'e.key="Zx8Qw2Lp9Rt4Vb6N"'
+        self.assertIn("generic-secret-assignment", {f.rule_id for f in scan_text(text, path="src/app.js")})

@@ -158,10 +158,31 @@ def _is_placeholder(value: str) -> bool:
     return False
 
 
-def _context_adjustment(value: str, line: str, path: str, rule: Rule) -> Tuple[float, List[str]]:
+MINIFIED_EXT_RE = re.compile(r"\.(?:m?js|css)$", re.I)
+
+
+def is_minified(path: str, text: str) -> bool:
+    """A build output: one enormous line, or close to it.
+
+    A minified bundle is where a variable named like a secret lives, not where a
+    secret does, so the weak generic rules are judged harder there. Provider
+    formats keep their confidence: a real key in a bundle is still reported.
+    """
+    if not MINIFIED_EXT_RE.search(path):
+        return False
+    longest = max((len(line) for line in text.splitlines()), default=0)
+    return longest >= 2000 and len(text) >= 20000
+
+
+def _context_adjustment(value: str, line: str, path: str, rule: Rule,
+                        minified: bool = False) -> Tuple[float, List[str]]:
     """Multiplier and the reasons behind it, for one candidate."""
     factor = 1.0
     reasons: List[str] = []
+
+    if minified and rule.base_confidence < 0.9:
+        factor *= 0.6
+        reasons.append("minified bundle")
 
     if _is_placeholder(value):
         factor *= 0.05
@@ -207,9 +228,39 @@ def _valid_jwt(value: str) -> bool:
 PLACEHOLDER_WORDS = ("change", "your", "example", "sample", "placeholder", "replace",
                      "insert", "dummy", "fake", "here", "xxxx", "todo")
 
+# A connection string's password field, when it is an instruction rather than a
+# value: postgresql://user:password@localhost is a template, not a leak.
+PLACEHOLDER_PASSWORDS = {"password", "pass", "pwd", "secret", "passw0rd", "changeme",
+                         "change_me", "yourpassword", "your_password", "dbpassword",
+                         "mypassword", "test", "example"}
 
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:[-_][a-z0-9]+)+$")
 WORD_RE = re.compile(r"^[A-Za-z][a-z]+$")
+# enableRegistration, autoApproveExperts: an identifier, not a value.
+CAMEL_RE = re.compile(r"^[a-z]+(?:[A-Z][a-z0-9]*)+$")
+
+
+def _jwt_payload(value: str) -> str:
+    import base64
+    try:
+        payload = value.split(".")[1]
+        return base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)).decode("utf-8", "replace")
+    except Exception:
+        return ""
+
+
+def _database_url_has_credentials(value: str) -> bool:
+    """False when the userinfo is a template (user:password@localhost)."""
+    if "://" not in value or "@" not in value:
+        return True
+    userinfo = value.split("://", 1)[1].rsplit("@", 1)[0]
+    if ":" not in userinfo:
+        return True
+    password = userinfo.split(":", 1)[1]
+    lowered = password.lower()
+    if lowered in PLACEHOLDER_PASSWORDS:
+        return False
+    return not any(word in lowered for word in PLACEHOLDER_WORDS)
 
 
 def _rule_extra_check(rule: Rule, value: str) -> bool:
@@ -218,9 +269,28 @@ def _rule_extra_check(rule: Rule, value: str) -> bool:
         # CSS class or an object field: { key: 'published' }, 'lunar_timing',
         # 'av-feedback-hidden-until'. Those are slugs and words, not secrets, and
         # on real application code they were 95 of 111 findings.
-        if SLUG_RE.match(value) or WORD_RE.match(value) or " " in value:
+        if SLUG_RE.match(value) or WORD_RE.match(value) or CAMEL_RE.match(value) or " " in value:
             return False
         return True
+    if rule.id == "generic-secret-env":
+        # An env name that looks like a credential still has to hold a value:
+        # JWT_SECRET=replace-with-strong-secret is an instruction, and a
+        # localhost URL is a host, not a secret.
+        lowered = value.lower()
+        if any(word in lowered for word in PLACEHOLDER_WORDS):
+            return False
+        if lowered.startswith(("http://localhost", "https://localhost",
+                               "http://127.0.0.1", "https://127.0.0.1",
+                               "http://0.0.0.0", "https://0.0.0.0")):
+            return False
+        return True
+    if rule.id == "database-url":
+        # A connection string whose password field is "password" is a template.
+        return _database_url_has_credentials(value)
+    if rule.id == "supabase-service-role":
+        # A Supabase key is a JWT whose payload names its role. The service_role
+        # key bypasses row-level security, so it is the one that matters.
+        return '"service_role"' in _jwt_payload(value)
     if rule.id == "env-credential-assignment":
         # The name is a credential, so the value is where the judgement has to be
         # made: "change_this_super_secret_key" is an instruction, not a secret.
@@ -242,6 +312,7 @@ def scan_line(
     min_confidence: float = 0.4,
     use_entropy: bool = True,
     suppressed: Optional[Dict[str, int]] = None,
+    minified: bool = False,
 ) -> List[Finding]:
     """Return findings for a single line of text."""
     if not line or len(line) < 8:
@@ -283,7 +354,7 @@ def scan_line(
             if rule.keywords and any(k in line.lower() for k in rule.keywords):
                 confidence += 0.05
 
-            factor, why = _context_adjustment(value, line, path, rule)
+            factor, why = _context_adjustment(value, line, path, rule, minified)
             confidence *= factor
             reasons.extend(why)
 
@@ -314,9 +385,17 @@ def scan_line(
     return found
 
 
+ENV_TEMPLATE_RE = re.compile(r"(?i)(^|/)\.env\.(?:example|sample|template|dist|defaults)(\.[A-Za-z0-9_]+)?$")
+
+
 def scan_file_rules(path: str) -> List[Finding]:
     findings: List[Finding] = []
     for rule in FILE_RULES:
+        # .env.example is the file the rule tells you to commit instead. A real
+        # value in one is still caught by the content rules, which is where the
+        # judgement belongs: the name says template, the value says secret.
+        if rule.id == "env-file" and ENV_TEMPLATE_RE.search(path):
+            continue
         if rule.pattern.search(path):
             findings.append(
                 Finding(
@@ -345,8 +424,9 @@ def scan_text(
     findings: List[Finding] = []
     if include_file_rules:
         findings.extend(f for f in scan_file_rules(path) if f.confidence >= min_confidence)
+    minified = is_minified(path, text)
     for i, line in enumerate(text.splitlines(), start=1):
-        findings.extend(scan_line(line, path, i, min_confidence, use_entropy))
+        findings.extend(scan_line(line, path, i, min_confidence, use_entropy, None, minified))
     return findings
 
 
@@ -513,8 +593,10 @@ def scan_tree(
             continue
         coverage.keep(len(text.encode("utf-8", "replace")), encoding)
         findings.extend(f for f in scan_file_rules(rel) if f.confidence >= min_confidence)
+        minified = is_minified(rel, text)
         for i, line in enumerate(text.splitlines(), start=1):
-            findings.extend(scan_line(line, rel, i, min_confidence, use_entropy, coverage["suppressed"]))
+            findings.extend(scan_line(line, rel, i, min_confidence, use_entropy,
+                                      coverage["suppressed"], minified))
     return findings, coverage
 
 
