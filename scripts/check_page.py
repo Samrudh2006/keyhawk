@@ -21,6 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, "docs", "index.html")
 RESULTS = os.path.join(ROOT, "bench", "results", "public.json")
 COVERAGE = os.path.join(ROOT, "bench", "results", "coverage-2026-12-27.json")
+COVERAGE_PUBLIC = os.path.join(ROOT, "bench", "results", "coverage-public-2026-12-27.json")
 REMOVAL = os.path.join(ROOT, "bench", "results", "removal-2026-12-27.json")
 
 # Claims the recorded run does not support, in every form they took on this page.
@@ -151,10 +152,15 @@ def main(argv: list[str] | None = None) -> int:
         if scenario["scenario"] not in page:
             failures.append("page does not carry the removal scenario %r" % scenario["scenario"])
     coverage = json.load(open(COVERAGE, encoding="utf-8"))["totals"]
-    for phrase, what in ((f"{coverage['files']:,} files considered", "files considered"),
-                         (f"{coverage['read']:,} read", "files read"),
-                         (f"{coverage['skipped_total']:,} skipped", "files skipped"),
-                         (f"{coverage['bytes_read']:,} bytes", "bytes inspected")):
+    public = json.load(open(COVERAGE_PUBLIC, encoding="utf-8"))["totals"]
+    for phrase, what in ((f"{public['files']:,} files considered", "public files considered"),
+                         (f"{public['read']:,} read", "public files read"),
+                         (f"{public['skipped_total']:,} skipped", "public files skipped"),
+                         (f"{public['bytes_read']:,} bytes", "public bytes inspected"),
+                         (f"{coverage['files']:,} files considered", "his files considered"),
+                         (f"{coverage['read']:,} read", "his files read"),
+                         (f"{coverage['skipped_total']:,} skipped", "his files skipped"),
+                         (f"{coverage['bytes_read']:,} bytes", "his bytes inspected")):
         checks += 1
         if phrase not in page:
             failures.append("page does not state the coverage run's %s as %r" % (what, phrase))
@@ -263,7 +269,7 @@ def main(argv: list[str] | None = None) -> int:
     # counts imported above, or named in ALLOWED with its reason. A presence check
     # lets a wrong figure sit beside a right one; this does not.
     values: list = []
-    for path in (RESULTS, COVERAGE, REMOVAL, os.path.join(ROOT, "bench", "labels.json")):
+    for path in (RESULTS, COVERAGE, COVERAGE_PUBLIC, REMOVAL, os.path.join(ROOT, "bench", "labels.json")):
         with open(path) as fh:
             numbers_in(json.load(fh), values)
     values.extend([len(RULES), len(FILE_RULES), len(RULES) + len(FILE_RULES)])

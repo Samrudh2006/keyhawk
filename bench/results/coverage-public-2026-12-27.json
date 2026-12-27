@@ -1,0 +1,152 @@
+{
+ "measurement": "coverage",
+ "repos": [
+  {
+   "commit": "336118113ba9",
+   "coverage": {
+    "bytes_read": 4201027,
+    "bytes_skipped": 992726,
+    "encodings": {
+     "utf-8": 520
+    },
+    "files": 535,
+    "percent_read": 97.2,
+    "read": 520,
+    "skipped": {
+     "binary extension": 15
+    },
+    "skipped_total": 15,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
+   },
+   "repo": "axios"
+  },
+  {
+   "commit": "bb4be85f88aa",
+   "coverage": {
+    "bytes_read": 36871042,
+    "bytes_skipped": 8429637,
+    "encodings": {
+     "latin-1": 2,
+     "utf-8": 5650,
+     "utf-8-sig": 1
+    },
+    "files": 7037,
+    "percent_read": 80.3,
+    "read": 5653,
+    "skipped": {
+     "binary content": 1309,
+     "binary extension": 75
+    },
+    "skipped_total": 1384,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
+   },
+   "repo": "django"
+  },
+  {
+   "commit": "43fca52d28a4",
+   "coverage": {
+    "bytes_read": 726782,
+    "bytes_skipped": 0,
+    "encodings": {
+     "utf-8": 216
+    },
+    "files": 216,
+    "percent_read": 100.0,
+    "read": 216,
+    "skipped": {},
+    "skipped_total": 0,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
+   },
+   "repo": "express"
+  },
+  {
+   "commit": "0ec2409769f0",
+   "coverage": {
+    "bytes_read": 25526476,
+    "bytes_skipped": 10647173,
+    "encodings": {
+     "utf-8": 3125
+    },
+    "files": 3316,
+    "percent_read": 94.2,
+    "read": 3125,
+    "skipped": {
+     "binary extension": 191
+    },
+    "skipped_total": 191,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
+   },
+   "repo": "fastapi"
+  },
+  {
+   "commit": "49943b5a9441",
+   "coverage": {
+    "bytes_read": 1447561,
+    "bytes_skipped": 339932,
+    "encodings": {
+     "utf-8": 231
+    },
+    "files": 236,
+    "percent_read": 97.9,
+    "read": 231,
+    "skipped": {
+     "binary extension": 5
+    },
+    "skipped_total": 5,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
+   },
+   "repo": "flask"
+  },
+  {
+   "commit": "411597aec6a5",
+   "coverage": {
+    "bytes_read": 1548450,
+    "bytes_skipped": 2903730,
+    "encodings": {
+     "utf-8": 122
+    },
+    "files": 128,
+    "percent_read": 95.3,
+    "read": 122,
+    "skipped": {
+     "binary extension": 5,
+     "over the size cap": 1
+    },
+    "skipped_total": 6,
+    "suppressed": {},
+    "suppressed_rules": [],
+    "suppressed_total": 0
+   },
+   "repo": "requests"
+  }
+ ],
+ "tool": "keyhawk",
+ "totals": {
+  "bytes_read": 70321338,
+  "bytes_skipped": 23313198,
+  "encodings": {
+   "latin-1": 2,
+   "utf-8": 9864,
+   "utf-8-sig": 1
+  },
+  "files": 11468,
+  "percent_read": 86.0,
+  "read": 9867,
+  "skipped": {
+   "binary content": 1309,
+   "binary extension": 291,
+   "over the size cap": 1
+  },
+  "skipped_total": 1601
+ }
+}

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- The coverage line is measured on public code, not only on his own repositories. The same
+  scan over six public repositories at one commit each (flask, requests, express, axios, fastapi,
+  django) reads 11,468 files considered, 9,867 read (86.0%), 1,601 skipped with the reason named
+  (1,309 binary content, 291 binary extension, 1 over the size cap) and 70,321,338 bytes inspected
+  (`bench/results/coverage-public-2026-12-27.json`). His thirty-one repositories read 76.9%, so the
+  gap is his vendored binaries rather than the scanner's reach. Both figures are on the page and
+  `scripts/check_page.py` fails if either drifts from its file.
 - `keyhawk prove`: the question after a leak, which no scanner answers. Given an earlier
   report (redacted is fine - values are matched by SHA-256 hash, never by the secret
   itself), it says for each credential whether it is still in HEAD, still in a reachable
