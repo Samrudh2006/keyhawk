@@ -1,0 +1,49 @@
+# The secret-known corpus: how a repository gets in
+
+The public corpus in `bench/results/public.json` answers "what does keyhawk do on ordinary
+application code". It cannot answer "does keyhawk find a credential that was really there",
+because a real credential is rare in maintained code: sixteen findings over ten repositories
+produced ten, and every one of them arrived by luck.
+
+This corpus is the other half. It is chosen for secrets, not for size, and the rule for
+choosing it is written here so the next person cannot drift it.
+
+## The rule
+
+**A repository enters this corpus only when a source independent of keyhawk names it as having
+carried a committed credential.** That source is a public postmortem, a CVE, a disclosure
+write-up, a bug-bounty disclosure or a regulator's filing, and its URL is recorded for every
+entry. keyhawk's own output is never a reason to include a repository: selecting on "where
+keyhawk found something" would make the corpus a mirror of the tool's rules, and a rule that
+never fires could never be shown to be wrong.
+
+Three things follow from that, and they are not negotiable:
+
+1. **The commit is part of the entry.** A disclosure usually describes a tree that no longer
+   exists: the credential gets rotated and deleted. The entry records the commit that carries
+   the credential, so the measurement is repeatable, and it records whether that commit is the
+   default branch at the time of measurement or an ancestor of it.
+2. **A miss is a result.** When keyhawk does not report the credential the source names, that
+   is the corpus working: it is a recall gap with a public source behind it, and it gets fixed
+   as a bug, with a recall guard beside whatever changes.
+3. **The source is quoted, not summarised into a claim.** Each entry states what the source
+   says was committed, in the source's own terms, and links it. An entry whose source cannot be
+   re-read is removed rather than softened.
+
+## The entries
+
+| repository | commit | what the source says was committed | source | measured |
+| --- | --- | --- | --- | --- |
+| `nasa/podaac_tools_and_services` | `a839248d6` (2025-05-05, default branch at measurement) | a hardcoded Elsevier Scopus API key in a public NASA repository, giving access to licensed academic data | Bugcrowd disclosure, 2025-05-12: https://bugcrowd.com/disclosures/9355808f-9f75-4631-95fb-b590c0219004/hardcoded-api-key-found-in-public-nasa-github-repository | **missed.** The key is still at `retreive_CYGNSS/retreive_CYGNSS.ipynb.txt:160` as `APIKey=<32 hex characters>` in a URL query string. keyhawk read the file (53 files considered, 42 read, 11 skipped) and reported 0 findings. |
+
+### What the first entry already says
+
+The disclosure is marked "Resolved" on Bugcrowd, and the key is still in the default branch at
+this commit. That is not a contradiction in the corpus: the entry records what the tree holds
+and what the source says, and a credential that survived its own fix is the ordinary case, not
+the exception.
+
+The miss is a recall gap of a specific shape: a 32-character hexadecimal value in a URL query
+parameter named `APIKey`. Fixing it means a rule for credentials carried in a query string,
+and a rule for that shape needs a recall guard beside it - a real secret of the shape the rule
+rejects that must still be reported - before it lands.
