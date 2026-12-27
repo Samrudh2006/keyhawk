@@ -1,6 +1,13 @@
 <div align="center">
-  <img src="docs/banner.png" alt="keyhawk - find the leak, publish the error rate" width="100%">
+  <img src="https://raw.githubusercontent.com/Samrudh2006/keyhawk/main/docs/img/keyhawk-header.svg" alt="keyhawk: 11 secrets found, 1,500 files from six real repositories, 1 false positive" width="940">
 </div>
+
+**[Live page: samrudh2006.github.io/keyhawk](https://samrudh2006.github.io/keyhawk/)** &nbsp;·&nbsp; runs in the browser, no install, no account, no key
+
+**Secret scanning that publishes its own error rate, and never sends a found secret anywhere.**
+
+Measured: on **1,500 files from six real public repositories** (axios, django, express, fastapi, flask, requests) the tool's false-positive and false-negative counts are published per rule.
+
 
 <p align="center">
   <a href="https://github.com/Samrudh2006/keyhawk/actions/workflows/ci.yml"><img src="https://github.com/Samrudh2006/keyhawk/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
@@ -28,6 +35,38 @@ That is the whole install on Windows (cmd or PowerShell), on any Linux including
 Python 3.8+, no compiled dependencies, no network calls, no account, no config file.
 
 ---
+
+### Try it now
+
+**<https://samrudh2006.github.io/keyhawk/>** - paste a file or a tree and read the findings, with the rule that fired and the redaction applied by default. No install, no account, no key, and nothing leaves the tab.
+
+### Screenshots
+
+| The page, with the error rate first | Seventeen findings, every one opened |
+| --- | --- |
+| <img src="https://raw.githubusercontent.com/Samrudh2006/keyhawk/main/docs/img/kh-hero-1440.png" alt="keyhawk landing page at 1440" width="640"> | <img src="https://raw.githubusercontent.com/Samrudh2006/keyhawk/main/docs/img/kh-findings-1440.png" alt="The findings list, each with the rule, the file and the line" width="640"> |
+| What a visitor sees: the claim, and directly under it the error rate, because on a secret scanner that is the product and not the fine print. | Seventeen findings, every one opened and named, so a reader can disagree with a specific one instead of with the whole tool. Captured from <https://samrudh2006.github.io/keyhawk/>, not from a local build. |
+
+### Architecture
+
+```mermaid
+flowchart LR
+  A[files or a tree] --> B[sources.py<br/>what to read]
+  B --> C[rules.py<br/>the rule set]
+  C --> D[entropy.py<br/>high-entropy strings]
+  D --> E[engine.py<br/>match, score, redact]
+  E --> F[report.py<br/>findings, never the secret]
+  E --> G[verify.py<br/>re-check a finding]
+```
+
+| Module | What it does | Where |
+| --- | --- | --- |
+| `sources.py` | decides what to read: a file, a tree, a diff | `keyhawk/sources.py` |
+| `rules.py` | the rules, each with its own published error rate | `keyhawk/rules.py` |
+| `entropy.py` | the entropy check for keys no rule names | `keyhawk/entropy.py` |
+| `engine.py` | match, score, redact | `keyhawk/engine.py` |
+| `report.py` | the output, with secrets redacted by default | `keyhawk/report.py` |
+| `bench/` | the 1,500-file corpus and the measurement over it | `bench/` |
 
 ## What it looks like
 
