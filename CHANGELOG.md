@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+- A template, an identifier and a build output stop counting as leaks. Scanning a repository
+  of his that had never been scanned (Farm_Intellect, 807 files) turned up the four false-positive
+  classes at once: `postgresql://user:password@localhost` read as three critical database URLs,
+  `.env.example` read as a committed env file, React setting names like `{ key: "enableRegistration" }`
+  read as assigned secrets, and three names inside a minified vendor bundle read as tokens. Each
+  class is now rejected where the judgement belongs - the password field, the file name, the value
+  shape, and the file shape - and the minified-bundle rule only weakens rules below 0.9, so a real
+  provider key in a bundle is still reported. Measured on his 32 repositories: 48 findings before
+  the change, 24 after, and every one of the 24 dropped was checked by hand and was a template, an
+  identifier or a bundle name. The six-repository public corpus is unchanged at 17, so the published
+  precision figures still hold.
+- A Supabase service-role key is reported as what it is. It is a JWT whose payload names its role,
+  and the service_role key bypasses row-level security, so a medium "JSON Web Token" finding
+  undersold the one credential in that repository that matters. `supabase-service-role` (78 content
+  rules now) decodes the payload and reports it critical; an anon key stays a plain JWT, which is
+  what Supabase documents it to be. Found in Farm_Intellect `backend/.env.example:56`.
+- `scripts/check_test_runner.py` closes the gap between the two test runners. unittest and pytest
+  do not collect the same tests, so a suite can read green locally while CI runs a larger one.
+  The guard reads the runner out of `ci.yml`, compares the two collected counts when both are
+  installed, and fails if they disagree - or if the runner CI uses is missing here. `check_all.py`
+  now prints the count with the runner's name: "87 tests (unittest, the runner ci.yml uses)".
 - A returning reader can hold yesterday's markup and run today's script. Pages serves
   `index.html` with `max-age=600` and no header control, so the two halves of the page can come
   from different builds, and the new prove section made that visible: a reader could have a page
