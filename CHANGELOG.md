@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- A vendor's documented example key is set aside out loud. AWS prints
+  `AKIAIOSFODNN7EXAMPLE` with its matching secret, and that pair is the first thing many
+  people paste into a secret scanner; suppressing it is right, but a silent "0 findings"
+  over a file that visibly holds an AWS key reads as a broken tool. The scan now counts
+  the distinct values it recognised as published examples and names the rules, on the same
+  coverage line: "1 file considered, 1 read, 0 skipped, 102 bytes inspected. 2 published
+  example values recognised and not reported (aws-access-key-id, aws-secret-access-key)."
+  The console says the same thing beside the input box, and `scripts/check_console.py`
+  fails if that sentence disappears.
 - Every report says what it read. A scan that reported "no findings" over files it never
   opened read exactly like a clean scan; the report now ends with a coverage line and the
   JSON carries the same block: files considered, read, skipped with the reason (binary

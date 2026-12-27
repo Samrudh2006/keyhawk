@@ -9,6 +9,7 @@ floor is dropped before it reaches the report.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -125,6 +126,21 @@ class Finding:
         return f"{self.path}:{self.line}:{self.rule_id}:{self.secret}"
 
 
+def is_published_example(rule: Rule, value: str) -> bool:
+    """True for a value that is printed in a vendor's own documentation.
+
+    AWS publishes AKIAIOSFODNN7EXAMPLE with its matching secret, Stripe publishes
+    a test key, Google publishes an API key. Reporting them is noise, so they are
+    suppressed - but silent suppression makes a correct "no findings" look like a
+    broken scanner, so the count is reported separately.
+    """
+    if value in KNOWN_PUBLIC_VALUES:
+        return True
+    if rule.id == "aws-access-key-id" and "EXAMPLE" in value:
+        return True
+    return False
+
+
 def _is_placeholder(value: str) -> bool:
     if value in KNOWN_PUBLIC_VALUES:
         return True
@@ -222,6 +238,7 @@ def scan_line(
     lineno: int,
     min_confidence: float = 0.4,
     use_entropy: bool = True,
+    suppressed: Optional[Dict[str, int]] = None,
 ) -> List[Finding]:
     """Return findings for a single line of text."""
     if not line or len(line) < 8:
@@ -244,6 +261,9 @@ def scan_line(
                 continue
             start, end = match.span(rule.secret_group)
             if any(s <= start < e for s, e in taken):
+                continue
+            if suppressed is not None and is_published_example(rule, value):
+                suppressed.setdefault(hashlib.sha256(value.encode("utf-8", "replace")).hexdigest()[:12], rule.id)
                 continue
             if not _rule_extra_check(rule, value):
                 continue
@@ -339,7 +359,7 @@ class Coverage(dict):
     def __init__(self):
         super().__init__(
             files=0, read=0, bytes_read=0, bytes_skipped=0,
-            skipped={}, encodings={},
+            skipped={}, encodings={}, suppressed={},
         )
 
     def consider(self) -> None:
@@ -356,6 +376,8 @@ class Coverage(dict):
 
     def to_dict(self) -> Dict:
         out = dict(self)
+        out["suppressed_rules"] = sorted(set(self["suppressed"].values()))
+        out["suppressed_total"] = len(self["suppressed"])
         out["skipped_total"] = sum(self["skipped"].values())
         out["percent_read"] = round(100.0 * self["read"] / self["files"], 1) if self["files"] else 0.0
         return out
@@ -364,14 +386,23 @@ class Coverage(dict):
         """One line for a terminal, in the shape of the summary line."""
         if not self["files"]:
             return "0 files considered."
-        parts = [f"{self['files']} files considered", f"{self['read']} read"]
-        if self["skipped"]:
+        files = self["files"]
+        parts = ["%d file%s considered" % (files, "" if files == 1 else "s"),
+                 "%d read" % self["read"]]
+        skipped = sum(self["skipped"].values())
+        if skipped:
             detail = ", ".join(f"{n} {reason}" for reason, n in sorted(self["skipped"].items(), key=lambda kv: -kv[1]))
-            parts.append(f"{sum(self['skipped'].values())} skipped ({detail})")
+            parts.append("%d skipped (%s)" % (skipped, detail))
         else:
             parts.append("0 skipped")
         parts.append(f"{self['bytes_read']:,} bytes inspected")
-        return ", ".join(parts) + "."
+        line = ", ".join(parts) + "."
+        if self["suppressed"]:
+            rules = ", ".join(sorted(set(self["suppressed"].values())))
+            count = len(self["suppressed"])
+            line += (" %d published example value%s recognised and not reported (%s)."
+                     % (count, "" if count == 1 else "s", rules))
+        return line
 
 
 def iter_files(root: str, exclude: Optional[Iterable[str]] = None, max_bytes: int = 2_000_000):
@@ -480,7 +511,7 @@ def scan_tree(
         coverage.keep(len(text.encode("utf-8", "replace")), encoding)
         findings.extend(f for f in scan_file_rules(rel) if f.confidence >= min_confidence)
         for i, line in enumerate(text.splitlines(), start=1):
-            findings.extend(scan_line(line, rel, i, min_confidence, use_entropy))
+            findings.extend(scan_line(line, rel, i, min_confidence, use_entropy, coverage["suppressed"]))
     return findings, coverage
 
 

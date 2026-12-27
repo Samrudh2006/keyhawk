@@ -76,6 +76,11 @@ footer{border-top:1px solid var(--line);padding:16px 0 40px;font-family:var(--mo
     <button class="primary" id="run" disabled>Scan what you gave it</button>
     <span class="hint" id="hint">2 MB per file, 8 MB in total, read in the tab</span>
   </div>
+  <p class="hint" id="examples" style="padding:0 12px 12px;line-height:1.5">AWS's own documentation prints
+  <code>AKIAIOSFODNN7EXAMPLE</code> with its matching secret, and that is what many people paste first. Values a
+  vendor publishes as examples are recognised and not reported, so a file holding only those returns "No findings."
+  and the line under the result says how many were set aside. Put a value that is not a published example in the
+  same file and it is reported.</p>
 </div>
 
 <div class="verdict" id="verdict"></div>

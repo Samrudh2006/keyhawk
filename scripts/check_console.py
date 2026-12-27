@@ -98,7 +98,13 @@ def main(argv=None) -> int:
     want("Folders cannot be dropped here" in flat,
          "the console does not say that dropping a folder does nothing")
 
-    # 7. The landing page describes what the console now does.
+    # 7. The page says why a file full of vendor example keys comes back empty.
+    checks += 1
+    if "AKIAIOSFODNN7EXAMPLE" not in page or "published example" not in flat:
+        failures.append("the console does not say that vendor example keys are recognised and not reported, "
+                        "so its first correct 'No findings' reads as a broken scanner")
+
+    # 8. The landing page describes what the console now does.
     checks += 1
     if index:
         if "sample files in this tab" in index:

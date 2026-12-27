@@ -112,6 +112,35 @@ class TestEnvCredentialRule(unittest.TestCase):
         self.assertNotIn("env-credential-assignment", ids(text))
 
 
+class TestPublishedExamples(unittest.TestCase):
+    """A vendor's documented example key must not be reported - and must not be
+    hidden either. AWS prints AKIAIOSFODNN7EXAMPLE with its matching secret, and
+    that pair is what a stranger pastes first; a silent zero there reads as a
+    broken scanner, so the scan counts what it set aside.
+    """
+
+    DOCS = ("AWS_ACCESS_KEY_ID=AKIA" + "IOSFODNN7EXAMPLE\n"
+            "AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCY" + "EXAMPLEKEY\n")
+
+    def test_the_documented_pair_is_not_reported(self):
+        self.assertEqual(ids(self.DOCS), set())
+
+    def test_the_documented_pair_is_counted_as_set_aside(self):
+        import os
+        import tempfile
+        from keyhawk.engine import scan_tree
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, ".env"), "w", encoding="utf-8") as fh:
+                fh.write(self.DOCS)
+            _findings, coverage = scan_tree(tmp)
+        self.assertEqual(len(coverage["suppressed"]), 2)
+        self.assertIn("published example", coverage.line())
+
+    def test_a_real_key_beside_it_is_still_reported(self):
+        text = self.DOCS + "OTHER_KEY=AKIA" + "QYLPMN5HHHFPZAM2\n"
+        self.assertIn("aws-access-key-id", ids(text))
+
+
 class TestIdentifierValues(unittest.TestCase):
     """A quoted literal after the word "key" is usually a dictionary key.
 
