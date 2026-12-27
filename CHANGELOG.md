@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The coverage paragraph is two paragraphs. One block carried the public run, his run, the two
+  file names and the reason the line exists, which is four claims in one breath; it now reads public
+  first, his second, and says which guard checks both against the page.
 - The prove table demonstrates all four verdicts, not three. It listed the removal methods and
   their outcomes, so `present` - the verdict a reader starts from - was defined in the paragraph and
   never shown. `bench/run_removal.py` now runs a control first: nothing is done, the credential is
