@@ -8,6 +8,11 @@ true, and it uses the package's own scanner to prove the page carries no
 credential-shaped literal that a stored result would have to be built from.
 
     python3 scripts/check_console.py [--page docs/console.html] [--index docs/index.html]
+
+One rule, learned here: a guard that searches a document for a value will find
+that value in the wrong place. The size-limit check passed a wrong hint for
+exactly that reason - "2 MB per file" appears in the error strings as well as in
+the sentence a visitor reads. Read the specific element the claim lives in.
 """
 
 from __future__ import annotations

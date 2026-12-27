@@ -291,6 +291,20 @@ The 3.8 leg runs on `ubuntu-22.04`, pinned in `ci.yml`: `ubuntu-latest` no longe
 and `macos-latest` across 3.11 and 3.13. The last full run before the pin was **8 of 9 legs green**, and the one
 failure was that interpreter install, not a test.
 
+## The guards, and the one rule for writing one
+
+`python3 scripts/check_all.py` runs every guard in `scripts/` and the test suite, prints how many guards ran
+beside a floor, and fails when fewer did. Each guard checks a claim against the file that owns it, and
+`scripts/check_meta.py` proves the guards can fail by breaking one number in each generated artefact and
+requiring the owning check to reject it.
+
+**A guard that searches a document for a value will find that value in the wrong place.** Read the specific
+element, row or file the claim lives in. This repository has paid for that rule four times: a stamp checked by
+searching the page passed while a wrong date sat beside the right one; a console limit check passed a wrong hint
+because the same numbers appear in its error strings; the commit-identity guard read the last 50 commits and
+would have missed the first ones a misconfigured identity wrote; and a page check that looked for a figure
+anywhere accepted a stale one because an older copy of it was still on the page.
+
 ## Honest limits
 
 - Eight findings in the 2026-12-24 comparison is a small sample, and that comparison is not reproducible; the current corpus is 14 findings on 11,438 files, and it is the one with a committed result file.
