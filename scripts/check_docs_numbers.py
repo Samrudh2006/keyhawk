@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""Every figure in the docs has to come from a committed file - README too.
+
+`check_page.py` guards the page, because that is what a reader lands on. The
+README and `bench/RESULTS.md` carry the same figures and were guarded by nobody,
+so a number could go stale there in silence.
+
+Two measurements share the README: the current corpus in `bench/results/public.json`
+and the 2026-12-24 four-tool comparison, which left no result file. So the guard
+is section-scoped: a section whose heading names the dated comparison is exempt
+from the number check (its figures belong to a run nothing can reproduce) but has
+to name its date and the file the current figures come from; every other section
+is checked exactly as the page is, digits and number words alike.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+
+_spec = importlib.util.spec_from_file_location("check_page", os.path.join(ROOT, "scripts", "check_page.py"))
+check_page = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(check_page)
+
+DOCS = ["README.md", os.path.join("bench", "RESULTS.md")]
+RESULT_FILES = ["bench/results/public.json", "bench/results/coverage-2026-12-27.json",
+                "bench/results/coverage-public-2026-12-27.json", "bench/results/removal-2026-12-27.json",
+                "bench/labels.json"]
+DATED_HEADING = "2026-12-24"
+
+
+def sections(text: str) -> list:
+    """Split a markdown document into (heading, body) at its level-two headings."""
+    parts = re.split(r"(?m)^## ", text)
+    out = [("", parts[0])]
+    for part in parts[1:]:
+        heading, _, body = part.partition("\n")
+        out.append((heading.strip(), body))
+    return out
+
+
+def strip_code(text: str) -> str:
+    text = re.sub(r"```.*?```", " ", text, flags=re.S)
+    text = re.sub(r"`[^`]*`", " ", text)
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    return re.sub(r"\s+", " ", text)
+
+
+def accounted_values() -> set:
+    values: list = []
+    for rel in RESULT_FILES:
+        with open(os.path.join(ROOT, rel), encoding="utf-8") as fh:
+            check_page.numbers_in(json.load(fh), values)
+    if ROOT not in sys.path:
+        sys.path.insert(0, ROOT)
+    from keyhawk.rules import FILE_RULES, RULES
+    values.extend([len(RULES), len(FILE_RULES), len(RULES) + len(FILE_RULES)])
+    out = set()
+    for value in values:
+        out |= check_page.rendered(value)
+    return {value.replace(",", "").rstrip("%") for value in out}
+
+
+DATED_NEARBY = re.compile(r"\b\d{4}-\d{2}-\d{2}\b|that comparison|the 2026-12-24 comparison")
+
+
+def names_its_measurement(text: str, start: int) -> bool:
+    """A figure that says which run it belongs to is not a stale claim.
+
+    The whole problem with two measurements in one document is a figure that does
+    not say which one it is; a figure that names its date in the same breath does.
+    """
+    return bool(DATED_NEARBY.search(text[max(0, start - 160):start + 160]))
+
+
+# Only figures that are claims about a measurement are checked here. The README also
+# carries a scoring table, CI leg counts, timeouts and version numbers, and a guard
+# that fails on those is a guard someone turns off. These are the nouns a
+# measurement is stated with; a number in front of one is a claim.
+CLAIM_NOUNS = r"(?:findings?|files?|real|not secrets|secrets|repositories|precision|false positives?)"
+CLAIM_DIGITS = re.compile(r"(?<![\w.-])(\d[\d,]*(?:\.\d+)?%?)\s+(?:\w+\s+){0,2}?" + CLAIM_NOUNS + r"\b", re.I)
+CLAIM_WORDS = re.compile(r"\b(" + "|".join(sorted(check_page.word_numbers(), key=len, reverse=True)) + r")\s+(?:\w+\s+){0,2}?" + CLAIM_NOUNS + r"\b", re.I)
+
+
+def check_section(text: str, accounted: set, allowed: set, where: str) -> list:
+    failures = []
+    words = check_page.word_numbers()
+    for match in CLAIM_DIGITS.finditer(text):
+        raw = match.group(1)
+        key = raw.replace(",", "").rstrip("%")
+        if key in accounted or key in allowed or names_its_measurement(text, match.start()):
+            continue
+        failures.append("%s states %r and no committed file produces it" % (where, raw))
+    for match in CLAIM_WORDS.finditer(text):
+        word = match.group(1).lower()
+        if (str(words[word]) in accounted or str(words[word]) in allowed
+                or names_its_measurement(text, match.start())):
+            continue
+        failures.append("%s states %r where no committed file produces %s"
+                        % (where, word, words[word]))
+    return failures
+
+
+def main() -> int:
+    accounted = accounted_values()
+    allowed = {key.replace(",", "").rstrip("%") for key in check_page.ALLOWED}
+    failures: list = []
+    checks = 0
+
+    for rel in DOCS:
+        with open(os.path.join(ROOT, rel), encoding="utf-8") as fh:
+            text = fh.read()
+        dated = [s for s in sections(text) if DATED_HEADING in s[0]]
+        if rel == "README.md":
+            checks += 1
+            if not dated:
+                failures.append("README has no section headed with the dated comparison, so a reader "
+                                "cannot tell which run a figure belongs to")
+            else:
+                heading, body = dated[0]
+                checks += 1
+                if "bench/results/public.json" not in body:
+                    failures.append("the dated comparison does not name the corpus the current figures "
+                                    "come from")
+        exempt_from = None
+        for i, (heading, _body) in enumerate(sections(text)):
+            if heading.startswith("The comparison"):
+                exempt_from = i
+                break
+        if exempt_from is not None:
+            checks += 1
+            tail = " ".join(body for _h, body in sections(text)[exempt_from:])
+            if "2026-12-26" not in tail:
+                failures.append("%s: the exempt comparison does not carry the date of its run" % rel)
+
+        for i, (heading, body) in enumerate(sections(text)):
+            if DATED_HEADING in heading or (exempt_from is not None and i >= exempt_from):
+                continue
+            plain = strip_code(body)
+            where = "%s%s" % (rel, (": " + heading) if heading else "")
+            checks += 1
+            failures.extend(check_section(plain, accounted, allowed, where))
+
+    for failure in failures:
+        print("FAIL " + failure)
+    if failures:
+        print("%d of %d checks failed" % (len(failures), checks))
+        return 1
+    print("README and bench/RESULTS.md state only figures the committed files produce "
+          "(%d sections checked)" % checks)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

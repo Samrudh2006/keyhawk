@@ -1,18 +1,18 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/Samrudh2006/keyhawk/main/docs/img/keyhawk-header.svg" alt="keyhawk: 11 secrets found, 1,500 files from six real repositories, 1 false positive" width="940">
+  <img src="https://raw.githubusercontent.com/Samrudh2006/keyhawk/main/docs/img/keyhawk-header.svg" alt="keyhawk: 10 real secrets found and 1 false positive across 11,438 files from six real repositories" width="940">
 </div>
 
 **[Live page: samrudh2006.github.io/keyhawk](https://samrudh2006.github.io/keyhawk/)** &nbsp;·&nbsp; runs in the browser, no install, no account, no key
 
 **Secret scanning that publishes its own error rate, and never sends a found secret anywhere.**
 
-Measured: on **1,500 files from six real public repositories** (axios, django, express, fastapi, flask, requests) the tool's false-positive and false-negative counts are published per rule.
+Measured, in the 2026-12-24 comparison: on **1,500 files from six real public repositories** (axios, django, express, fastapi, flask, requests) the tool's false-positive and false-negative counts are published per rule.
 
 
 <p align="center">
   <a href="https://github.com/Samrudh2006/keyhawk/actions/workflows/ci.yml"><img src="https://github.com/Samrudh2006/keyhawk/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
   <img src="https://img.shields.io/badge/python-3.8%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="python 3.8+">
-  <img src="https://img.shields.io/badge/tests-99%20passing-2ea043?style=flat-square" alt="99 tests">
+  <img src="https://img.shields.io/badge/tests-104%20passing-2ea043?style=flat-square" alt="104 tests">
   <img src="https://img.shields.io/badge/precision-8%2F8%20on%20real%20findings-E2542B?style=flat-square" alt="precision 8/8">
   <img src="https://img.shields.io/badge/network%20calls-0-EFE9DD?style=flat-square&labelColor=101114" alt="no network">
   <img src="https://img.shields.io/badge/license-MIT-6e7681?style=flat-square" alt="MIT">
@@ -68,7 +68,7 @@ flowchart LR
 | `entropy.py` | the entropy check for keys no rule names | `keyhawk/entropy.py` |
 | `engine.py` | match, score, redact | `keyhawk/engine.py` |
 | `report.py` | the output, with secrets redacted by default | `keyhawk/report.py` |
-| `bench/` | the 1,500-file corpus and the measurement over it | `bench/` |
+| `bench/` | the corpus, the 2026-12-24 comparison and the current run over the same repositories | `bench/` |
 
 ## What it looks like
 
@@ -278,7 +278,7 @@ as a pre-commit hook or a CI gate.
 ## Tests and CI
 
 ```bash
-python3 -m unittest discover -s tests -v     # 99 tests
+python3 -m unittest discover -s tests -v     # 104 tests
 ```
 
 CI runs the unit tests on **ubuntu-latest, windows-latest and macos-latest** across **Python 3.8, 3.11 and

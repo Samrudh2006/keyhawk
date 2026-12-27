@@ -1,6 +1,8 @@
 # keyhawk on public application code
 
-## Reproduced, 2026-12-25
+## Reproduced
+
+Last re-measured 2026-12-27 at the commits below; the figures in this section are that run.
 
 `python3 bench/run_public.py --out bench/results/public.json` clones the six repositories
 below shallow at their default-branch HEAD, records each commit, scans with keyhawk in its

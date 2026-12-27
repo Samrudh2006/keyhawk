@@ -1,0 +1,51 @@
+"""The docs guard has to fail, or it is a script that prints OK.
+
+check_docs_numbers binds every measurement claim in README.md and
+bench/RESULTS.md to a committed result file. These tests call its section
+checker directly: a claim the files do not produce must fail, in digits and in
+words, and a claim that names its own measurement must not.
+"""
+
+import importlib.util
+import os
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _guard():
+    spec = importlib.util.spec_from_file_location(
+        "check_docs_numbers", os.path.join(ROOT, "scripts", "check_docs_numbers.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class DocsNumberTests(unittest.TestCase):
+    def setUp(self):
+        self.guard = _guard()
+        self.accounted = self.guard.accounted_values()
+        self.allowed = {k.replace(",", "").rstrip("%") for k in self.guard.check_page.ALLOWED}
+
+    def failures(self, text):
+        return self.guard.check_section(text, self.accounted, self.allowed, "README")
+
+    def test_the_real_figures_pass(self):
+        self.assertEqual(self.failures("14 findings on 11,438 files, 10 are real"), [])
+
+    def test_a_digit_that_no_file_produces_fails(self):
+        self.assertTrue(self.failures("16 findings on 11,438 files"))
+
+    def test_a_number_word_that_no_file_produces_fails(self):
+        self.assertTrue(self.failures("Sixteen findings on 11,438 files"))
+
+    def test_a_claim_that_names_its_measurement_is_not_stale(self):
+        self.assertEqual(self.failures("the 2026-12-24 comparison: 1,500 files, 8 findings"), [])
+
+    def test_a_number_that_is_not_a_claim_is_not_read_as_one(self):
+        self.assertEqual(self.failures("a UTF-16 file is text; the timeout is 1440 seconds"), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- The README's figures are guarded now, not only the page's. `scripts/check_docs_numbers.py` checks
+  README.md and bench/RESULTS.md for measurement claims - a number in front of findings, files, real,
+  not secrets, secrets, repositories, precision or false positives, digits and number words alike -
+  and binds them to the committed result files. It is scoped three ways so it cannot become a guard
+  people turn off: the dated comparison section is exempt but has to carry its date and name the
+  corpus the current figures come from; a figure that names its own measurement within a sentence is
+  accepted; and numbers that are not claims (a scoring table, CI legs, timeouts, UTF-16) are not read
+  as ones.
+  Turning it on found four stale claims, and three of them were in places nothing had ever checked:
+  the README header image said "11 real secrets found" and "1,500 files", the alt text repeated it,
+  and two sentences quoted the 1,500-file comparison without saying which run it was. The header now
+  reads 10 real secrets, 11,438 files, 1 false positive across 14 findings, and the sentences name
+  their run.
 - Two measurements share the README, and the older one now says so. The "Measured accuracy" section is
   headed as the 2026-12-24 comparison, kept for the record, with a line that names the corpus the page's
   current figures come from (14 findings on 11,438 files in `bench/results/public.json`) and why the older
