@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- The date on the page is bound to the run, not typed. `bench/run_public.py` now records
+  `measured_at` in its result file, and `scripts/check_page.py` fails when the page's "measured
+  YYYY-MM-DD" is not that date - which is the hole that let a 2026-12-24 stamp sit beside a
+  2026-12-27 corpus, because dates were exempt from the number check on the assumption that they
+  were the measurement date. The repo-facts block is bound the same way: `bench/results/repo-facts.json`
+  records the fetch (licence, open issues, last commit, `fetched_at`) and the page has to carry those
+  values, so the snapshot cannot be hand-edited away from what was fetched. A self-test moves the
+  stamp and requires the guard to reject it.
 - The figures block said when it was measured, and the date was wrong. It read "measured 2026-12-24"
   beside a corpus re-measured on 2026-12-27, and the repo facts beside it - last commit
   2026-12-24T09:21:29Z - described a repository that has moved since. The stamp is now 2026-12-27 with

@@ -23,6 +23,7 @@ RESULTS = os.path.join(ROOT, "bench", "results", "public.json")
 COVERAGE = os.path.join(ROOT, "bench", "results", "coverage-2026-12-27.json")
 COVERAGE_PUBLIC = os.path.join(ROOT, "bench", "results", "coverage-public-2026-12-27.json")
 REMOVAL = os.path.join(ROOT, "bench", "results", "removal-2026-12-27.json")
+FACTS = os.path.join(ROOT, "bench", "results", "repo-facts.json")
 
 # Claims the recorded run does not support, in every form they took on this page.
 FORBIDDEN = ["8 of 8", "4 of 11", "15 of 16", "1,500-file", "eight findings on 1,500",
@@ -223,6 +224,28 @@ def main(argv: list[str] | None = None) -> int:
     checks += 1
     if sum(counts.values()) != totals["findings"]:
         failures.append("the judged labels do not account for every finding")
+
+    # The stamp is the run's own date, not a hand-written one: a page that says when
+    # it was measured has to say what the file says, or the reader is trusting a typo.
+    measured_at = data.get("measured_at", "")
+    stamp = re.search(r"measured (\d{4}-\d{2}-\d{2}), UTC", page)
+    checks += 1
+    if not measured_at:
+        failures.append("the run file does not record when it ran, so the page's stamp is unbound")
+    elif not stamp:
+        failures.append("the page does not say when the run was measured")
+    elif stamp.group(1) != measured_at[:10]:
+        failures.append("the page says it was measured %s and the run file says %s"
+                        % (stamp.group(1), measured_at[:10]))
+
+    # The repo facts block is a snapshot: it has to match the snapshot that was taken.
+    facts = json.load(open(FACTS, encoding="utf-8"))
+    for want, what in ((facts["fetched_at"][:16].replace("T", "T") + "Z", "fetch time"),
+                       (facts["last_commit_at"][:16] + "Z", "last commit time"),
+                       (facts["last_commit"], "last commit")):
+        checks += 1
+        if want not in page:
+            failures.append("the page's repo facts do not carry the recorded %s (%s)" % (what, want))
 
     for text in FORBIDDEN:
         checks += 1

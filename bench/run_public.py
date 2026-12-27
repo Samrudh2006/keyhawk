@@ -74,7 +74,9 @@ def main() -> int:
 
     labels = json.load(open(os.path.join(HERE, "bench", "labels.json")))
     root = tempfile.mkdtemp(prefix="keyhawk-public-")
-    result = {"cloned_at_head": True, "repos": [], "tools": ["keyhawk"],
+    from datetime import datetime, timezone
+    result = {"measured_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "cloned_at_head": True, "repos": [], "tools": ["keyhawk"],
               "rule_note": "keyhawk's JSON report carries no rule id, so .rule is null on every finding",
               "labels_source": "bench/labels.json"}
     try:
