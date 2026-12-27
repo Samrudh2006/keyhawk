@@ -205,6 +205,15 @@ def main(argv: list[str] | None = None) -> int:
         checks += 1
         if scenario["scenario"] not in page:
             failures.append("page does not carry the removal scenario %r" % scenario["scenario"])
+    # The recall figure is the secret-known corpus's, and it comes from its own result file.
+    secret = json.load(open(os.path.join(ROOT, "bench", "results", "secret-corpus.json"),
+                            encoding="utf-8"))["totals"]
+    for phrase, what in ((f"finds {secret['hit']} of the {secret['entries']} entries",
+                          "the secret-known corpus's recall"),
+                         (f"{secret['entries']} entr", "the secret-known corpus's size")):
+        checks += 1
+        if phrase not in page:
+            failures.append("page does not state %s as %r" % (what, phrase))
     coverage = json.load(open(COVERAGE, encoding="utf-8"))["totals"]
     public = json.load(open(COVERAGE_PUBLIC, encoding="utf-8"))["totals"]
     checks += 1

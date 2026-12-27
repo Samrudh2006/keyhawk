@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- The page states recall, not only precision. A second corpus, `bench/results/secret-corpus.json`,
+  holds repositories a source independent of keyhawk named as having carried a committed credential,
+  each pinned to the commit that carries it; the page now says keyhawk finds 1 of the 1 entries, and
+  `scripts/check_page.py` fails if that sentence and the result file disagree. A fourth candidate was
+  rejected before it became an entry: CVE-2026-57147 names `MervinPraison/PraisonAI`, and neither its
+  default branch nor tag `v0.1.4` contains the `praisonai_platform` package at all, so there is
+  nothing to pin or measure.
 - A static key written as a readable phrase is reported. `KeygraphHQ/shannon` carries the router
   key CVE-2026-29023 names, `configs/router-config.json:3` is `"APIKEY": "shannon-router-key"`,
   and keyhawk reported nothing: the prefilter that every rule sits behind required a bare name
