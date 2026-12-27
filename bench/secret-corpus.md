@@ -47,3 +47,20 @@ The miss is a recall gap of a specific shape: a 32-character hexadecimal value i
 parameter named `APIKey`. Fixing it means a rule for credentials carried in a query string,
 and a rule for that shape needs a recall guard beside it - a real secret of the shape the rule
 rejects that must still be reported - before it lands.
+
+### Why the first entry is missed, as of 2026-12-28
+
+The cause is the documentation-path penalty, not the absence of a rule for query strings. A
+line whose path matches `DOC_PATH_RE` - which includes any `.txt` file - has its confidence
+halved before the threshold is applied, and this file is a notebook export named
+`retreive_CYGNSS.ipynb.txt`. A credential in a notebook export is treated as a credential in
+documentation.
+
+A rule for credentials in a URL query string was written and measured, then withdrawn rather
+than landed half-judged. It reported the NASA key, and it also reported two values in
+`fastapi/tests/test_request_params/test_field_options.py`, which are query-string values in
+test URLs and need a judgement before they can carry a label. Exempting the rule from the
+documentation penalty is the obvious fix for the miss, and applied generally to every rule it
+surfaces twenty example JWTs in fastapi's translated documentation - so the exemption has to be
+rule-scoped, with the reason stated in the code, and the two new findings judged in the same
+commit that moves the figures.
