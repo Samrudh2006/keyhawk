@@ -42,6 +42,7 @@ ALLOWED = {
     "3.8": "the Python version the page says it needs",
     "0.7": "the --min-confidence value in the example command",
     "2026": "the dates in the changelog and the measurement record",
+    "26": "the day in the comparison file's name, bench/results/comparison-2026-12-26.json",
     "24": "the day of the measurement date",
     "25": "the day of the changelog entry",
     "21": "part of a commit timestamp",
