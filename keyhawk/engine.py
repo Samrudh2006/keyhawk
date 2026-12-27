@@ -307,6 +307,12 @@ def _rule_extra_check(rule: Rule, value: str) -> bool:
         if "->" in value or "=>" in value:
             return False
         return True
+    if rule.id == "static-api-key":
+        # The value is a phrase on purpose, and a phrase that ends in "key" is still the key
+        # a CVE was filed for ("shannon-router-key"). What disqualifies it is being an
+        # instruction to the reader, which is what the placeholder words name.
+        lowered = value.lower()
+        return not any(word in lowered for word in PLACEHOLDER_WORDS)
     if rule.id == "generic-secret-env" and MEMBER_RE.match(value):
         # targetCouncilKey = val.council, password = request.user.pass_word: a field
         # is being read, not a value being written down.

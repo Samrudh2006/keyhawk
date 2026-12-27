@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- A static key written as a readable phrase is reported. `KeygraphHQ/shannon` carries the router
+  key CVE-2026-29023 names, `configs/router-config.json:3` is `"APIKEY": "shannon-router-key"`,
+  and keyhawk reported nothing: the prefilter that every rule sits behind required a bare name
+  followed by a separator, so a quoted JSON key never reached a rule, and a kebab-case value is a
+  slug, which the generic assignment rule rejects on purpose. The prefilter now admits the quoted
+  and fused spellings (`"APIKEY":`, `"api_key":`), and `static-api-key` reports a field named as
+  an API key holding a phrase. Precision on the ten-repository corpus is unchanged at 18
+  findings, so this is recall bought for nothing; the slug protection stays for a plain `key:`,
+  and an instruction such as `your-api-key-here` is still quiet. 80 content rules, 90 in total.
 - The secret-known corpus is measured rather than asserted. `bench/secret-corpus.json` holds the
   entries and `bench/run_secret_corpus.py` clones each one at its recorded commit, scans it and
   writes `bench/results/secret-corpus.json`: 1 entry, 1 hit, 0 missed. A miss is written as

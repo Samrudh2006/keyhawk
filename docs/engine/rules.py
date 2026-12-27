@@ -52,7 +52,12 @@ def _r(pattern: str, flags: int = 0) -> Pattern:
 
 
 # Shared fragments -----------------------------------------------------------
-_KW = r"(?:key|secret|token|passwd|password|pwd|credential|auth|api[-_]?key|access[-_]?key)"
+# Credential names, including the fused spellings: "APIKEY" has no word boundary between
+# API and KEY, so \bkey\b never sees it, and a config that writes APIKEY is a config that
+# carries a key. The fused forms are named rather than spelled as api[-_]?key so a name like
+# "monkey" or "turkey" cannot reach the rule.
+_KW = (r"(?:key|secret|token|passwd|password|pwd|credential|auth|api[-_]?key|access[-_]?key"
+        r"|apikey|apitoken|authkey|authsecret|secretkey|accesskey|privatekey|clientsecret)")
 
 RULES = [
     # --- Cloud providers ---------------------------------------------------
@@ -300,13 +305,33 @@ RULES = [
     Rule(
         "generic-secret-assignment",
         "Secret-looking assignment",
-        _r(r"(?i)\b(" + _KW + r")\b\s*[:=]\s*['\"]([^'\"\s]{8,120})['\"]"),
+        # A JSON key is quoted, so the separator comes after the closing quote:
+        # "apiKey": "..." never matched a pattern that expected the name to be bare, which is
+        # how a config key a CVE was named for went unreported.
+        _r(r"(?i)\b(" + _KW + r")\b['\"]?\s*[:=]\s*['\"]([^'\"\s]{8,120})['\"]"),
         MEDIUM,
         0.45,
         secret_group=2,
         entropy_min=3.0,
         note="A keyword such as key or password assigned a literal string. "
              "Context decides whether it is a real value or a placeholder.",
+    ),
+    Rule(
+        "static-api-key",
+        "Static key in a config file",
+        # A shared key is often a readable phrase, not a random string: a CVE was filed
+        # against one that reads "shannon-router-key". The slug rejection that keeps
+        # generic-secret-assignment quiet does not apply when the name itself is APIKEY,
+        # because a CSS class is never assigned to a field called APIKEY.
+        _r(r"(?i)[\"']?(apikey|api_key|api-key|api_token|apitoken|auth_key|authkey|"
+           r"access_key|accesskey|secret_key|secretkey|client_secret|clientsecret)[\"']?"
+           r"\s*[:=]\s*[\"']([A-Za-z][A-Za-z0-9]*(?:[-_.][A-Za-z0-9]+){1,4})[\"']"),
+        LOW,
+        0.4,
+        secret_group=2,
+        entropy_min=3.0,
+        note="A field named as an API key holding a readable phrase. Static shared keys are "
+             "often written this way, and the phrase is the key.",
     ),
     Rule(
         "env-credential-assignment",
@@ -409,7 +434,12 @@ PREFILTER = re.compile(
     r"ATATT3|hvs\.|atlasv1|AAAA[A-Za-z0-9_\-]{7}:APA91b|re_[A-Za-z0-9]{11}_|whsec|"
     r"BEGIN [A-Z ]*PRIVATE KEY|PuTTY-User-Key|eyJ[A-Za-z0-9_\-]{8,}\.|"
     r"://[^\s:@/]{1,64}:[^\s@/]{4,64}@|"
-    r"(?:key|secret|token|passwd|password|pwd|credential|auth|passphrase)\s*[:=]|"
+    # A quoted JSON key puts its closing quote between the name and the separator, and a
+    # fused name like APIKEY has no word boundary before KEY, so both spellings are named
+    # here: "APIKEY": "..." is a config key, and the prefilter is the gate every rule sits behind.
+    r"(?:key|secret|token|passwd|password|pwd|credential|auth|passphrase"
+    r"|apikey|api_key|api-key|apitoken|api_token|authkey|auth_key|accesskey|access_key"
+    r"|secretkey|secret_key|clientsecret|client_secret)['\"]?\s*[:=]|"
     r"['\"][A-Za-z0-9+/=_\-]{20,}['\"]"
     r")"
 )

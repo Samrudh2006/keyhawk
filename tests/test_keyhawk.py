@@ -209,6 +209,25 @@ class TestFalsePositiveControl(unittest.TestCase):
         self.assertEqual(len(hits), 1, "a real query-string credential in a notebook export was not reported")
         self.assertGreaterEqual(hits[0].confidence, 0.4)
 
+    # A static shared key is often a readable phrase: a CVE was filed for one that reads
+    # "shannon-router-key". The rule that reports it must not become a rule that reports
+    # every slug, so the recall guard sits beside the precision guard.
+    def test_a_readable_static_key_is_reported(self):
+        hits = [f for f in scan_text('  "APIKEY": "shannon-router-key",',
+                                     path="configs/router-config.json")
+                if f.rule_id == "static-api-key"]
+        self.assertEqual(len(hits), 1, "the key a CVE names was not reported")
+
+    def test_a_slug_after_a_plain_key_name_is_still_quiet(self):
+        for text in ("key: 'published'", "key: 'av-feedback-hidden-until'",
+                     '  "key": "lunar-timing-slug"'):
+            self.assertNotIn("static-api-key", ids(text))
+
+    def test_an_instruction_is_not_a_static_key(self):
+        for value in ("your-api-key-here", "replace-me-now", "example-router-key"):
+            text = '  "api_key": "%s"' % value
+            self.assertNotIn("static-api-key", ids(text), value)
+
     def test_only_the_query_string_rule_declares_the_exemption(self):
         from keyhawk.rules import RULES
         self.assertEqual([r.id for r in RULES if r.doc_exempt], ["query-string-credential"])
