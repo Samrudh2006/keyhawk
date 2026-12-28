@@ -360,6 +360,33 @@ def main(argv: list[str] | None = None) -> int:
         if any(k in window for k in MEASURED_MARKERS):
             failures.append(f"page attributes a measurement to another tool: {window[:110]}")
 
+    # The console's capabilities are stated on the page, and the formats are the CLI's own,
+    # read from the CLI at check time rather than typed here where they could drift.
+    note = re.search(r"Use now opens a console.*?</p>", page, re.S)
+    checks += 1
+    if not note:
+        failures.append("the page no longer says what the console does")
+    else:
+        note_text = html.unescape(re.sub(r"<[^>]+>", " ", note.group(0)))
+        import subprocess
+        help_text = subprocess.run([sys.executable, "-m", "keyhawk", "scan", "--help"],
+                                   capture_output=True, text=True).stdout
+        choices = re.search(r"--format\s*\{([a-z,\-]+)\}", help_text)
+        checks += 1
+        if not choices:
+            failures.append("the CLI's --format choices cannot be read, so the page's list of formats "
+                            "cannot be checked against them")
+        else:
+            shown = {"table": "table", "json": "JSON", "sarif": "SARIF", "markdown": "Markdown", "csv": "CSV"}
+            for fmt in choices.group(1).split(","):
+                checks += 1
+                name = shown.get(fmt, fmt)
+                if name not in note_text:
+                    failures.append("the page's console note does not name the %s format the command has" % name)
+        checks += 1
+        if "copy control" not in note_text.lower():
+            failures.append("the page does not say that the console can copy the report out")
+
     # The rule counts are the package's own: imported, never typed.
     if ROOT not in sys.path:
         sys.path.insert(0, ROOT)
