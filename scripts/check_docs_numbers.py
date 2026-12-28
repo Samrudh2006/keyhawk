@@ -101,6 +101,31 @@ CLAIM_DIGITS = re.compile(r"(?<![\w.-])(\d[\d,]*(?:\.\d+)?%?)\s+(?:\w+\s+){0,2}?
 CLAIM_WORDS = re.compile(r"\b(" + "|".join(sorted(check_page.word_numbers(), key=len, reverse=True)) + r")\s+(?:\w+\s+){0,2}?" + CLAIM_NOUNS + r"\b", re.I)
 
 
+DATED_SECTION_RE = re.compile(r"(?m)^#{1,3} .*\d{4}-\d{2}-\d{2}.*$")
+RESULT_PATH_RE = re.compile(r"bench/results/[\w.-]+\.json")
+
+
+def check_dated_sections(text: str, where: str) -> list:
+    """A section headed with a date has to say whether a committed file backs its figures.
+
+    The 2026-12-24 comparison is in this file with a date in its heading and no result file
+    anywhere, and a reader cannot tell that from the numbers. So the section has to say it -
+    "no result file" - or name a committed result file, and a path that does not exist does
+    not count.
+    """
+    failures = []
+    for match in DATED_SECTION_RE.finditer(text):
+        body = text[match.end():match.end() + 2000]
+        if "no result file" in body.lower():
+            continue
+        named = [p for p in RESULT_PATH_RE.findall(body) if os.path.exists(os.path.join(ROOT, p))]
+        if not named:
+            failures.append("%s: the section headed %r carries a date and neither says that no result "
+                            "file backs it nor names a committed result file"
+                            % (where, match.group(0).lstrip("# ").strip()))
+    return failures
+
+
 def check_section(text: str, accounted: set, allowed: set, where: str) -> list:
     failures = []
     words = check_page.word_numbers()
@@ -151,6 +176,9 @@ def main() -> int:
             tail = " ".join(body for _h, body in sections(text)[exempt_from:])
             if "2026-12-26" not in tail:
                 failures.append("%s: the exempt comparison does not carry the date of its run" % rel)
+
+        checks += 1
+        failures.extend(check_dated_sections(text, rel))
 
         for i, (heading, body) in enumerate(sections(text)):
             if DATED_HEADING in heading or (exempt_from is not None and i >= exempt_from):

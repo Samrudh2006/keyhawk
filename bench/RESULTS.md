@@ -40,10 +40,11 @@ are recorded in `bench/labels.json`.
 
 What this file no longer claims: a precision figure for keyhawk on this corpus, and any
 comparison against gitleaks, trufflehog, detect-secrets or noseyparker. The comparison
-below came from a run on 2026-12-24 that left no harness and no result file in the
-repository, counted 1,500 files by a filtering rule it did not record, and used scanners
-that are not installed in the environment this page is measured in. It is kept for the
-record and is not reproducible.
+below came from a run on 2026-12-24 that left no result file in the repository - the harness
+it names is here, but nothing committed reproduces its numbers - counted its files by a
+filtering rule it did not record, and used scanners that are not installed in the
+environment this page is measured in. It is kept for the record, and the figures in it are
+that day's.
 
 **Throughput, measured 2026-12-28**: a scan of the same ten repositories took 95.0 seconds for
 12,590 files (109,370,840 bytes), 132.6 files/s and 1.10 MiB/s, on one AMD EPYC 9655 core with
@@ -108,8 +109,11 @@ there; the cell is missing, not zero.
 
 # Measured accuracy, 2026-12-24
 
-This file is the evidence behind the numbers in the README. Re-run it yourself with
-`python3 bench/run_bench.py`; the harness is in this directory.
+**No result file from this run is in the repository.** `bench/run_bench.py` is the harness
+and it is here, so the method can be repeated, but the numbers below were recorded in this
+file on that day and nothing committed reproduces them. The figures the rest of this
+repository states come from `bench/results/public.json`, and the dated section above says
+which run each of its figures belongs to.
 
 ## Corpus
 
