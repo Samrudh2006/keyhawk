@@ -1,91 +1,91 @@
 {
-  "_comment": "Hand judgements on the findings bench/run_public.py records. A page must read these rather than derive them; anything not listed here is unlabelled by definition. Every key is <owner>__<repo>/<path>, the same string the run records as a finding's path, so a label can only reach the repository it was written for. A label whose finding the run stops reporting is deleted rather than kept: the false positive this corpus once produced, django/db/models/base.py (a finding on the variable name in errors.setdefault(key, [])), is gone because the env-style rule stopped matching lower-case names, and a judgement for a finding that is not in the run is a claim about a run that no longer exists. scripts/check_labels_match_findings.py holds the two sets equal and reproduces every judged field from this file. Two tutorial lines that used to be recorded here (fastapi tutorial013/014) are no longer reported at all: postgres:postgres@localhost is the documented local default, not a credential. A docstring example that read request.user.pass_word is no longer reported either: a field read is not a value written down.",
-  "label_vocabulary": {
-    "false-positive": "nothing secret-shaped at the recorded location",
-    "known-real": "a credential that is real, whether or not it is still live",
-    "not-a-secret": "the finding is real output but the material is not a credential: a public certificate, a documentation placeholder or an example"
+ "_comment": "Hand judgements on the findings bench/run_public.py records. A page must read these rather than derive them; anything not listed here is unlabelled by definition. Every key is <owner>__<repo>/<path>, the same string the run records as a finding's path, so a label can only reach the repository it was written for. A label whose finding the run stops reporting is deleted rather than kept: the false positive this corpus once produced, django/db/models/base.py (a finding on the variable name in errors.setdefault(key, [])), is gone because the env-style rule stopped matching lower-case names, and a judgement for a finding that is not in the run is a claim about a run that no longer exists. scripts/check_labels_match_findings.py holds the two sets equal and reproduces every judged field from this file. Two tutorial lines that used to be recorded here (fastapi tutorial013/014) are no longer reported at all: postgres:postgres@localhost is the documented local default, not a credential. A docstring example that read request.user.pass_word is no longer reported either: a field read is not a value written down.",
+ "label_vocabulary": {
+  "false-positive": "nothing secret-shaped at the recorded location",
+  "known-real": "a credential that is real, whether or not it is still live",
+  "not-a-secret": "the finding is real output but the material is not a credential: a public certificate, a documentation placeholder or an example"
+ },
+ "labels": {
+  "axios__axios/tests/unit/adapters/cert.pem": {
+   "label": "not-a-secret",
+   "reason": "a public certificate with no private key in the file; the key is the secret, a certificate is published by design",
+   "short": "not a secret: public certificate, no private key"
   },
-  "labels": {
-    "axios__axios/tests/unit/adapters/cert.pem": {
-      "label": "not-a-secret",
-      "reason": "a public certificate with no private key in the file; the key is the secret, a certificate is published by design",
-      "short": "not a secret: public certificate, no private key"
-    },
-    "axios__axios/tests/unit/adapters/key.pem": {
-      "label": "known-real",
-      "reason": "a committed RSA private key used as a TLS test fixture: a real key, test-scoped, and the same category as the requests keys",
-      "short": "known real: test private key"
-    },
-    "django__django/django/contrib/auth/views.py": {
-      "label": "not-a-secret",
-      "reason": "a session-key name, not a token: the string is the key a reset token is stored under",
-      "short": "not a secret"
-    },
-    "django__django/django/template/base.py": {
-      "label": "not-a-secret",
-      "reason": "a doctest example string: token = 'variable|default:\"Default value\"|date:\"Y-m-d\"'",
-      "short": "not a secret: doctest example string"
-    },
-    "encode__httpx/httpx/_urls.py": {
-      "label": "not-a-secret",
-      "reason": "a docstring example that breaks a URL into its parts; the password field literally reads a%20secret",
-      "short": "not a secret"
-    },
-    "encode__httpx/tests/fixtures/.netrc": {
-      "label": "not-a-secret",
-      "reason": "a test fixture with example values: machine netrcexample.org, login example-username, password example-password",
-      "short": "not a secret"
-    },
-    "tiangolo__fastapi/tests/test_request_params/test_field_options.py": {
-      "label": "not-a-secret",
-      "reason": "a UUID-shaped literal in a test of query-parameter parsing, not a credential",
-      "short": "not a secret: a UUID in a query-parameter test"
-    },
-    "tiangolo__fastapi/tests/test_telemetry/test_http.py": {
-      "label": "not-a-secret",
-      "reason": "a query-string value in a test that asserts a URL is forwarded, not a credential",
-      "short": "not a secret: a query-string value in a telemetry test"
-    },
-    "pallets__flask/tests/test_apps/.env": {
-      "label": "known-real",
-      "reason": "a committed environment file with live-looking values; one of the findings the corpus is known for",
-      "short": "known real"
-    },
-    "psf__requests/tests/certs/expired/ca/ca-private.key": {
-      "label": "known-real",
-      "reason": "a committed private key, expired, and still a real credential",
-      "short": "known real"
-    },
-    "psf__requests/tests/certs/expired/server/server.key": {
-      "label": "known-real",
-      "reason": "a committed private key, expired, and still a real credential",
-      "short": "known real"
-    },
-    "psf__requests/tests/certs/expired/server/server.pem": {
-      "label": "known-real",
-      "reason": "a committed certificate carrying its private key",
-      "short": "known real"
-    },
-    "psf__requests/tests/certs/mtls/client/client.key": {
-      "label": "known-real",
-      "reason": "a committed private key for a mutual-TLS test client",
-      "short": "known real"
-    },
-    "psf__requests/tests/certs/mtls/client/client.pem": {
-      "label": "known-real",
-      "reason": "a committed certificate carrying its private key",
-      "short": "known real"
-    },
-    "psf__requests/tests/certs/valid/server/server.key": {
-      "label": "known-real",
-      "reason": "a committed private key, still valid",
-      "short": "known real"
-    },
-    "psf__requests/tests/certs/valid/server/server.pem": {
-      "label": "known-real",
-      "reason": "a committed certificate carrying its private key",
-      "short": "known real"
-    }
+  "axios__axios/tests/unit/adapters/key.pem": {
+   "label": "known-real",
+   "reason": "a committed RSA private key used as a TLS test fixture: a real key, test-scoped, and the same category as the requests keys",
+   "short": "known real: test private key"
   },
-  "unlabelled_reason": "not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence"
+  "django__django/django/contrib/auth/views.py": {
+   "label": "not-a-secret",
+   "reason": "a session-key name, not a token: the string is the key a reset token is stored under",
+   "short": "not a secret"
+  },
+  "django__django/django/template/base.py": {
+   "label": "not-a-secret",
+   "reason": "a doctest example string: token = 'variable|default:\"Default value\"|date:\"Y-m-d\"'",
+   "short": "not a secret: doctest example string"
+  },
+  "encode__httpx/httpx/_urls.py": {
+   "label": "not-a-secret",
+   "reason": "a docstring example that breaks a URL into its parts; the password field literally reads a%20secret",
+   "short": "not a secret"
+  },
+  "encode__httpx/tests/fixtures/.netrc": {
+   "label": "not-a-secret",
+   "reason": "a test fixture with example values: machine netrcexample.org, login example-username, password example-password",
+   "short": "not a secret"
+  },
+  "tiangolo__fastapi/tests/test_request_params/test_field_options.py": {
+   "label": "not-a-secret",
+   "reason": "a UUID-shaped literal in a test of query-parameter parsing, not a credential",
+   "short": "not a secret: a UUID in a query-parameter test"
+  },
+  "tiangolo__fastapi/tests/test_telemetry/test_http.py": {
+   "label": "not-a-secret",
+   "reason": "a query-string value in a test that asserts a URL is forwarded, not a credential",
+   "short": "not a secret: a query-string value in a telemetry test"
+  },
+  "pallets__flask/tests/test_apps/.env": {
+   "label": "known-real",
+   "reason": "a committed environment file with live-looking values; one of the findings the corpus is known for",
+   "short": "known real"
+  },
+  "psf__requests/tests/certs/expired/ca/ca-private.key": {
+   "label": "known-real",
+   "reason": "a committed private key, expired, and still a real credential",
+   "short": "known real"
+  },
+  "psf__requests/tests/certs/expired/server/server.key": {
+   "label": "known-real",
+   "reason": "a committed private key, expired, and still a real credential",
+   "short": "known real"
+  },
+  "psf__requests/tests/certs/expired/server/server.pem": {
+   "label": "not-a-secret",
+   "reason": "a public certificate with no private key in the file - it is the certificate half of the pair, and the key that pairs with it is committed beside it as a .key file",
+   "short": "not a secret: public certificate, key committed beside it"
+  },
+  "psf__requests/tests/certs/mtls/client/client.key": {
+   "label": "known-real",
+   "reason": "a committed private key for a mutual-TLS test client",
+   "short": "known real"
+  },
+  "psf__requests/tests/certs/mtls/client/client.pem": {
+   "label": "not-a-secret",
+   "reason": "a public certificate with no private key in the file - it is the certificate half of the pair, and the key that pairs with it is committed beside it as a .key file",
+   "short": "not a secret: public certificate, key committed beside it"
+  },
+  "psf__requests/tests/certs/valid/server/server.key": {
+   "label": "known-real",
+   "reason": "a committed private key, still valid",
+   "short": "known real"
+  },
+  "psf__requests/tests/certs/valid/server/server.pem": {
+   "label": "not-a-secret",
+   "reason": "a public certificate with no private key in the file - it is the certificate half of the pair, and the key that pairs with it is committed beside it as a .key file",
+   "short": "not a secret: public certificate, key committed beside it"
+  }
+ },
+ "unlabelled_reason": "not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence"
 }

@@ -1,12 +1,12 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/Samrudh2006/keyhawk/main/docs/img/keyhawk-header.svg" alt="keyhawk: 10 real secrets found and no false positive across 12,590 files from ten public repositories" width="940">
+  <img src="https://raw.githubusercontent.com/Samrudh2006/keyhawk/main/docs/img/keyhawk-header.svg" alt="keyhawk: 7 real secrets found and no false positive across 12,590 files from ten public repositories" width="940">
 </div>
 
 **[Live page: samrudh2006.github.io/keyhawk](https://samrudh2006.github.io/keyhawk/)** &nbsp;·&nbsp; runs in the browser, no install, no account, no key
 
 **Secret scanning that publishes its own error rate, and never sends a found secret anywhere.**
 
-Measured on the current corpus: **18 findings on 12,590 files from ten real public repositories**, ten of them real credentials, eight that are not secrets, no false positive - every finding opened at the recorded commit and judged by hand in `bench/results/public.json` and `bench/labels.json`. The 2026-12-24 comparison is kept further down as a record, and it is not reproducible from this repository.
+Measured on the current corpus: **18 findings on 12,590 files from ten real public repositories**, seven of them real credentials, eleven that are not secrets, no false positive - every finding opened at the recorded commit and judged by hand in `bench/results/public.json` and `bench/labels.json`. The 2026-12-24 comparison is kept further down as a record, and it is not reproducible from this repository.
 
 
 <p align="center">

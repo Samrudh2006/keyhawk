@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://samrudh2006.github.io/keyhawk/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="keyhawk - secret scanning that publishes its own error rate">
-<meta property="og:description" content="Eighteen findings on 12,590 files across ten public repositories: ten real credentials, eight that are not secrets at all and no false positive, each named by path. One line to install, no network calls.">
+<meta property="og:description" content="Eighteen findings on 12,590 files across ten public repositories: seven real credentials, eleven that are not secrets at all and no false positive, each named by path. One line to install, no network calls.">
 <meta property="og:url" content="https://samrudh2006.github.io/keyhawk/">
 <meta property="og:image" content="https://samrudh2006.github.io/keyhawk/banner.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -277,7 +277,7 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
   <h2 class="sys-h2">The error rate comes first, because it is the product.</h2>
   <p class="note" style="max-width:72ch;margin:0 0 var(--sp-3)">Every report also says what it read, so a clean scan and a scan that could not look no longer print the same two words. On the ten public repositories the benchmark uses: 12,590 files considered, 10,971 read (87.1%), 1,619 skipped with the reason named (binary content, binary extension, over the size cap), and 80,735,007 bytes inspected.</p>
   <p class="note" style="max-width:72ch;margin:0 0 var(--sp-5)">The same run over all 33 of his repositories: 8,927 files considered, 6,999 read (78.4%), 1,928 skipped (1,902 binary extension, 14 binary content, 12 over the size cap), 85,038,718 bytes inspected. The two files are <code>bench/results/coverage-public-2026-12-27.json</code> and <code>bench/results/coverage-2026-12-27.json</code>, and both are checked against this page by <code>scripts/check_page.py</code>.</p>
-  <div class="limits"><ol data-mo="steps"><li><span class="n">01</span><p><b>Eighteen findings is a small sample.</b> Ten are real. Eight are not secrets. No finding on this corpus is a false positive, so the precision on this corpus is 10 of 18 and rests on eighteen judgements. The ratio is lower than the ten-of-fourteen it replaced because the corpus grew from six repositories to ten, not because the tool found less.</p></li><li><span class="n">02</span><p><b>The corpus is ten public repositories at one commit each,</b> not a scan of the internet.</p></li><li><span class="n">03</span><p><b>detect-secrets does not finish the django tree in one pass.</b> That cell is the union of a scan of the tree's parts, and the comparison file records the split beside the cell instead of leaving it blank.</p></li><li><span class="n">04</span><p><b>trufflehog was run with verification off</b> to keep the run offline and repeatable. That is a different tool from trufflehog with verification on, and it is labelled that way.</p></li><li><span class="n">05</span><p><b>Verification is a canary, not a live check of a leaked key.</b> <span class="mono">--verify-canary</span> sends exactly one request, to an endpoint you name, and only with a value you planted for the purpose. Every other finding is reported unverified with the reason, because a key found in a repository is evidence of a leak and not permission to use it.</p></li></ol></div>
+  <div class="limits"><ol data-mo="steps"><li><span class="n">01</span><p><b>Eighteen findings is a small sample.</b> Seven are real. Eleven are not secrets. No finding on this corpus is a false positive, so the precision on this corpus is 10 of 18 and rests on eighteen judgements. The ratio is lower than the ten-of-fourteen it replaced because the corpus grew from six repositories to ten, not because the tool found less.</p></li><li><span class="n">02</span><p><b>The corpus is ten public repositories at one commit each,</b> not a scan of the internet.</p></li><li><span class="n">03</span><p><b>detect-secrets does not finish the django tree in one pass.</b> That cell is the union of a scan of the tree's parts, and the comparison file records the split beside the cell instead of leaving it blank.</p></li><li><span class="n">04</span><p><b>trufflehog was run with verification off</b> to keep the run offline and repeatable. That is a different tool from trufflehog with verification on, and it is labelled that way.</p></li><li><span class="n">05</span><p><b>Verification is a canary, not a live check of a leaked key.</b> <span class="mono">--verify-canary</span> sends exactly one request, to an endpoint you name, and only with a value you planted for the purpose. Every other finding is reported unverified with the reason, because a key found in a repository is evidence of a leak and not permission to use it.</p></li></ol></div>
 </div></div></section>
 
 <section id="claims"><div class="sys-wrap">
@@ -287,7 +287,7 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
     <thead><tr><th>claim</th><th>status</th><th>reason</th><th>proof</th></tr></thead>
     <tbody>
       <tr><td class="crit">Every finding it reports is a real secret</td><td><span class="st nm">not measured</span></td>
-        <td class="why">18 findings on 12,590 files: 10 are real credentials and eight are not secrets at all, with no false positive on this corpus. Every one is named below.</td>
+        <td class="why">18 findings on 12,590 files: 7 are real credentials and eleven are not secrets at all, with no false positive on this corpus. Every one is named below.</td>
         <td class="proof"><a href="https://github.com/Samrudh2006/keyhawk/blob/main/bench/RESULTS.md">bench/RESULTS.md</a></td></tr>
       <tr><td class="crit">It reports fewer false positives than other tools</td><td><span class="st nm">not measured</span></td>
         <td class="why">Measured, and on this corpus it is the other way round. keyhawk reports 5 files a hand judgement calls not a secret, against 0 for gitleaks, 0 for trufflehog and 1 for detect-secrets. What it wins is recall: 9 of 9 known-real files, against 5 of 9 for each of the three. The comparison is skewed against keyhawk by construction, because the judgements were written on its own findings, so a file it flagged and a human rejected costs it a point the others never had to earn.</td>
@@ -319,11 +319,11 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
 <tr class="grp"><th colspan="4"><b>psf/requests</b> <span class="mono">411597aec6a5</span> &middot; 128 files &middot; 7 findings</th></tr>
 <tr><td class="fp">tests/certs/expired/ca/ca-private.key</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real</b></td></tr>
 <tr><td class="fp">tests/certs/expired/server/server.key</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real</b></td></tr>
-<tr><td class="fp">tests/certs/expired/server/server.pem</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real</b></td></tr>
+<tr><td class="fp">tests/certs/expired/server/server.pem</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>not a secret: public certificate, key committed beside it</b></td></tr>
 <tr><td class="fp">tests/certs/mtls/client/client.key</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real</b></td></tr>
-<tr><td class="fp">tests/certs/mtls/client/client.pem</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real</b></td></tr>
+<tr><td class="fp">tests/certs/mtls/client/client.pem</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>not a secret: public certificate, key committed beside it</b></td></tr>
 <tr><td class="fp">tests/certs/valid/server/server.key</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real</b></td></tr>
-<tr><td class="fp">tests/certs/valid/server/server.pem</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real</b></td></tr>
+<tr><td class="fp">tests/certs/valid/server/server.pem</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>not a secret: public certificate, key committed beside it</b></td></tr>
 <tr class="grp"><th colspan="4"><b>axios/axios</b> <span class="mono">336118113ba9</span> &middot; 535 files &middot; 3 findings</th></tr>
 <tr><td class="fp">tests/unit/adapters/key.pem</td><td class="ln">1</td><td><span class="sev">critical</span></td><td class="jd"><b>known real: test private key</b></td></tr>
 <tr><td class="fp">tests/unit/adapters/cert.pem</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>not a secret: public certificate, no private key</b></td></tr>
@@ -347,7 +347,7 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
   per-rule account the tool publishes, and it is generated from the committed run rather than typed.</p>
 <!-- rule-table:begin -->
 <div class="invscroll" style="overflow-x:auto"><table class="bench inv"><thead><tr><th>rule</th><th>findings</th><th>real</th><th>not a secret</th><th>false positive</th></tr></thead><tbody>
-<tr><td class="fp">private-key-file</td><td class="ln">9</td><td class="ln">8</td><td class="ln">1</td><td class="ln">0</td></tr>
+<tr><td class="fp">private-key-file</td><td class="ln">9</td><td class="ln">5</td><td class="ln">4</td><td class="ln">0</td></tr>
 <tr><td class="fp">env-file</td><td class="ln">1</td><td class="ln">1</td><td class="ln">0</td><td class="ln">0</td></tr>
 <tr><td class="fp">private-key-block</td><td class="ln">1</td><td class="ln">1</td><td class="ln">0</td><td class="ln">0</td></tr>
 <tr><td class="fp">query-string-credential</td><td class="ln">3</td><td class="ln">0</td><td class="ln">3</td><td class="ln">0</td></tr>
@@ -367,15 +367,16 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
   on Budibase and <span class="mono">env-get-default</span> on CoPilot - and an entry it misses stays in the file as
   a miss rather than being dropped.</p>
   <p class="note"><b>Every row is a finding, grouped by the repository it came from, and every one was opened
-  at the recorded commit rather than judged by its path.</b> Ten are real credentials: the committed
-  <span class="mono">.env</span> in flask, the seven keys and certs under psf/requests
-  <span class="mono">tests/certs</span>, and two in axios's TLS test fixtures. Eight are not secrets at all, and the
-  table names each one: a public certificate with no private key, a session-key name, a doctest example string, a
-  <span class="mono">.netrc</span> fixture, a docstring that breaks a URL into its parts, and three query-string values
-  in FastAPI's own tests. None of the eighteen is a false positive. The false positive this corpus produced once,
+  at the recorded commit rather than judged by its path.</b> Seven are real credentials: the committed
+  <span class="mono">.env</span> in flask, the four private keys under psf/requests
+  <span class="mono">tests/certs</span>, and axios's TLS test key, which the run reports twice - once as the key block and
+  once as the file. Eleven are not secrets at all, and the table names each one: three public certificates under
+  psf/requests <span class="mono">tests/certs</span> and one in axios's TLS fixtures, each the certificate half of a pair
+  whose key is committed beside it; a session-key name; a doctest example string; a <span class="mono">.netrc</span>
+  fixture; a docstring that breaks a URL into its parts; and three query-string values in FastAPI's own tests. None of the eighteen is a false positive. The false positive this corpus produced once,
   <span class="mono">django/db/models/base.py</span> (<span class="mono">errors.setdefault(key, [])</span>, a finding on
   the variable name), is gone because the env-style rule stopped matching lower-case names. Precision on this corpus is
-  10 of 18, and the eight that are not credentials are named rather than folded into a rate. No rule id was recorded for any of the eighteen in this run, so the column beside the line number carries severity instead.</p>
+  7 of 18, and the eleven that are not credentials are named rather than folded into a rate. No rule id was recorded for any of the eighteen in this run, so the column beside the line number carries severity instead.</p>
   <p class="note" style="margin-top:var(--sp-3)"><b>Latest entry: 2026-12-27</b> &middot; keyhawk 1.0.0, 18 findings on
   12,590 files at recorded HEADs. An earlier version of this table covered a smaller set with a shorter list of findings, every one
   labelled by hand, and put two other scanners beside them. bench/results/public.json records only keyhawk, so no run
@@ -424,13 +425,13 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
   <p class="sys-kicker">the verdict, and its measurement time</p>
   <div class="sys-verdict sys-glow sys-glow--soft">
     <div class="top">
-      <div class="grade">10 / 18<span><small>precision: ten of the eighteen findings are real</small></span></div>
+      <div class="grade">7 / 18<span><small>precision: seven of the eighteen findings are real</small></span></div>
       <div class="stamp"><b>measured 2026-12-28, UTC</b>bench/results/public.json records the commits; the sample run on this page is stamped 13:59:02Z</div>
     </div>
     <table>
       <thead><tr><th>check</th><th>result</th><th>what it costs</th></tr></thead>
       <tbody>
-        <tr><td>keyhawk, 12,590 files</td><td>18 findings, 10 real</td><td class="cost">eight are not secrets (a public certificate, a session-key name, a doctest, a .netrc fixture, a docstring URL and three query-string values in FastAPI's tests) and none of the eighteen is a false positive</td></tr>
+        <tr><td>keyhawk, 12,590 files</td><td>18 findings, 7 real</td><td class="cost">eleven are not secrets (four public certificates whose keys are committed beside them, a session-key name, a doctest, a .netrc fixture, a docstring URL and three query-string values in FastAPI's tests) and none of the eighteen is a false positive</td></tr>
         <tr><td>recall on the ten public repositories</td><td>not measured</td><td class="cost">a secret no tool found is invisible there, so no rate is quoted for that corpus; recall is measured on the secret-known corpus, where each entry has an independent source, and keyhawk finds 6 of the 6</td></tr>
       </tbody>
     </table>
@@ -443,9 +444,9 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
   </div>
   <p class="sys-kicker" style="margin-top:var(--sp-7)">the one number</p>
   <div class="fig sys-glow">
-    <div class="big" data-count>18<span>findings on 12,590 files, 10 of them real</span></div>
+    <div class="big" data-count>18<span>findings on 12,590 files, 7 of them real</span></div>
     <div class="bars">
-      <div class="bar"><span class="lbl">keyhawk &middot; 10 of 18 real</span><span class="trk"><i data-bar="56"></i></span><span class="val">10/18</span></div>
+      <div class="bar"><span class="lbl">keyhawk &middot; 7 of 18 real</span><span class="trk"><i data-bar="39"></i></span><span class="val">7/18</span></div>
   </div>
 </div></section>
 

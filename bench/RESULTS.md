@@ -27,11 +27,13 @@ The run recorded in `bench/results/public.json`: **18 findings on 12,590 files**
 ten repositories, every one opened at the recorded commit and judged, with the judgement and
 its reason in `bench/labels.json`.
 
-**10 are real credentials**: flask's `tests/test_apps/.env`, the seven keys and certs under
+**7 are real credentials**: flask's `tests/test_apps/.env`, the four private keys under
 psf/requests `tests/certs`, and two in axios `tests/unit/adapters` (`key.pem` twice).
 
-**8 are not secrets at all**: axios `cert.pem` (a public certificate with no private key in
-the file), django `django/contrib/auth/views.py:246` (a session-key name, not a token),
+**11 are not secrets at all**: the three `server.pem` and `client.pem` files under psf/requests
+`tests/certs` and axios `cert.pem`, five public certificates whose keys are committed beside
+them as `.key` files - the certificate is published by design and the key is the secret - plus
+django `django/contrib/auth/views.py:246` (a session-key name, not a token),
 `django/template/base.py:874` (a doctest example string), two in encode/httpx -
 `tests/fixtures/.netrc` (a fixture reading `example-username` / `example-password`) and
 `httpx/_urls.py:34` (a docstring that breaks a URL into its parts) - and three in
@@ -52,10 +54,13 @@ rather than a perfect one.
 is gone rather than re-judged: the env-style rule stopped matching lower-case names, so the
 finding is no longer reported and its judgement left `bench/labels.json` with it.
 
-Precision on this corpus is therefore 10 of 18, and the eight findings that are not secrets are
-named rather than folded into a rate. The ratio is lower than the ten of fourteen it replaced
-because the corpus grew from six repositories to ten on 2026-12-28, not because the tool found
-less in the same tree. Two false-positive classes were removed from the corpus on the way,
+Precision on this corpus is therefore 7 of 18, and the eleven findings that are not secrets are
+named rather than folded into a rate. Three of those eleven used to be counted as real: the
+`server.pem` and `client.pem` files under psf/requests `tests/certs` were labelled as certificates
+carrying their private keys, and read at the recorded commit they are certificate chains with no
+key in them at all, so the labels were corrected on 2026-12-28 and this figure moved with them.
+The rule that reports them fires on the file's name, not its contents, and that is the next thing
+to fix here: a public certificate is not a finding. Two false-positive classes were removed from the corpus on the way,
 not because a run was cut short: `postgres:postgres@localhost` in fastapi's tutorial files
 is the documented local default, and django's `views/decorators/debug.py:22` reads
 `request.user.pass_word`, which is a field read and not a value written down. Both removals
@@ -142,10 +147,10 @@ per-tool timeout, so it was scanned in the tree's parts and the union recorded.
 
 | Tool | Findings | Files | Known-real found | Recall | Noise files |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| keyhawk | 16 | 14 | 9 | 9/9 | 5 |
-| gitleaks | 41 | 31 | 5 | 5/9 | 0 |
-| trufflehog | 71 | 35 | 5 | 5/9 | 0 |
-| detect-secrets | 537 | 258 | 5 | 5/9 | 1 |
+| keyhawk | 16 | 14 | 6 | 6/6 | 8 |
+| gitleaks | 41 | 31 | 5 | 5/6 | 0 |
+| trufflehog | 71 | 35 | 5 | 5/6 | 0 |
+| detect-secrets | 537 | 258 | 5 | 5/6 | 1 |
 
 Scanned in parts rather than one pass, the union recorded: detect-secrets on django/django. A tree whose single pass does not finish inside the per-tool timeout is split at its directories, and every tool here reads each file on its own, so the union is the same set of findings a finished pass would have produced.
 <!-- comparison-table:end -->

@@ -1,272 +1,272 @@
 {
-  "cloned_at_head": true,
-  "labels_source": "bench/labels.json",
-  "measured_at": "2026-12-28T08:35:11Z",
-  "repos": [
+ "cloned_at_head": true,
+ "labels_source": "bench/labels.json",
+ "measured_at": "2026-12-28T08:35:11Z",
+ "repos": [
+  {
+   "commit": "49943b5a94413a530761350f04e896f76e8d620e",
+   "files": 236,
+   "finding_count": 1,
+   "findings": [
     {
-      "commit": "49943b5a94413a530761350f04e896f76e8d620e",
-      "files": 236,
-      "finding_count": 1,
-      "findings": [
-        {
-          "confidence": 0.8,
-          "judged": "known-real",
-          "judged_reason": "a committed environment file with live-looking values; one of the findings the corpus is known for",
-          "line": 0,
-          "path": "tests/test_apps/.env",
-          "rule": "env-file",
-          "rule_name": "Environment file committed",
-          "severity": "high"
-        }
-      ],
-      "repo": "pallets/flask"
-    },
-    {
-      "commit": "411597aec6a58dd07c89e27edfd3c092fc5a9cb8",
-      "files": 128,
-      "finding_count": 7,
-      "findings": [
-        {
-          "confidence": 0.85,
-          "judged": "known-real",
-          "judged_reason": "a committed private key, expired, and still a real credential",
-          "line": 0,
-          "path": "tests/certs/expired/ca/ca-private.key",
-          "rule": "private-key-file",
-          "rule_name": "Private key file",
-          "severity": "critical"
-        },
-        {
-          "confidence": 0.85,
-          "judged": "known-real",
-          "judged_reason": "a committed private key, expired, and still a real credential",
-          "line": 0,
-          "path": "tests/certs/expired/server/server.key",
-          "rule": "private-key-file",
-          "rule_name": "Private key file",
-          "severity": "critical"
-        },
-        {
-          "confidence": 0.85,
-          "judged": "known-real",
-          "judged_reason": "a committed certificate carrying its private key",
-          "line": 0,
-          "path": "tests/certs/expired/server/server.pem",
-          "rule": "private-key-file",
-          "rule_name": "Private key file",
-          "severity": "critical"
-        },
-        {
-          "confidence": 0.85,
-          "judged": "known-real",
-          "judged_reason": "a committed private key for a mutual-TLS test client",
-          "line": 0,
-          "path": "tests/certs/mtls/client/client.key",
-          "rule": "private-key-file",
-          "rule_name": "Private key file",
-          "severity": "critical"
-        },
-        {
-          "confidence": 0.85,
-          "judged": "known-real",
-          "judged_reason": "a committed certificate carrying its private key",
-          "line": 0,
-          "path": "tests/certs/mtls/client/client.pem",
-          "rule": "private-key-file",
-          "rule_name": "Private key file",
-          "severity": "critical"
-        },
-        {
-          "confidence": 0.85,
-          "judged": "known-real",
-          "judged_reason": "a committed private key, still valid",
-          "line": 0,
-          "path": "tests/certs/valid/server/server.key",
-          "rule": "private-key-file",
-          "rule_name": "Private key file",
-          "severity": "critical"
-        },
-        {
-          "confidence": 0.85,
-          "judged": "known-real",
-          "judged_reason": "a committed certificate carrying its private key",
-          "line": 0,
-          "path": "tests/certs/valid/server/server.pem",
-          "rule": "private-key-file",
-          "rule_name": "Private key file",
-          "severity": "critical"
-        }
-      ],
-      "repo": "psf/requests"
-    },
-    {
-      "commit": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
-      "files": 216,
-      "finding_count": 0,
-      "findings": [],
-      "repo": "expressjs/express"
-    },
-    {
-      "commit": "336118113ba94460b58e93842315e8701163ab9f",
-      "files": 535,
-      "finding_count": 3,
-      "findings": [
-        {
-          "confidence": 0.97,
-          "judged": "known-real",
-          "judged_reason": "a committed RSA private key used as a TLS test fixture: a real key, test-scoped, and the same category as the requests keys",
-          "line": 1,
-          "path": "tests/unit/adapters/key.pem",
-          "rule": "private-key-block",
-          "rule_name": "Private key block",
-          "severity": "critical"
-        },
-        {
-          "confidence": 0.85,
-          "judged": "not-a-secret",
-          "judged_reason": "a public certificate with no private key in the file; the key is the secret, a certificate is published by design",
-          "line": 0,
-          "path": "tests/unit/adapters/cert.pem",
-          "rule": "private-key-file",
-          "rule_name": "Private key file",
-          "severity": "critical"
-        },
-        {
-          "confidence": 0.85,
-          "judged": "known-real",
-          "judged_reason": "a committed RSA private key used as a TLS test fixture: a real key, test-scoped, and the same category as the requests keys",
-          "line": 0,
-          "path": "tests/unit/adapters/key.pem",
-          "rule": "private-key-file",
-          "rule_name": "Private key file",
-          "severity": "critical"
-        }
-      ],
-      "repo": "axios/axios"
-    },
-    {
-      "commit": "daed8bb9bb6b89cfff877aa7014fe82d6352add1",
-      "files": 3317,
-      "finding_count": 3,
-      "findings": [
-        {
-          "confidence": 0.576,
-          "judged": "not-a-secret",
-          "judged_reason": "a UUID-shaped literal in a test of query-parameter parsing, not a credential",
-          "line": 93,
-          "path": "tests/test_request_params/test_field_options.py",
-          "rule": "query-string-credential",
-          "rule_name": "Credential in a URL query string",
-          "severity": "high"
-        },
-        {
-          "confidence": 0.576,
-          "judged": "not-a-secret",
-          "judged_reason": "a UUID-shaped literal in a test of query-parameter parsing, not a credential",
-          "line": 116,
-          "path": "tests/test_request_params/test_field_options.py",
-          "rule": "query-string-credential",
-          "rule_name": "Credential in a URL query string",
-          "severity": "high"
-        },
-        {
-          "confidence": 0.576,
-          "judged": "not-a-secret",
-          "judged_reason": "a query-string value in a test that asserts a URL is forwarded, not a credential",
-          "line": 42,
-          "path": "tests/test_telemetry/test_http.py",
-          "rule": "query-string-credential",
-          "rule_name": "Credential in a URL query string",
-          "severity": "high"
-        }
-      ],
-      "repo": "tiangolo/fastapi"
-    },
-    {
-      "commit": "bb4be85f88aa6535bcebf2cf2f7ea5661d8b45b5",
-      "files": 7037,
-      "finding_count": 2,
-      "findings": [
-        {
-          "confidence": 0.72,
-          "judged": "not-a-secret",
-          "judged_reason": "a session-key name, not a token: the string is the key a reset token is stored under",
-          "line": 246,
-          "path": "django/contrib/auth/views.py",
-          "rule": "env-credential-assignment",
-          "rule_name": "Credential in an environment file",
-          "severity": "high"
-        },
-        {
-          "confidence": 0.45,
-          "judged": "not-a-secret",
-          "judged_reason": "a doctest example string: token = 'variable|default:\"Default value\"|date:\"Y-m-d\"'",
-          "line": 874,
-          "path": "django/template/base.py",
-          "rule": "generic-secret-assignment",
-          "rule_name": "Secret-looking assignment",
-          "severity": "medium"
-        }
-      ],
-      "repo": "django/django"
-    },
-    {
-      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
-      "files": 125,
-      "finding_count": 2,
-      "findings": [
-        {
-          "confidence": 0.8,
-          "judged": "not-a-secret",
-          "judged_reason": "a test fixture with example values: machine netrcexample.org, login example-username, password example-password",
-          "line": 0,
-          "path": "tests/fixtures/.netrc",
-          "rule": "netrc-file",
-          "rule_name": ".netrc with credentials",
-          "severity": "high"
-        },
-        {
-          "confidence": 0.7,
-          "judged": "not-a-secret",
-          "judged_reason": "a docstring example that breaks a URL into its parts; the password field literally reads a%20secret",
-          "line": 34,
-          "path": "httpx/_urls.py",
-          "rule": "generic-password-in-url",
-          "rule_name": "Password in URL",
-          "severity": "high"
-        }
-      ],
-      "repo": "encode/httpx"
-    },
-    {
-      "commit": "fb0a8e1a6283e5267478120a6cc0a01909fff3b0",
-      "files": 234,
-      "finding_count": 0,
-      "findings": [],
-      "repo": "pallets/click"
-    },
-    {
-      "commit": "f958484d6643629abad0bed06a971d19e323ad3e",
-      "files": 608,
-      "finding_count": 0,
-      "findings": [],
-      "repo": "psf/black"
-    },
-    {
-      "commit": "a82d6354056b4a4e6454d95868677077b7fbb60d",
-      "files": 154,
-      "finding_count": 0,
-      "findings": [],
-      "repo": "encode/starlette"
+     "confidence": 0.8,
+     "judged": "known-real",
+     "judged_reason": "a committed environment file with live-looking values; one of the findings the corpus is known for",
+     "line": 0,
+     "path": "tests/test_apps/.env",
+     "rule": "env-file",
+     "rule_name": "Environment file committed",
+     "severity": "high"
     }
-  ],
-  "rule_note": "keyhawk's JSON report carries no rule id, so .rule is null on every finding",
-  "tools": [
-    "keyhawk"
-  ],
-  "totals": {
-    "files": 12590,
-    "findings": 18,
-    "repos": 10
+   ],
+   "repo": "pallets/flask"
+  },
+  {
+   "commit": "411597aec6a58dd07c89e27edfd3c092fc5a9cb8",
+   "files": 128,
+   "finding_count": 7,
+   "findings": [
+    {
+     "confidence": 0.85,
+     "judged": "known-real",
+     "judged_reason": "a committed private key, expired, and still a real credential",
+     "line": 0,
+     "path": "tests/certs/expired/ca/ca-private.key",
+     "rule": "private-key-file",
+     "rule_name": "Private key file",
+     "severity": "critical"
+    },
+    {
+     "confidence": 0.85,
+     "judged": "known-real",
+     "judged_reason": "a committed private key, expired, and still a real credential",
+     "line": 0,
+     "path": "tests/certs/expired/server/server.key",
+     "rule": "private-key-file",
+     "rule_name": "Private key file",
+     "severity": "critical"
+    },
+    {
+     "confidence": 0.85,
+     "judged": "not-a-secret",
+     "judged_reason": "a public certificate with no private key in the file - it is the certificate half of the pair, and the key that pairs with it is committed beside it as a .key file",
+     "line": 0,
+     "path": "tests/certs/expired/server/server.pem",
+     "rule": "private-key-file",
+     "rule_name": "Private key file",
+     "severity": "critical"
+    },
+    {
+     "confidence": 0.85,
+     "judged": "known-real",
+     "judged_reason": "a committed private key for a mutual-TLS test client",
+     "line": 0,
+     "path": "tests/certs/mtls/client/client.key",
+     "rule": "private-key-file",
+     "rule_name": "Private key file",
+     "severity": "critical"
+    },
+    {
+     "confidence": 0.85,
+     "judged": "not-a-secret",
+     "judged_reason": "a public certificate with no private key in the file - it is the certificate half of the pair, and the key that pairs with it is committed beside it as a .key file",
+     "line": 0,
+     "path": "tests/certs/mtls/client/client.pem",
+     "rule": "private-key-file",
+     "rule_name": "Private key file",
+     "severity": "critical"
+    },
+    {
+     "confidence": 0.85,
+     "judged": "known-real",
+     "judged_reason": "a committed private key, still valid",
+     "line": 0,
+     "path": "tests/certs/valid/server/server.key",
+     "rule": "private-key-file",
+     "rule_name": "Private key file",
+     "severity": "critical"
+    },
+    {
+     "confidence": 0.85,
+     "judged": "not-a-secret",
+     "judged_reason": "a public certificate with no private key in the file - it is the certificate half of the pair, and the key that pairs with it is committed beside it as a .key file",
+     "line": 0,
+     "path": "tests/certs/valid/server/server.pem",
+     "rule": "private-key-file",
+     "rule_name": "Private key file",
+     "severity": "critical"
+    }
+   ],
+   "repo": "psf/requests"
+  },
+  {
+   "commit": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+   "files": 216,
+   "finding_count": 0,
+   "findings": [],
+   "repo": "expressjs/express"
+  },
+  {
+   "commit": "336118113ba94460b58e93842315e8701163ab9f",
+   "files": 535,
+   "finding_count": 3,
+   "findings": [
+    {
+     "confidence": 0.97,
+     "judged": "known-real",
+     "judged_reason": "a committed RSA private key used as a TLS test fixture: a real key, test-scoped, and the same category as the requests keys",
+     "line": 1,
+     "path": "tests/unit/adapters/key.pem",
+     "rule": "private-key-block",
+     "rule_name": "Private key block",
+     "severity": "critical"
+    },
+    {
+     "confidence": 0.85,
+     "judged": "not-a-secret",
+     "judged_reason": "a public certificate with no private key in the file; the key is the secret, a certificate is published by design",
+     "line": 0,
+     "path": "tests/unit/adapters/cert.pem",
+     "rule": "private-key-file",
+     "rule_name": "Private key file",
+     "severity": "critical"
+    },
+    {
+     "confidence": 0.85,
+     "judged": "known-real",
+     "judged_reason": "a committed RSA private key used as a TLS test fixture: a real key, test-scoped, and the same category as the requests keys",
+     "line": 0,
+     "path": "tests/unit/adapters/key.pem",
+     "rule": "private-key-file",
+     "rule_name": "Private key file",
+     "severity": "critical"
+    }
+   ],
+   "repo": "axios/axios"
+  },
+  {
+   "commit": "daed8bb9bb6b89cfff877aa7014fe82d6352add1",
+   "files": 3317,
+   "finding_count": 3,
+   "findings": [
+    {
+     "confidence": 0.576,
+     "judged": "not-a-secret",
+     "judged_reason": "a UUID-shaped literal in a test of query-parameter parsing, not a credential",
+     "line": 93,
+     "path": "tests/test_request_params/test_field_options.py",
+     "rule": "query-string-credential",
+     "rule_name": "Credential in a URL query string",
+     "severity": "high"
+    },
+    {
+     "confidence": 0.576,
+     "judged": "not-a-secret",
+     "judged_reason": "a UUID-shaped literal in a test of query-parameter parsing, not a credential",
+     "line": 116,
+     "path": "tests/test_request_params/test_field_options.py",
+     "rule": "query-string-credential",
+     "rule_name": "Credential in a URL query string",
+     "severity": "high"
+    },
+    {
+     "confidence": 0.576,
+     "judged": "not-a-secret",
+     "judged_reason": "a query-string value in a test that asserts a URL is forwarded, not a credential",
+     "line": 42,
+     "path": "tests/test_telemetry/test_http.py",
+     "rule": "query-string-credential",
+     "rule_name": "Credential in a URL query string",
+     "severity": "high"
+    }
+   ],
+   "repo": "tiangolo/fastapi"
+  },
+  {
+   "commit": "bb4be85f88aa6535bcebf2cf2f7ea5661d8b45b5",
+   "files": 7037,
+   "finding_count": 2,
+   "findings": [
+    {
+     "confidence": 0.72,
+     "judged": "not-a-secret",
+     "judged_reason": "a session-key name, not a token: the string is the key a reset token is stored under",
+     "line": 246,
+     "path": "django/contrib/auth/views.py",
+     "rule": "env-credential-assignment",
+     "rule_name": "Credential in an environment file",
+     "severity": "high"
+    },
+    {
+     "confidence": 0.45,
+     "judged": "not-a-secret",
+     "judged_reason": "a doctest example string: token = 'variable|default:\"Default value\"|date:\"Y-m-d\"'",
+     "line": 874,
+     "path": "django/template/base.py",
+     "rule": "generic-secret-assignment",
+     "rule_name": "Secret-looking assignment",
+     "severity": "medium"
+    }
+   ],
+   "repo": "django/django"
+  },
+  {
+   "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+   "files": 125,
+   "finding_count": 2,
+   "findings": [
+    {
+     "confidence": 0.8,
+     "judged": "not-a-secret",
+     "judged_reason": "a test fixture with example values: machine netrcexample.org, login example-username, password example-password",
+     "line": 0,
+     "path": "tests/fixtures/.netrc",
+     "rule": "netrc-file",
+     "rule_name": ".netrc with credentials",
+     "severity": "high"
+    },
+    {
+     "confidence": 0.7,
+     "judged": "not-a-secret",
+     "judged_reason": "a docstring example that breaks a URL into its parts; the password field literally reads a%20secret",
+     "line": 34,
+     "path": "httpx/_urls.py",
+     "rule": "generic-password-in-url",
+     "rule_name": "Password in URL",
+     "severity": "high"
+    }
+   ],
+   "repo": "encode/httpx"
+  },
+  {
+   "commit": "fb0a8e1a6283e5267478120a6cc0a01909fff3b0",
+   "files": 234,
+   "finding_count": 0,
+   "findings": [],
+   "repo": "pallets/click"
+  },
+  {
+   "commit": "f958484d6643629abad0bed06a971d19e323ad3e",
+   "files": 608,
+   "finding_count": 0,
+   "findings": [],
+   "repo": "psf/black"
+  },
+  {
+   "commit": "a82d6354056b4a4e6454d95868677077b7fbb60d",
+   "files": 154,
+   "finding_count": 0,
+   "findings": [],
+   "repo": "encode/starlette"
   }
+ ],
+ "rule_note": "keyhawk's JSON report carries no rule id, so .rule is null on every finding",
+ "tools": [
+  "keyhawk"
+ ],
+ "totals": {
+  "files": 12590,
+  "findings": 18,
+  "repos": 10
+ }
 }
