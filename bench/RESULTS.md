@@ -23,7 +23,7 @@ each run file records its own commits rather than pointing at a branch.
 below shallow at their default-branch HEAD, records each commit, scans with keyhawk in its
 default configuration and writes every finding as a path and line.
 
-The run recorded in `bench/results/public.json`: **8 findings on 12,623 files** across the
+The run recorded in `bench/results/public.json`: **6 findings on 12,623 files** across the
 ten repositories, every one opened at the recorded commit and judged, with the judgement and
 its reason in `bench/labels.json`.
 

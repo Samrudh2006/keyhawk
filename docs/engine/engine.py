@@ -202,7 +202,7 @@ def is_minified(path: str, text: str) -> bool:
 
 
 def _context_adjustment(value: str, line: str, path: str, rule: Rule,
-                        minified: bool = False) -> Tuple[float, List[str]]:
+                        minified: bool = False, in_doc: bool = False) -> Tuple[float, List[str]]:
     """Multiplier and the reasons behind it, for one candidate."""
     factor = 1.0
     reasons: List[str] = []
@@ -259,6 +259,10 @@ def _context_adjustment(value: str, line: str, path: str, rule: Rule,
     if SOFT_CONTEXT_RE.search(line) and rule.base_confidence < 0.9:
         factor *= 0.55
         reasons.append("example wording on the line")
+
+    if in_doc and rule.base_confidence < 0.9:
+        factor *= 0.5
+        reasons.append("inside a docstring")
 
     # A documentation path is where examples live, which is why it halves a weak rule's
     # confidence. A rule can opt out when its own evidence is the value rather than the
@@ -633,6 +637,7 @@ def scan_line(
     use_entropy: bool = True,
     suppressed: Optional[Dict[str, int]] = None,
     minified: bool = False,
+    in_doc: bool = False,
 ) -> List[Finding]:
     """Return findings for a single line of text."""
     if not line or len(line) < 8:
@@ -679,7 +684,7 @@ def scan_line(
             if rule.keywords and any(k in line.lower() for k in rule.keywords):
                 confidence += 0.05
 
-            factor, why = _context_adjustment(value, line, path, rule, minified)
+            factor, why = _context_adjustment(value, line, path, rule, minified, in_doc)
             confidence *= factor
             reasons.extend(why)
 
@@ -739,19 +744,43 @@ def scan_file_rules(path: str) -> List[Finding]:
     return findings
 
 
+def _netrc_is_a_fixture(text: str) -> bool:
+    """A .netrc whose only password is an example is a fixture, not a credential."""
+    passwords = re.findall(r"(?im)^\s*password\s+(\S+)", text)
+    if not passwords:
+        return False
+    return all(_is_placeholder(pw) or re.search(r"(?i)(example|sample|dummy|fake|test)", pw)
+               for pw in passwords)
+
+
 def scan_text(
     text: str,
     path: str = "<paste>",
     min_confidence: float = 0.4,
     use_entropy: bool = True,
     include_file_rules: bool = True,
+    suppressed: Optional[Dict[str, int]] = None,
 ) -> List[Finding]:
     findings: List[Finding] = []
     if include_file_rules:
-        findings.extend(f for f in scan_file_rules(path) if f.confidence >= min_confidence)
+        for found in scan_file_rules(path):
+            if found.confidence < min_confidence:
+                continue
+            # A .netrc is judged by what it holds, not by its name: a fixture whose password is
+            # "example-password" is how a client library tests its own parser.
+            if found.rule_id == "netrc-file" and _netrc_is_a_fixture(text):
+                continue
+            findings.append(found)
     minified = is_minified(path, text)
+    # A line inside a triple-quoted string is documentation of what the code does. The quote
+    # markers toggle per line, which is enough for source files and does not need a parser.
+    in_doc = False
     for i, line in enumerate(text.splitlines(), start=1):
-        findings.extend(scan_line(line, path, i, min_confidence, use_entropy, None, minified))
+        findings.extend(scan_line(line, path, i, min_confidence, use_entropy, suppressed,
+                                  minified, in_doc))
+        quotes = line.count('"""') + line.count("'''")
+        if quotes % 2:
+            in_doc = not in_doc
     return findings
 
 
@@ -932,11 +961,12 @@ def scan_tree(
             coverage.skip(encoding, size)
             continue
         coverage.keep(len(text.encode("utf-8", "replace")), encoding)
-        findings.extend(f for f in scan_file_rules(rel) if f.confidence >= min_confidence)
-        minified = is_minified(rel, text)
-        for i, line in enumerate(text.splitlines(), start=1):
-            findings.extend(scan_line(line, rel, i, min_confidence, use_entropy,
-                                      coverage["suppressed"], minified))
+        # One scanner, not two: a tree scan reads the file and hands the text to the same
+        # function a pasted buffer goes through. These used to be separate loops, and the
+        # tree path silently kept the old behaviour after the paste path was fixed.
+        findings.extend(scan_text(text, path=rel, min_confidence=min_confidence,
+                                  use_entropy=use_entropy,
+                                  suppressed=coverage["suppressed"]))
     return findings, coverage
 
 

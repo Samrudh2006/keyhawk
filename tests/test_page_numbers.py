@@ -1,3 +1,4 @@
+import json
 import os
 import re
 import subprocess
@@ -11,6 +12,12 @@ class PageNumberTests(unittest.TestCase):
         self.root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         self.page_path = os.path.join(self.root, "docs", "index.html")
         self.page = open(self.page_path, encoding="utf-8").read()
+        # The figures these tests move come from the committed run, so a test that hardcodes
+        # one goes stale the moment the corpus moves - which is what happened when the run
+        # went from 8 findings to 6 and two tests kept asserting the old sentence.
+        results = json.load(open(os.path.join(self.root, "bench", "results", "public.json"),
+                                 encoding="utf-8"))
+        self.findings = sum(r.get("finding_count", 0) for r in results["repos"])
 
     def guard(self, page=None):
         cmd = [sys.executable, os.path.join(self.root, "scripts", "check_page.py")]
@@ -44,7 +51,11 @@ class PageNumberTests(unittest.TestCase):
                           "12,523")
 
     def test_the_guard_fails_when_the_finding_count_moves(self):
-        self.assert_fails(self.page.replace("8 findings", "10 findings"), "'8 findings'")
+        claim = "%d findings" % self.findings
+        self.assertIn(claim, self.page)
+        # Every occurrence, so the guard sees the claim gone rather than one of several.
+        self.assert_fails(self.page.replace(claim, "%d findings" % (self.findings + 2)),
+                          "'%s'" % claim)
 
     def test_the_guard_fails_when_the_measurement_date_moves(self):
         """The stamp is the run's own date, so a different date is a failure."""
@@ -54,9 +65,12 @@ class PageNumberTests(unittest.TestCase):
 
     def test_the_guard_fails_when_a_number_written_as_a_word_moves(self):
         """A number word is the same claim as its digits, so it is guarded the same way."""
-        self.assertIn("Eight findings is a small sample", self.page)
-        self.assert_fails(self.page.replace("Eight findings is a small sample",
-                                            "Twenty findings is a small sample", 1), "small sample")
+        words = {1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six", 7: "Seven",
+                 8: "Eight", 9: "Nine", 10: "Ten", 11: "Eleven", 12: "Twelve"}
+        claim = "%s findings is a small sample" % words[self.findings]
+        self.assertIn(claim, self.page)
+        self.assert_fails(self.page.replace(claim, "Twenty findings is a small sample", 1),
+                          "small sample")
 
     def test_the_guard_fails_when_the_rule_counts_move(self):
         """The counts are imported from the package, so a typed one cannot pass."""

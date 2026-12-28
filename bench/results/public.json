@@ -1,7 +1,7 @@
 {
   "cloned_at_head": true,
   "labels_source": "bench/labels.json",
-  "measured_at": "2026-12-28T19:19:02Z",
+  "measured_at": "2026-12-28T19:48:29Z",
   "repos": [
     {
       "commit": "49943b5a94413a530761350f04e896f76e8d620e",
@@ -111,29 +111,8 @@
     {
       "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
       "files": 125,
-      "finding_count": 2,
-      "findings": [
-        {
-          "confidence": 0.8,
-          "judged": "not-a-secret",
-          "judged_reason": "a test fixture with example values: machine netrcexample.org, login example-username, password example-password",
-          "line": 0,
-          "path": "tests/fixtures/.netrc",
-          "rule": "netrc-file",
-          "rule_name": ".netrc with credentials",
-          "severity": "high"
-        },
-        {
-          "confidence": 0.7,
-          "judged": "not-a-secret",
-          "judged_reason": "a docstring example that breaks a URL into its parts; the password field literally reads a%20secret",
-          "line": 34,
-          "path": "httpx/_urls.py",
-          "rule": "generic-password-in-url",
-          "rule_name": "Password in URL",
-          "severity": "high"
-        }
-      ],
+      "finding_count": 0,
+      "findings": [],
       "repo": "encode/httpx"
     },
     {
@@ -164,7 +143,7 @@
   ],
   "totals": {
     "files": 12623,
-    "findings": 8,
+    "findings": 6,
     "repos": 10
   }
 }

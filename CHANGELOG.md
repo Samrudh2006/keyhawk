@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- A file is judged by what it holds, not by its name, and a tree scan runs the same scanner a paste
+  does. Two findings left the ten-repository corpus and neither was relabelled: `encode/httpx`
+  `tests/fixtures/.netrc` is a client library's own parser fixture (`machine netrcexample.org`,
+  `password example-password`), and `httpx/_urls.py:34` is a docstring that breaks a URL into its
+  parts. A `.netrc` now has to hold a password that is not a placeholder, and a line inside a
+  triple-quoted string scores at half confidence, which quiets the documentation example while a
+  real `postgres://user:secret@host` in code is still reported at full confidence. The tree path was
+  a second copy of the per-line loop, so the first version of this fix was quiet on a paste and loud
+  on a real scan; `scan_tree` now calls `scan_text`, and a test asserts the two agree. Ten-repository
+  corpus: 6 findings on 12,623 files, all six real, no false positive, precision 6 of 6. Secret-known
+  corpus: 6 of 6. 141 tests.
 - A credential default passed to an environment lookup is reported: `os.environ.get("JWT_SECRET",
   "<literal>")` and `process.env.API_KEY || "<literal>"`. CoPilot shipped its JWT signing secret
   exactly that way and keyhawk reported 57 findings on the tree without it, because a default inside

@@ -7,7 +7,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from keyhawk.engine import scan_text, scan_file_rules
+from keyhawk.engine import scan_path, scan_text, scan_file_rules
 from keyhawk.entropy import redact, shannon_entropy
 from keyhawk.report import to_sarif, to_json
 
@@ -642,3 +642,52 @@ class TestCoverageInEveryFormat(unittest.TestCase):
                 else:
                     self.assertIn("considered", text, fmt)
                     self.assertIn("bytes inspected", text, fmt)
+
+
+class TestWhatAFileHolds(unittest.TestCase):
+    """A file's name is a hint; its content is the evidence."""
+
+    def test_netrc_is_judged_by_content_not_by_name(self):
+        fixture = "machine netrcexample.org\nlogin example-username\npassword example-password\n"
+        self.assertEqual([f.rule_id for f in scan_text(fixture, path="tests/fixtures/.netrc")], [])
+        real = "machine db.internal\nlogin deploy\npassword kR8vQ2mX7pL4nT9zB6wJ3sY1\n"
+        self.assertEqual([f.rule_id for f in scan_text(real, path="tests/fixtures/.netrc")],
+                         ["netrc-file"])
+
+    def test_a_url_in_a_docstring_is_documentation(self):
+        doc = '    """\n       https://jo%40email.com:a%20secret@muller.de:1234/pa%20th\n    """\n'
+        self.assertEqual([f.rule_id for f in scan_text(doc, path="httpx/_urls.py")], [])
+        code = 'url = "https://user:kR8vQ2mX7pL4nT9zB6wJ3sY1@db.prod.internal/app"\n'
+        self.assertEqual([f.rule_id for f in scan_text(code, path="config.py")],
+                         ["generic-password-in-url"])
+
+    def test_a_tree_scan_and_a_pasted_buffer_agree(self):
+        """The tree path and the paste path must run the same scanner.
+
+        They used to be two loops, so a fix on one left the other reporting what the fix
+        removed: the httpx fixture and docstring were quiet on a paste and loud on a real
+        tree scan, and only the tree scan is what a visitor's corpus run measures.
+        """
+        root = tempfile.mkdtemp(prefix="keyhawk-agree-")
+        files = {
+            "tests/fixtures/.netrc":
+                "machine netrcexample.org\nlogin example-username\npassword example-password\n",
+            "pkg/_urls.py":
+                '    """\n       https://jo%40email.com:a%20secret@muller.de:1234/pa%20th\n    """\n',
+            "pkg/settings.py":
+                'DB = "postgres://deploy:kR8vQ2mX7pL4nT9zB6wJ3sY1@db.internal/app"\n',
+        }
+        for rel, body in files.items():
+            full = os.path.join(root, rel)
+            os.makedirs(os.path.dirname(full), exist_ok=True)
+            open(full, "w", encoding="utf-8").write(body)
+        tree = sorted((f.rule_id, f.path, f.line) for f in scan_path(root))
+        pasted = []
+        for rel, body in files.items():
+            pasted.extend((f.rule_id, rel, f.line) for f in scan_text(body, path=rel))
+        self.assertEqual(tree, sorted(pasted))
+        self.assertEqual([r for r, _p, _l in tree], ["database-url"])
+
+
+if __name__ == "__main__":
+    unittest.main()
