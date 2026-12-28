@@ -216,6 +216,13 @@ def main(argv=None) -> int:
                 failures.append("the console's hint states a total limit that is not its MAX_TOTAL "
                                 "(%s MB): %r" % (t.group(1), stated.strip()))
 
+    # 8d. The limits list says how the count above a machine-readable report is obtained, and
+    # that a SARIF severity is not keyhawk's severity.
+    checks += 1
+    if "code-scanning level" not in flat or "show a dash there" not in flat:
+        failures.append("the console does not say that a SARIF report carries the code-scanning level "
+                        "and that the severity cells show a dash there")
+
     # 9. The landing page describes what the console now does.
     checks += 1
     if index:

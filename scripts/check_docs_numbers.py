@@ -154,6 +154,13 @@ def main() -> int:
     for rel in DOCS:
         with open(os.path.join(ROOT, rel), encoding="utf-8") as fh:
             text = fh.read()
+        if rel == "README.md":
+            checks += 1
+            head = "\n".join(text.splitlines()[:20])
+            if "bench/results/public.json" not in head:
+                failures.append("README's opening claim does not name the file the current figures come "
+                                "from, so its first measurement a reader meets is one nothing backs")
+
         dated = [s for s in sections(text) if DATED_HEADING in s[0]]
         if rel == "README.md":
             checks += 1

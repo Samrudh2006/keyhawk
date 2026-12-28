@@ -6,7 +6,7 @@
 
 **Secret scanning that publishes its own error rate, and never sends a found secret anywhere.**
 
-Measured, in the 2026-12-24 comparison: on **1,500 files from six real public repositories** (axios, django, express, fastapi, flask, requests) the tool's false-positive and false-negative counts are published per rule.
+Measured on the current corpus: **18 findings on 12,590 files from ten real public repositories**, ten of them real credentials, eight that are not secrets, no false positive - every finding opened at the recorded commit and judged by hand in `bench/results/public.json` and `bench/labels.json`. The 2026-12-24 comparison is kept further down as a record, and it is not reproducible from this repository.
 
 
 <p align="center">
