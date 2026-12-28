@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- The note travels with the finding in every format. It reached the JSON report and the terminal table
+  and nothing else, so the sentence that says what a value is - the one that lets a reader dismiss a
+  captured response in a second, or confirm an example environment file is not live - was missing from
+  exactly the three places a reader looks: SARIF, which a code-scanning UI shows; markdown, which lands
+  in a pull-request comment; and CSV, which goes into a spreadsheet. SARIF now carries it in the message
+  text and in `properties.note`, markdown has a Note column, and CSV has a note column. A note that
+  cannot reach the reader is a note that does not exist.
 - The exit-code guard runs on Windows. `shlex.split` in posix mode eats the backslashes of a Windows
   interpreter path - `C:\...\python.exe` comes back as `C:hostedtoolcachewindows...` - so the test
   that points the guard at a deliberately broken CLI handed it a path that does not exist and the

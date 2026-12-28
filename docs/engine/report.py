@@ -122,7 +122,8 @@ def to_sarif(findings: List[Finding], coverage=None) -> str:
                 "ruleIndex": rule_index[f.rule_id],
                 "level": _sarif_level(f.severity),
                 "message": {
-                    "text": f"{f.rule_name}: {redact(f.secret)} (confidence {f.confidence:.2f})"
+                    "text": (f"{f.rule_name}: {redact(f.secret)} (confidence {f.confidence:.2f})"
+                             + (". " + f.note if f.note else ""))
                 },
                 "locations": [
                     {
@@ -138,6 +139,7 @@ def to_sarif(findings: List[Finding], coverage=None) -> str:
                 "properties": {
                     "confidence": round(f.confidence, 3),
                     "entropy": round(f.entropy, 2),
+                    "note": f.note or "",
                 },
             }
         )
@@ -173,12 +175,13 @@ def _coverage_line(coverage) -> str:
 def to_markdown(findings: List[Finding], title: str = "keyhawk report", coverage=None) -> str:
     lines = [f"# {title}", "", summary(findings), ""]
     if findings:
-        lines.append("| Severity | Confidence | Rule | Location | Value |")
-        lines.append("| --- | --- | --- | --- | --- |")
+        lines.append("| Severity | Confidence | Rule | Location | Value | Note |")
+        lines.append("| --- | --- | --- | --- | --- | --- |")
         for f in findings:
             where = f"{f.path}:{f.line}" if f.line else f.path
+            note = (f.note or "").replace("|", "\\|")
             lines.append(
-                f"| {f.severity} | {f.confidence:.2f} | `{f.rule_id}` | `{where}` | `{redact(f.secret)}` |"
+                f"| {f.severity} | {f.confidence:.2f} | `{f.rule_id}` | `{where}` | `{redact(f.secret)}` | {note} |"
             )
     if coverage is not None:
         lines += ["", _coverage_line(coverage)]
@@ -188,7 +191,8 @@ def to_markdown(findings: List[Finding], title: str = "keyhawk report", coverage
 def to_csv(findings: List[Finding], show_secrets: bool = False, coverage=None) -> str:
     buf = io.StringIO()
     writer = csv.writer(buf)
-    writer.writerow(["severity", "confidence", "rule_id", "rule_name", "path", "line", "column", "entropy", "secret"])
+    writer.writerow(["severity", "confidence", "rule_id", "rule_name", "path", "line", "column",
+                     "entropy", "secret", "note"])
     for f in findings:
         writer.writerow(
             [
@@ -201,6 +205,7 @@ def to_csv(findings: List[Finding], show_secrets: bool = False, coverage=None) -
                 f.column,
                 f"{f.entropy:.2f}",
                 f.secret if show_secrets else redact(f.secret),
+                f.note or "",
             ]
         )
     if coverage is not None:
