@@ -129,23 +129,25 @@ tool, and a reason for every cell a tool did not produce. The earlier run is
 `bench/results/comparison-2026-12-26.json`. The counts and the table below are generated from the new
 file by `scripts/render_comparison_table.py`, which fails when they stop matching it.
 
-Two things moved between the runs, and the table shows both. Three repositories are at new commits,
-and keyhawk's django cell fell from four findings to two: the two that are gone are the ones
+Three things moved between the runs, and the table shows all three. Three repositories are at new
+commits, keyhawk's django cell fell from four findings to two: the two that are gone are the ones
 `bench/results/removal-2026-12-27.json` records as removed, the variable name in
 `errors.setdefault` and the `request.user.pass_word` field read. The earlier file also recorded no
-keyhawk and no gitleaks cell at all for tiangolo/fastapi; this run has both.
+keyhawk and no gitleaks cell at all for tiangolo/fastapi; this run has both. detect-secrets also has a
+django cell here, where the earlier file had none: one pass over that tree does not finish inside the
+per-tool timeout, so it was scanned in the tree's parts and the union recorded.
 
 <!-- comparison-table:begin -->
-11,544 files across the six repositories at that run's commits. On the five where every tool finished (4,435 files):
+11,544 files across the six repositories at that run's commits, and every tool finished on all six:
 
 | Tool | Findings | Files | Known-real found | Recall | Noise files |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| keyhawk | 14 | 12 | 9 | 9/9 | 3 |
-| gitleaks | 32 | 26 | 5 | 5/9 | 0 |
-| trufflehog | 56 | 31 | 5 | 5/9 | 0 |
-| detect-secrets | 279 | 154 | 5 | 5/9 | 1 |
+| keyhawk | 16 | 14 | 9 | 9/9 | 5 |
+| gitleaks | 41 | 31 | 5 | 5/9 | 0 |
+| trufflehog | 71 | 35 | 5 | 5/9 | 0 |
+| detect-secrets | 537 | 258 | 5 | 5/9 | 1 |
 
-A cell a tool did not produce, with the reason the file records: detect-secrets on django/django (7,109 files), recorded as timeout after 100s. A missing cell is not a zero, and the file never writes one as one.
+Scanned in parts rather than one pass, the union recorded: detect-secrets on django/django. A tree whose single pass does not finish inside the per-tool timeout is split at its directories, and every tool here reads each file on its own, so the union is the same set of findings a finished pass would have produced.
 <!-- comparison-table:end -->
 
 

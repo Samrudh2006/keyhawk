@@ -80,14 +80,20 @@ def measure(run: dict, labels: dict) -> dict:
             "missing": missing, "rows": rows, "known_real": len(known_real)}
 
 
-def section(measured: dict) -> str:
+def section(measured: dict, run: dict) -> str:
     lines = [BEGIN]
     words = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight",
              9: "nine", 10: "ten"}
-    lines.append("%s files across the %s repositories at that run's commits. On the %s where every "
-                 "tool finished (%s files):"
-                 % (f"{measured['files_all']:,}", words[measured["repos_all"]],
-                    words[measured["repos_finished"]], f"{measured['files_finished']:,}"))
+    if measured["repos_finished"] == measured["repos_all"]:
+        lines.append("%s files across the %s repositories at that run's commits, and every tool "
+                     "finished on all %s:" % (f"{measured['files_all']:,}",
+                                               words[measured["repos_all"]],
+                                               words[measured["repos_all"]]))
+    else:
+        lines.append("%s files across the %s repositories at that run's commits. On the %s where "
+                     "every tool finished (%s files):"
+                     % (f"{measured['files_all']:,}", words[measured["repos_all"]],
+                        words[measured["repos_finished"]], f"{measured['files_finished']:,}"))
     lines.append("")
     lines.append("| Tool | Findings | Files | Known-real found | Recall | Noise files |")
     lines.append("| --- | ---: | ---: | ---: | ---: | ---: |")
@@ -96,10 +102,20 @@ def section(measured: dict) -> str:
                      % (row["tool"], row["findings"], row["files"], row["real"],
                         row["real"], row["of"], row["noise"]))
     lines.append("")
-    cells = ["%s on %s (%s files), recorded as %s" % (tool, repo, f"{files:,}", reason)
-             for repo, files, tool, reason in measured["missing"]]
-    lines.append("A cell a tool did not produce, with the reason the file records: %s. A missing "
-                 "cell is not a zero, and the file never writes one as one." % "; ".join(cells))
+    if measured["missing"]:
+        cells = ["%s on %s (%s files), recorded as %s" % (tool, repo, f"{files:,}", reason)
+                 for repo, files, tool, reason in measured["missing"]]
+        lines.append("A cell a tool did not produce, with the reason the file records: %s. A "
+                     "missing cell is not a zero, and the file never writes one as one."
+                     % "; ".join(cells))
+    split = ["%s on %s" % (tool, entry["repo"]) for entry in run["repos"]
+             for tool in (entry.get("split") or {})]
+    if split:
+        lines.append("Scanned in parts rather than one pass, the union recorded: %s. A tree whose "
+                     "single pass does not finish inside the per-tool timeout is split at its "
+                     "directories, and every tool here reads each file on its own, so the union is "
+                     "the same set of findings a finished pass would have produced."
+                     % ", ".join(split))
     lines.append(END)
     return "\n".join(lines)
 
@@ -114,7 +130,7 @@ def main() -> int:
         run = json.load(fh)
     with open(LABELS, encoding="utf-8") as fh:
         labels = json.load(fh)["labels"]
-    wanted = section(measure(run, labels))
+    wanted = section(measure(run, labels), run)
 
     with open(args.doc, encoding="utf-8") as fh:
         text = fh.read()

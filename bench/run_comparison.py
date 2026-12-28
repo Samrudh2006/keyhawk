@@ -21,6 +21,15 @@ What it records, so a reader can tell what a cell means:
 
 The corpus is cloned by the caller: `git clone --depth 1` of each repository at its
 default-branch HEAD, into one directory named after the repository's own directory name.
+
+Two things about running it. `--repos` and `--tools` run a subset and merge into the file that is
+already there, because one pass over all six repositories does not fit in a single short-lived
+shell: the run committed here was made that way, a few repositories and tools per call, and the file
+is the union of those calls. And a cell whose single pass does not finish inside `--timeout` is
+scanned in the tree's parts - the root files, then each top-level directory, then the subdirectories
+of any part that is still too large - with the hits unioned and the split named in the repository's
+`split` field. That is only sound because every tool here reads each file on its own; it is not a
+way to measure a tool that carries state across files.
 """
 
 from __future__ import annotations
