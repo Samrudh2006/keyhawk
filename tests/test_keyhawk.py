@@ -647,6 +647,24 @@ class TestCoverageInEveryFormat(unittest.TestCase):
                     self.assertIn("bytes inspected", text, fmt)
 
 
+class TestAMalwareSamplePassword(unittest.TestCase):
+    """A published sample archive carries a fixed password so nobody runs it by accident."""
+
+    def test_the_published_infected_password_is_quiet(self):
+        for value in ("infected", "infected_20260810", "INFECTED-20260810", "malware"):
+            line = '   "zip_password": "%s",' % value
+            self.assertEqual([f.rule_id for f in scan_text(line, path="bench/captures.json")], [],
+                             value)
+
+    def test_a_real_password_under_the_same_field_still_reports(self):
+        line = '   "zip_password": "kR8vQ2mX7pL4nT9zB6wJ3sY1",'
+        self.assertEqual([f.rule_id for f in scan_text(line, path="bench/captures.json")],
+                         ["credential-named-key"])
+        line = "const mobileGatewayToken = 'BRAHMA-SECURE-MOBILE-NODE-991A';"
+        self.assertEqual([f.rule_id for f in scan_text(line, path="src/a.jsx")],
+                         ["credential-named-key"])
+
+
 class TestAKeyThatIsOnlyAName(unittest.TestCase):
     """A field named "key" holds a header name or a dataset id, not a credential."""
 

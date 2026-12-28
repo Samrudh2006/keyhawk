@@ -297,6 +297,10 @@ def _valid_jwt(value: str) -> bool:
         return False
 
 
+# The published password of a malware sample archive: "infected", optionally with the capture
+# date after it. Nobody is meant to remember it; it is printed beside the download.
+INFECTED_ARCHIVE_RE = re.compile(r"(?i)^(infected|malware|virus|eicar)([_-]?\d{6,8})?$")
+
 PLACEHOLDER_WORDS = ("change", "your", "example", "sample", "placeholder", "replace",
                      "insert", "dummy", "fake", "here", "xxxx", "todo", "mock", "demo")
 
@@ -405,6 +409,12 @@ def _rule_extra_check(rule: Rule, value: str, path: str = "", line: str = "") ->
         # entries. Nothing in a lockfile is a committed credential - the packages are public by
         # construction - so the path is the disqualifier, not the value.
         if LOCKFILE_RE.search(path):
+            return False
+        # A malware sample archive is published with a fixed password so nobody runs it by
+        # accident: malware-traffic-analysis.net names every pcap zip "infected", and the date
+        # after it is the capture date. "zip_password": "infected_20260810" is that convention,
+        # not a credential - five of this rule's findings on his own repositories were it.
+        if INFECTED_ARCHIVE_RE.match(value):
             return False
         lowered = value.lower()
         if any(word in lowered for word in PLACEHOLDER_WORDS):

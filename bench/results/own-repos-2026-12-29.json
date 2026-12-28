@@ -16,7 +16,7 @@
    "venv"
   ]
  },
- "measured_at": "2026-12-28T20:51:36Z",
+ "measured_at": "2026-12-28T21:18:13Z",
  "measurement": "own-repositories",
  "repos": {
   "Annavaram-website": {
@@ -187,20 +187,7 @@
   "beaconhunter": {
    "commit": "c735858b24d85aa804fb1bc93a5f68fecf64c5f1",
    "files": 300,
-   "findings": [
-    {
-     "confidence": 0.6,
-     "line": 10,
-     "path": "data/external.json",
-     "rule": "credential-named-key"
-    },
-    {
-     "confidence": 0.6,
-     "line": 52,
-     "path": "data/external.json",
-     "rule": "credential-named-key"
-    }
-   ],
+   "findings": [],
    "skipped_dependency_files": 0,
    "truncated": true
   },
@@ -428,26 +415,7 @@
   "sakshi": {
    "commit": "8a0331954da140d32436a6a1875057c37ab2dcaf",
    "files": 93,
-   "findings": [
-    {
-     "confidence": 0.6,
-     "line": 9,
-     "path": "bench/captures.json",
-     "rule": "credential-named-key"
-    },
-    {
-     "confidence": 0.6,
-     "line": 17,
-     "path": "bench/captures.json",
-     "rule": "credential-named-key"
-    },
-    {
-     "confidence": 0.6,
-     "line": 25,
-     "path": "bench/captures.json",
-     "rule": "credential-named-key"
-    }
-   ],
+   "findings": [],
    "skipped_dependency_files": 0,
    "truncated": false
   },
@@ -540,7 +508,7 @@
   "by_rule": {
    "airtable-key": 3,
    "aws-access-key-id": 1,
-   "credential-named-key": 11,
+   "credential-named-key": 6,
    "default-credential-constant": 1,
    "generic-jwt": 2,
    "generic-secret-assignment": 12,
@@ -548,7 +516,7 @@
    "query-string-credential": 10
   },
   "files": 4449,
-  "findings": 47,
+  "findings": 42,
   "repos": 31,
   "truncated_repos": [
    "AyuSwar-Mobile",

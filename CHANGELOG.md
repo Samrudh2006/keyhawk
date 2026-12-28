@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- The published password of a malware sample archive is not a credential. Every pcap zip on
+  malware-traffic-analysis.net is published with the password `infected`, and a dataset that
+  indexes those captures carries it as `"zip_password": "infected_20260810"`. `credential-named-key`
+  reported five of them across his own repositories, so the rule now stays quiet on the published
+  convention - `infected`, `malware`, `virus`, `eicar`, with or without the capture date - while a
+  real password under the same field name still reports. Ten-repository corpus unchanged at 6
+  findings, all six real; secret-known corpus 6 of 6; his own repositories 47 findings before this,
+  42 after.
 - A field literally named `key` is a name, not a credential. `vercel.json` carries
   `{"key": "X-Content-Type-Options"}` in its headers block and an eval manifest carries
   `{"key": "kafka.apache.org/users/2024-05"}`; `generic-secret-assignment` reported both. On his
