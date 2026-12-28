@@ -193,7 +193,11 @@ def _sample_run():
         findings = sort_findings(dedupe(findings))
         files = sum(len(names) for _root, _dirs, names in os.walk(dest))
     lines = table(findings, False).split("\n") + ["", summary(findings), coverage.line()]
-    return [line.rstrip() for line in lines], files, len(findings)
+    by_severity: dict = {}
+    for finding in findings:
+        key = str(getattr(finding, "severity", "")).lower()
+        by_severity[key] = by_severity.get(key, 0) + 1
+    return [line.rstrip() for line in lines], files, len(findings), by_severity
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -474,7 +478,7 @@ def main(argv: list[str] | None = None) -> int:
     # repository, which made its figures uncheckable. It is now a run of a tree
     # scripts/make_sample_tree.py builds, so the page's own commands reproduce it.
     # Re-run them here and compare the block line by line.
-    expected_lines, expected_files, expected_findings = _sample_run()
+    expected_lines, expected_files, expected_findings, sample_severity = _sample_run()
     block = re.search(r'<pre class="wide-only">(.*?)</pre>', page, re.S)
     checks += 1
     if not block:
@@ -504,6 +508,34 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 failures.append("terminal block has %d lines where the run has %d"
                                 % (len(lines), len(expected_lines)))
+        # The severity chips above the findings carousel and the heading above them state the same
+        # run. Both were hand-written and both drifted: the chips said "critical 4" over a tree that
+        # reports three, and the heading said "Six findings" over a run of five.
+        words = {str(value): word for word, value in word_numbers().items()}
+        chips = re.findall(r'<button class="sys-chip"[^>]*data-f="([a-z]+)"[^>]*>([^<]*)</button>', page)
+        checks += 1
+        if not chips:
+            failures.append("the page has no severity chips to check against the sample run")
+        for key, label in chips:
+            label = label.strip()
+            if key == "all":
+                checks += 1
+                if label != "all %s" % words.get(str(expected_findings), str(expected_findings)):
+                    failures.append("the chip says %r where the sample run reports %d findings"
+                                    % (label, expected_findings))
+                continue
+            checks += 1
+            want = sample_severity.get(key, 0)
+            if label != "%s %d" % (key, want):
+                failures.append("the %s chip says %r where the sample run reports %d" % (key, label, want))
+        heading = re.search(r"<h2 class=\"sys-h2\">([A-Z][a-z]+) findings on", page)
+        checks += 1
+        if heading:
+            first = heading.group(1).lower()
+            if word_numbers().get(first) != expected_findings:
+                failures.append("the heading over the findings says %r where the sample run reports %d"
+                                % (heading.group(1).strip(), expected_findings))
+
         bar = re.search(r'<div class="bar"><span>[^<]*</span><span>(.*?)</span></div>', page, re.S)
         checks += 1
         if not bar:
