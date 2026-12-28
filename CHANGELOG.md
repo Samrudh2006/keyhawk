@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- A sixth secret-known entry, and a miss of a shape no rule reads: `socfortress/CoPilot` at `v0.1.56`
+  ships a hardcoded JWT signing secret as the second argument to `os.environ.get` in
+  `backend/app/auth/utils.py:28`, named by GHSA-4gxj-hw3c-3x2x. keyhawk reports 57 findings on that
+  tree and none on that line: a default passed to `os.environ.get` is neither an assignment nor a
+  quoted value after a credential name, so no rule sees it. The page reads 5 of the 6 entries.
+- The secret-corpus runner resumes. Six entries at one clone each outlasted a single command, so it
+  now keeps what it has measured and continues, the same way the own-repositories runner does.
 - A credential in a `.env` file that ships with the source is reported. Budibase shipped
   `INTERNAL_API_KEY=budibase` in `hosting/.env`, and every rule read that as a word: eight
   characters, no digit, entropy 2.75 - the same entropy as "changeme", which is the instruction the

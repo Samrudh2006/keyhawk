@@ -57,17 +57,39 @@ def scan(tree: str) -> dict:
     return json.loads(out.stdout)
 
 
+def _write(out: str, results: list) -> dict:
+    payload = {"tool": "keyhawk", "measurement": "secret-corpus", "entries": results,
+               "totals": {"entries": len(results), "hit": sum(1 for r in results if r["hit"]),
+                          "missed": sum(1 for r in results if not r["hit"])}}
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    with open(out, "w", encoding="utf-8") as fh:
+        json.dump(payload, fh, indent=2, sort_keys=True)
+        fh.write("\n")
+    return payload
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--manifest", default=os.path.join(HERE, "bench", "secret-corpus.json"))
     ap.add_argument("--out", required=True)
+    ap.add_argument("--resume", action="store_true",
+                    help="keep entries already measured in --out and continue from there")
     args = ap.parse_args()
 
     manifest = json.load(open(args.manifest, encoding="utf-8"))
     root = tempfile.mkdtemp(prefix="keyhawk-secret-corpus-")
     results = []
+    if args.resume and os.path.exists(args.out):
+        done = json.load(open(args.out, encoding="utf-8")).get("entries", [])
+        results = [r for r in done
+                   if any(e["repo"] == r["repo"] and r["commit"].startswith(e["commit"][:9])
+                          for e in manifest["entries"])]
+        print("resuming with %d of %d entries measured" % (len(results), len(manifest["entries"])),
+              flush=True)
     try:
         for entry in manifest["entries"]:
+            if any(r["repo"] == entry["repo"] for r in results):
+                continue
             dest = os.path.join(root, entry["repo"].replace("/", "__"))
             head = clone_at(entry["repo"], entry["commit"], dest)
             report = scan(dest)
@@ -97,16 +119,11 @@ def main() -> int:
             })
             print("%-40s %s  findings=%d  hit=%s" % (entry["repo"], head[:9], len(findings), hit),
                   flush=True)
+            _write(args.out, results)
     finally:
         shutil.rmtree(root, ignore_errors=True)
 
-    payload = {"tool": "keyhawk", "measurement": "secret-corpus", "entries": results,
-               "totals": {"entries": len(results), "hit": sum(1 for r in results if r["hit"]),
-                          "missed": sum(1 for r in results if not r["hit"])}}
-    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-    with open(args.out, "w", encoding="utf-8") as fh:
-        json.dump(payload, fh, indent=2, sort_keys=True)
-        fh.write("\n")
+    payload = _write(args.out, results)
     print(json.dumps(payload["totals"]))
     return 0
 
