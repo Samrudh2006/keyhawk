@@ -53,6 +53,19 @@ Python 3.10.12. The measurement is `bench/results/perf-2026-12-28.json`, written
 a claim about every computer. It is here so a speed change can be told from a no-op, which it
 could not before this file existed.
 
+### The scan-line loop, measured and not improved (2026-12-28)
+
+The profile's hotspot is `scan_line`: 38.33 of 44.46 seconds under the profiler on the
+fastapi tree, with 23,065,802 regex calls over 419,279 lines. Two changes were built and
+measured against the committed baseline of 38.71 seconds on that tree: a gate that skips a
+rule when a literal its match must contain is absent from the line (8 of 86 rules expose
+such a literal, because most patterns open with a group, a class or an alternation), and a
+precomputed `finditer` per rule. They took 39.71 and 40.67 seconds: both inside noise, and
+neither an improvement, so neither is in the tree. Every finding was identical on five
+trees, so the changes were safe and simply not faster. The cost is the 86-rule loop itself,
+and the next attempt has to change that structure rather than micro-optimise it. Recorded
+in `bench/results/scanline-experiments-2026-12-28.json`.
+
 ## The comparison, run the same way on the same day
 
 2026-12-26. Six public repositories cloned shallow at their default-branch HEAD (11,428

@@ -1,0 +1,38 @@
+{
+  "measured_at": "2026-12-28T02:25:00Z",
+  "corpus": "/tmp/corpus10 (the ten public repositories of bench/results/public.json)",
+  "question": "can the scan_line rule loop be made cheaper without changing a single finding",
+  "baseline": {
+    "source": "bench/results/perf-2026-12-28.json",
+    "tree": "fastapi",
+    "seconds": 38.71,
+    "note": "the same tree, the same commit, measured by bench/run_perf.py before any change"
+  },
+  "profile": {
+    "tree": "fastapi",
+    "seconds_under_profiler": 44.46,
+    "scan_line_own_seconds": 38.33,
+    "lines_scanned": 419279,
+    "regex_finditer_calls": 23065802,
+    "conclusion": "the cost is the 86-rule loop over every admitted line, not the regexes it calls"
+  },
+  "attempts": [
+    {
+      "change": "skip a rule when a literal its match must contain is absent from the line",
+      "rules_gated": 8,
+      "rules_total": 86,
+      "why_so_few": "most patterns open with a group, a character class or an alternation, and a literal inside those is not required, so gating on it would drop real findings",
+      "seconds_on_fastapi": 39.71,
+      "findings": 3,
+      "findings_identical_to_baseline": true
+    },
+    {
+      "change": "precompute each rule's bound finditer, without the gate",
+      "seconds_on_fastapi": 40.67,
+      "findings": 3,
+      "findings_identical_to_baseline": true
+    }
+  ],
+  "verdict": "rejected: both attempts are inside run-to-run noise against a 38.71 second baseline and neither is an improvement, so neither is in the tree. A real win has to change the structure of the rule loop - one combined pattern per line, or a per-line index of which rules can apply - rather than micro-optimise the loop as it stands.",
+  "findings_identical_on_trees": ["fastapi", "axios", "httpx", "requests", "flask"]
+}

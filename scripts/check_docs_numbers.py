@@ -30,6 +30,7 @@ _spec.loader.exec_module(check_page)
 
 DOCS = ["README.md", os.path.join("bench", "RESULTS.md")]
 RESULT_FILES = ["bench/results/public.json", "bench/results/perf-2026-12-28.json",
+                "bench/results/scanline-experiments-2026-12-28.json",
                 "bench/results/coverage-2026-12-27.json",
                 "bench/results/coverage-public-2026-12-27.json", "bench/results/coverage-public-2026-12-28.json",
                 "bench/results/removal-2026-12-27.json",
