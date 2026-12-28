@@ -51,7 +51,7 @@
    "seconds": {
     "detect-secrets": 3.71,
     "gitleaks": 0.38,
-    "keyhawk": 1.46,
+    "keyhawk": 1.93,
     "trufflehog": 1.49
    }
   },
@@ -91,11 +91,8 @@
     "keyhawk": [
      "tests/certs/expired/ca/ca-private.key:0",
      "tests/certs/expired/server/server.key:0",
-     "tests/certs/expired/server/server.pem:0",
      "tests/certs/mtls/client/client.key:0",
-     "tests/certs/mtls/client/client.pem:0",
-     "tests/certs/valid/server/server.key:0",
-     "tests/certs/valid/server/server.pem:0"
+     "tests/certs/valid/server/server.key:0"
     ],
     "trufflehog": [
      "HISTORY.md:213",
@@ -124,7 +121,7 @@
    "seconds": {
     "detect-secrets": 2.14,
     "gitleaks": 0.37,
-    "keyhawk": 1.89,
+    "keyhawk": 2.45,
     "trufflehog": 1.62
    }
   },
@@ -184,7 +181,7 @@
    "seconds": {
     "detect-secrets": 2.63,
     "gitleaks": 0.32,
-    "keyhawk": 0.61,
+    "keyhawk": 0.8,
     "trufflehog": 1.45
    }
   },
@@ -284,8 +281,6 @@
      "tests/unit/adapters/key.pem:1"
     ],
     "keyhawk": [
-     "tests/unit/adapters/cert.pem:0",
-     "tests/unit/adapters/key.pem:0",
      "tests/unit/adapters/key.pem:1"
     ],
     "trufflehog": [
@@ -329,7 +324,7 @@
    "seconds": {
     "detect-secrets": 37.38,
     "gitleaks": 0.56,
-    "keyhawk": 3.63,
+    "keyhawk": 4.66,
     "trufflehog": 1.74
    }
   },
@@ -513,7 +508,7 @@
    "seconds": {
     "detect-secrets": 60.29,
     "gitleaks": 1.27,
-    "keyhawk": 33.9,
+    "keyhawk": 46.55,
     "trufflehog": 3.06
    }
   },
@@ -824,7 +819,7 @@
    "seconds": {
     "detect-secrets": null,
     "gitleaks": 3.57,
-    "keyhawk": 27.24,
+    "keyhawk": 35.32,
     "trufflehog": 4.23
    },
    "split": {
@@ -841,7 +836,7 @@
    "python": "3.10.12"
   },
   "labels_source": "bench/labels.json",
-  "note": "Each tool scanned the identical tree once per repository, in its default configuration. A cell a tool did not produce is recorded in `missing` with its reason; it is never a zero. `files` is every regular file under the tree except .git, with no size or type filter. A cell whose single pass does not finish inside the per-tool timeout is scanned in the tree's parts and the union recorded, with the split named in that repository's `split` field.",
+  "note": "Each tool scanned the identical tree once per repository, in its default configuration. A cell a tool did not produce is recorded in `missing` with its reason; it is never a zero. `files` is every regular file under the tree except .git, with no size or type filter.",
   "timeout_seconds": 900,
   "tools": [
    "keyhawk",
