@@ -20,6 +20,13 @@ jobs:
           - os: ubuntu-22.04
             python: "3.8"
     steps:
+      # The page publishes byte counts of the files as the repository stores them,
+      # and a Windows runner checks out with core.autocrlf=true, so the same three
+      # files read 577 bytes instead of 560 and the page check fails on a page that
+      # is right. This has to run before the checkout to have any effect.
+      - name: check out the bytes the repository stores, not the ones Windows prefers
+        shell: bash
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
