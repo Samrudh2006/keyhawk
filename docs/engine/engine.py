@@ -363,6 +363,22 @@ def _captured_response_note(rule: Rule, line: str, path: str) -> str:
             "response rather than in code or configuration, a cache-busting query parameter is the "
             "likely explanation, and a reader should confirm it is not a live token.")
 
+def _example_env_note(path: str, value: str) -> str:
+    """An example environment file is where a working .env gets copied by mistake.
+
+    The file is not exempt: a real value in `.env.example` is exactly the leak that is least
+    expected, so the finding stays and its reason says where it sits and what to check.
+    """
+    if not ENV_TEMPLATE_RE.search(path):
+        return ""
+    note = ("This value sits in an example environment file: that is where a working .env gets "
+            "copied to show a colleague the shape, so confirm it is not a live value.")
+    if value.startswith("eyJ"):
+        note += (" A publishable or anon key is public by design; a service-role key is not, so "
+                 "check which one this is.")
+    return note
+
+
 AIRTABLE_SHAPE_RE = re.compile(r"[0-9]")
 # A character class offered as a password policy: "!$*+-.0123456789?ABC...". The ascending run is
 # what gives it away; a person's password does not contain the digits in order.
@@ -378,6 +394,10 @@ HEADER_NAME_RE = re.compile(r"[A-Z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)+")
 
 
 def _rule_extra_check(rule: Rule, value: str, path: str = "", line: str = "") -> bool:
+    # A value with an ellipsis in it is a shape shown in documentation - "sk-...", "eyJ...",
+    # "<your-key>" - and no credential carries three dots in the middle of itself.
+    if "..." in value or "\u2026" in value:
+        return False
     if rule.id == "airtable-key":
         # The rule is "key" plus fourteen characters, which every identifier that begins with
         # "key" satisfies: keystoreEnsureKey and keystoreDeleteKey were three of this rule's
@@ -510,6 +530,12 @@ def _rule_extra_check(rule: Rule, value: str, path: str = "", line: str = "") ->
     if rule.id == "aws-access-key-id":
         return "EXAMPLE" not in value
     if rule.id == "generic-jwt":
+        # A truncated example - "sk-...", "eyJ...", a value with an ellipsis - is a shape shown in
+        # documentation, not a token. A whole JWT is judged as one.
+        if "..." in value or "\u2026" in value:
+            return False
+        if any(word in value.lower() for word in PLACEHOLDER_WORDS):
+            return False
         return _valid_jwt(value)
     if rule.id.startswith("github-"):
         return len(value.split("_", 1)[1]) == 36 if "_" in value else True
@@ -762,7 +788,7 @@ def scan_line(
 
             taken.append((start, end))
             note = rule.note
-            captured = _captured_response_note(rule, line, path)
+            captured = _captured_response_note(rule, line, path) or _example_env_note(path, value)
             if captured:
                 note = (note + " " if note else "") + captured
             if reasons:

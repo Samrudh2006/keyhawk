@@ -647,6 +647,35 @@ class TestCoverageInEveryFormat(unittest.TestCase):
                     self.assertIn("bytes inspected", text, fmt)
 
 
+class TestAnExampleEnvFileIsJudgedNotExempt(unittest.TestCase):
+    """A real value in .env.example is the leak least expected, so the file is not exempt."""
+
+    JWT = ("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9."
+           "eyJpc3MiOiJzdXBhYmFzZSIsInJvbGUiOiJhbm9uIn0."
+           "c2lnbmF0dXJlLXBsYWNlaG9sZGVyLXZhbHVl")
+
+    def test_a_real_value_in_an_example_file_reports_with_where_it_sits(self):
+        found = scan_text("VITE_KEY=" + self.JWT, path=".env.example")
+        self.assertEqual([f.rule_id for f in found], ["generic-jwt"])
+        self.assertIn("example environment file", found[0].note)
+        self.assertIn("service-role key", found[0].note)
+
+    def test_the_same_value_in_code_carries_no_example_note(self):
+        found = scan_text("VITE_KEY=" + self.JWT, path="src/config.js")
+        self.assertEqual([f.rule_id for f in found], ["generic-jwt"])
+        self.assertNotIn("example environment file", found[0].note)
+
+    def test_placeholders_in_an_example_file_are_quiet(self):
+        for value in ("YOUR_KEY_HERE", "changeme", "<your-key>", "xxx", "TODO", ""):
+            line = "VITE_KEY=" + value
+            self.assertEqual([f.rule_id for f in scan_text(line, path=".env.example")], [], value)
+
+    def test_a_truncated_shape_is_quiet_under_every_rule(self):
+        for value in ("eyJhbGciOiJIUzI1NiJ9...", "sk-...", "ghp_..."):
+            line = "TOKEN=" + value
+            self.assertEqual([f.rule_id for f in scan_text(line, path=".env.example")], [], value)
+
+
 class TestAnIdentifierIsNotAGeneratedKey(unittest.TestCase):
     """A name that starts with "key" is not an Airtable key; a generated key carries digits."""
 

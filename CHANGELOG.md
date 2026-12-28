@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- An example environment file is judged, not exempt. `.env.example` is where a working `.env` gets
+  copied to show a colleague the shape, so a real value there is the leak least expected and the file
+  class stays scanned. The value decides: a real-format secret reports and its reason says it sits in
+  an example file, and for a JWT that a publishable or anon key is public by design while a
+  service-role key is not. A placeholder does not report - `YOUR_KEY_HERE`, `changeme`,
+  `<your-key>`, `xxx`, `TODO`, an empty value - and neither does a truncated shape: no credential
+  carries an ellipsis inside itself, so `sk-...`, `ghp_...` and `eyJ...` are quiet under every rule.
+  Both directions are tests. Farm_Intellect's `.env.example` keeps its two Supabase publishable keys
+  with that note attached rather than losing them. Ten-repository corpus unchanged at 6 findings,
+  all six real; secret-known corpus 6 of 6; his own repositories 36 findings, unchanged.
 - Three shapes that name a credential without being one, all found by judging his own 42 findings by
   content. `airtable-key` is "key" plus fourteen characters, which every identifier beginning with
   "key" satisfies - `keystoreEnsureKey` and `keystoreDeleteKey` were three of its findings - so a
