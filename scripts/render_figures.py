@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""Publish every figure this tool stands behind as a file a reader can open at HEAD.
+
+A figure used to be cited by the commit that produced it. A commit is provenance:
+it says where a number came from, and it stops being a useful gate the moment a
+history is rewritten or a clone is shallow, because then a correct number looks
+untraceable. This file is the gate instead. Each figure names the file it lives in
+and the key inside it, so anyone - a person, a hub page, a guard - can read the
+value at HEAD and compare.
+
+    python3 scripts/render_figures.py            # write results/figures.json
+    python3 scripts/render_figures.py --check    # fail when a value disagrees
+
+A key is a dotted path into the named file. A key written "path#len" counts the
+entries at that path instead of reading a value, which is how a figure like "six
+judged findings" points at the label file rather than at a number somebody typed.
+
+A figure that no file can compute - a count of tests, which lives in prose - carries
+"derivable": false and must still appear in the file it names, so it cannot quietly
+disappear either.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "results", "figures.json")
+
+# (name, value, file, keys, note). The first key is the figure itself; more than one
+# is summed, the way overmatch's rule-file count adds two corpora.
+FIGURES = [
+    ("Findings on the ten-repository corpus", "6", "bench/results/public.json",
+     ["totals.findings"], "ten public repositories at recorded HEADs"),
+    ("Files scanned", "12,623", "bench/results/public.json", ["totals.files"],
+     "the same ten repositories"),
+    ("Findings judged real", "6", "bench/labels.json", ["labels#len"],
+     "every finding carries a hand verdict in bench/labels.json"),
+    ("Secret-known corpus hits", "6", "bench/results/secret-corpus.json", ["totals.hit"],
+     "of six entries, each named by a source independent of this tool"),
+    ("Secret-known corpus entries", "6", "bench/results/secret-corpus.json", ["totals.entries"],
+     "a miss is recorded as a miss"),
+    ("Throughput", "169.3", "bench/results/perf-2026-12-29.json",
+     ["totals.files_per_second"], "files/s on one AMD EPYC 9655 core, Python 3.10.12"),
+    ("His own repositories measured", "31", "bench/results/own-repos-2026-12-29.json",
+     ["totals.repos"], "one private repository needs auth and is not in the run"),
+    ("Findings on his own repositories", "42", "bench/results/own-repos-2026-12-29.json",
+     ["totals.findings"], "every rule, dependency trees skipped by name"),
+    ("Findings on his own repositories, files", "4,449", "bench/results/own-repos-2026-12-29.json",
+     ["totals.files"], "sampled at 300 files per repository where the cap bit"),
+]
+
+# Kept in prose because the correction is the point: the number moved, and why.
+SUPERSEDED = [
+    ("Findings on the ten-repository corpus before the fixture and docstring predicates", "8",
+     "CHANGELOG.md",
+     "superseded: two findings that were not secrets left the run on 2026-12-29 rather than being "
+     "relabelled, so the corpus reads six findings and a precision of 6 of 6"),
+]
+
+
+def read_json(rel: str) -> dict:
+    with open(os.path.join(ROOT, rel), encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def resolve(document, key: str):
+    counting = key.endswith("#len")
+    if counting:
+        key = key[: -len("#len")]
+    node = document
+    for part in key.split("."):
+        node = node[part]
+    return len(node) if counting else node
+
+
+def build() -> dict:
+    figures = []
+    for name, value, rel, keys, note in FIGURES:
+        document = read_json(rel)
+        computed = [resolve(document, key) for key in keys]
+        figures.append({
+            "name": name,
+            "value": value,
+            "file": rel,
+            "keys": keys,
+            "computed": computed[0] if len(computed) == 1 else sum(computed),
+            "note": note,
+            "derivable": True,
+        })
+    for name, value, rel, note in SUPERSEDED:
+        figures.append({
+            "name": name,
+            "value": value,
+            "file": rel,
+            "keys": [],
+            "computed": None,
+            "note": note,
+            "derivable": False,
+        })
+    return {
+        "_comment": "Every figure this tool publishes, with the file it lives in and the key inside it. "
+                    "A citation reads this file at HEAD; a commit is provenance, not the gate.",
+        "tool": "keyhawk",
+        "measurement_generated": read_json("bench/results/public.json").get("measured_at"),
+        "figures": figures,
+    }
+
+
+def formatted(number) -> str:
+    if isinstance(number, str):
+        return number
+    if isinstance(number, float):
+        return ("%.1f" % number).rstrip("0").rstrip(".")
+    return "{:,}".format(int(number))
+
+
+def check() -> int:
+    if not os.path.exists(OUT):
+        print("results/figures.json is missing (run python3 scripts/render_figures.py)", file=sys.stderr)
+        return 1
+    published = json.load(open(OUT, encoding="utf-8"))
+    wanted = build()
+    problems = []
+    for figure in wanted["figures"]:
+        match = next((f for f in published["figures"] if f["name"] == figure["name"]), None)
+        if not match:
+            problems.append("%r is not published in results/figures.json" % figure["name"])
+            continue
+        if match["value"] != figure["value"]:
+            problems.append("%r publishes %s; %s says %s"
+                            % (figure["name"], match["value"], figure["file"], figure["value"]))
+        if figure["derivable"]:
+            text = formatted(figure["computed"])
+            if text != figure["value"]:
+                problems.append("%r publishes %s; %s now computes %s"
+                                % (figure["name"], figure["value"], figure["file"], text))
+        else:
+            body = open(os.path.join(ROOT, figure["file"]), encoding="utf-8").read()
+            if figure["value"] not in body:
+                problems.append("%r is superseded prose in %s, and %s is no longer in it"
+                                % (figure["name"], figure["file"], figure["value"]))
+    if problems:
+        for problem in problems:
+            print("figures: " + problem, file=sys.stderr)
+        return 1
+    print("figures: %d published, every derivable value matches its file at HEAD"
+          % len(published["figures"]))
+    return 0
+
+
+def main() -> int:
+    if "--check" in sys.argv[1:]:
+        return check()
+    payload = build()
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT, "w", encoding="utf-8") as handle:
+        json.dump(payload, handle, indent=1, sort_keys=True)
+        handle.write("\n")
+    print("wrote results/figures.json: %d figures" % len(payload["figures"]))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

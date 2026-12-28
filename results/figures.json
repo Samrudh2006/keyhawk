@@ -1,0 +1,115 @@
+{
+ "_comment": "Every figure this tool publishes, with the file it lives in and the key inside it. A citation reads this file at HEAD; a commit is provenance, not the gate.",
+ "figures": [
+  {
+   "computed": 6,
+   "derivable": true,
+   "file": "bench/results/public.json",
+   "keys": [
+    "totals.findings"
+   ],
+   "name": "Findings on the ten-repository corpus",
+   "note": "ten public repositories at recorded HEADs",
+   "value": "6"
+  },
+  {
+   "computed": 12623,
+   "derivable": true,
+   "file": "bench/results/public.json",
+   "keys": [
+    "totals.files"
+   ],
+   "name": "Files scanned",
+   "note": "the same ten repositories",
+   "value": "12,623"
+  },
+  {
+   "computed": 6,
+   "derivable": true,
+   "file": "bench/labels.json",
+   "keys": [
+    "labels#len"
+   ],
+   "name": "Findings judged real",
+   "note": "every finding carries a hand verdict in bench/labels.json",
+   "value": "6"
+  },
+  {
+   "computed": 6,
+   "derivable": true,
+   "file": "bench/results/secret-corpus.json",
+   "keys": [
+    "totals.hit"
+   ],
+   "name": "Secret-known corpus hits",
+   "note": "of six entries, each named by a source independent of this tool",
+   "value": "6"
+  },
+  {
+   "computed": 6,
+   "derivable": true,
+   "file": "bench/results/secret-corpus.json",
+   "keys": [
+    "totals.entries"
+   ],
+   "name": "Secret-known corpus entries",
+   "note": "a miss is recorded as a miss",
+   "value": "6"
+  },
+  {
+   "computed": 169.3,
+   "derivable": true,
+   "file": "bench/results/perf-2026-12-29.json",
+   "keys": [
+    "totals.files_per_second"
+   ],
+   "name": "Throughput",
+   "note": "files/s on one AMD EPYC 9655 core, Python 3.10.12",
+   "value": "169.3"
+  },
+  {
+   "computed": 31,
+   "derivable": true,
+   "file": "bench/results/own-repos-2026-12-29.json",
+   "keys": [
+    "totals.repos"
+   ],
+   "name": "His own repositories measured",
+   "note": "one private repository needs auth and is not in the run",
+   "value": "31"
+  },
+  {
+   "computed": 42,
+   "derivable": true,
+   "file": "bench/results/own-repos-2026-12-29.json",
+   "keys": [
+    "totals.findings"
+   ],
+   "name": "Findings on his own repositories",
+   "note": "every rule, dependency trees skipped by name",
+   "value": "42"
+  },
+  {
+   "computed": 4449,
+   "derivable": true,
+   "file": "bench/results/own-repos-2026-12-29.json",
+   "keys": [
+    "totals.files"
+   ],
+   "name": "Findings on his own repositories, files",
+   "note": "sampled at 300 files per repository where the cap bit",
+   "value": "4,449"
+  },
+  {
+   "computed": null,
+   "derivable": false,
+   "file": "CHANGELOG.md",
+   "keys": [],
+   "name": "Findings on the ten-repository corpus before the fixture and docstring predicates",
+   "note": "superseded: two findings that were not secrets left the run on 2026-12-29 rather than being relabelled, so the corpus reads six findings and a precision of 6 of 6",
+   "value": "8"
+  }
+ ],
+ "measurement_generated": "2026-12-28T19:48:29Z",
+ "tool": "keyhawk"
+}
