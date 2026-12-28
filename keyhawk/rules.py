@@ -317,6 +317,36 @@ RULES = [
              "Context decides whether it is a real value or a placeholder.",
     ),
     Rule(
+        "env-get-default",
+        "Credential default passed to a lookup",
+        # os.environ.get("JWT_SECRET", "<literal>") is a credential written as a fallback: not an
+        # assignment and not a quoted value after a credential name, which is why CoPilot's shipped
+        # JWT secret went unreported in a tree keyhawk otherwise reported 57 findings on.
+        # The variable name has to read as a credential: os.environ.get("PATHEXT", ".COM;.EXE") is a
+        # default extension list, and process.env.NODE_ENV || "development" is a mode.
+        _r(r"(?i)(?:os\.environ\.get|os\.getenv|getenv)\(\s*[\"']([A-Za-z0-9_]*"
+           r"(?:SECRET|TOKEN|KEY|PASSWORD|PASSWD|CREDENTIAL)[A-Za-z0-9_]*)[\"']\s*,\s*"
+           r"[\"']([^\"'\s]{8,200})[\"']"),
+        MEDIUM,
+        0.55,
+        secret_group=2,
+        entropy_min=3.0,
+        note="A default value passed to an environment lookup. If the variable is unset, that "
+             "literal is the credential.",
+    ),
+    Rule(
+        "env-or-default",
+        "Credential default after a fallback operator",
+        # process.env.JWT_SECRET || "<literal>", the same shape in JavaScript and TypeScript.
+        _r(r"(?i)(?:process|import\.meta)\.env\.([A-Za-z0-9_]*(?:SECRET|TOKEN|KEY|PASSWORD|PASSWD|"
+           r"CREDENTIAL)[A-Za-z0-9_]*)\s*(?:\|\||\?\?)\s*[\"']([^\"'\s]{8,200})[\"']"),
+        MEDIUM,
+        0.55,
+        secret_group=2,
+        entropy_min=3.0,
+        note="A default value after a fallback operator on an environment variable.",
+    ),
+    Rule(
         "shipped-env-credential",
         "Credential in a shipped .env",
         # A .env file that ships with the source is read by every deployment that does not replace
@@ -508,6 +538,8 @@ PREFILTER = re.compile(
     r"|accessToken|refreshToken|apiKey|apiToken|clientSecret|privateKey|signingKey|signingSecret"
     r"|sessionSecret|encryptionKey|encryptionSecret)['\"]?\s*[:=]|"
     # any name that ends in a credential word, in any of the spellings a config uses
+    r"|(?:os\.environ\.get|os\.getenv|getenv)\(\s*[\"'][A-Za-z0-9_]+[\"']\s*,\s*[\"'][^\"'\s]{8,}"
+    r"|(?:process\.env|import\.meta\.env)\.[A-Za-z0-9_]+\s*(?:\|\||\?\?)\s*[\"'][^\"'\s]{8,}"
     r"|[A-Z][A-Z0-9_]*(?:API_?KEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL)[A-Z0-9_]*[ \t]*=[ \t]*[^\s]"
     r"|(?:DEFAULT|FALLBACK|SHIPPED|BUILTIN)[_\- ]?(?:SECRET|PASSWORD|PASSWD|TOKEN|KEY|CREDENTIAL|SIGNING_KEY)[\"']?\s*[:=]"
     r"|[A-Za-z0-9_.\-]*(?:secret|token|apikey|api[_-]key|access[_-]?key|private[_-]?key|password|passwd|pwd|credential)[A-Za-z0-9_.\-]*['\"]?\s*[:=]|"

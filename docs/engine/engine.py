@@ -325,6 +325,9 @@ def _rule_extra_check(rule: Rule, value: str, path: str = "") -> bool:
         if "->" in value or "=>" in value:
             return False
         return True
+    if rule.id in ("env-get-default", "env-or-default"):
+        lowered = value.lower()
+        return not any(word in lowered for word in PLACEHOLDER_WORDS)
     if rule.id == "shipped-env-credential":
         # Only a file that ships as a .env: the same assignment in application code is a constant,
         # and the rules that read constants already cover it.

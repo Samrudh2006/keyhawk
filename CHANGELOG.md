@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- A credential default passed to an environment lookup is reported: `os.environ.get("JWT_SECRET",
+  "<literal>")` and `process.env.API_KEY || "<literal>"`. CoPilot shipped its JWT signing secret
+  exactly that way and keyhawk reported 57 findings on the tree without it, because a default inside
+  a call is neither an assignment nor a quoted value after a credential name. The variable name has
+  to read as a credential, so `os.environ.get("PATHEXT", ".COM;.EXE")` and
+  `process.env.NODE_ENV || "development"` stay quiet - both were reported in the first version, and
+  both are in the tests now. Precision on the ten-repository corpus is unchanged at 18 findings, and
+  the secret-known corpus reads 6 of 6. 86 content rules, 96 in total.
 - A sixth secret-known entry, and a miss of a shape no rule reads: `socfortress/CoPilot` at `v0.1.56`
   ships a hardcoded JWT signing secret as the second argument to `os.environ.get` in
   `backend/app/auth/utils.py:28`, named by GHSA-4gxj-hw3c-3x2x. keyhawk reports 57 findings on that

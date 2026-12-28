@@ -295,6 +295,20 @@ class TestFalsePositiveControl(unittest.TestCase):
         for text in ("API_KEY=changeme", "API_KEY=your-key-here", "API_KEY=${API_KEY}"):
             self.assertNotIn("shipped-env-credential", ids(text, path="hosting/.env"), text)
 
+    # A default passed to an environment lookup is a credential when the variable is unset, and
+    # the variable name is what separates it from a default that is a mode or an extension list.
+    def test_a_credential_default_in_an_environment_lookup_is_reported(self):
+        for text, rule in (('secret = os.environ.get("JWT_SECRET", "bL4unrkoxtFs1MT6A7Ns2yMLkduyuqrkTxDV9CjlbNc=")', "env-get-default"),
+                           ('const key = process.env.API_KEY || "kR8vQ2mX7pL4nT9zB6wJ3sY1";', "env-or-default")):
+            self.assertIn(rule, ids(text), text)
+
+    def test_a_lookup_default_that_is_not_a_credential_is_quiet(self):
+        for text in ('pathext = os.environ.get("PATHEXT", ".COM;.EXE;.BAT;.CMD")',
+                     "var env = process.env.NODE_ENV || 'development';",
+                     'token = os.getenv("TOKEN", "your-token-here")'):
+            self.assertNotIn("env-get-default", ids(text), text)
+            self.assertNotIn("env-or-default", ids(text), text)
+
     def test_only_the_query_string_rule_declares_the_exemption(self):
         from keyhawk.rules import RULES
         self.assertEqual([r.id for r in RULES if r.doc_exempt], ["query-string-credential"])
