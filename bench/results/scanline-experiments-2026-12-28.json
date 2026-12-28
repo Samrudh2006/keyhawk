@@ -1,54 +1,87 @@
 {
-  "measured_at": "2026-12-28T02:25:00Z",
-  "corpus": "/tmp/corpus10 (the ten public repositories of bench/results/public.json)",
-  "question": "can the scan_line rule loop be made cheaper without changing a single finding",
-  "baseline": {
-    "source": "bench/results/perf-2026-12-28.json",
-    "tree": "fastapi",
-    "seconds": 38.71,
-    "note": "the same tree, the same commit, measured by bench/run_perf.py before any change"
-  },
-  "profile": {
-    "tree": "fastapi",
-    "seconds_under_profiler": 44.46,
-    "scan_line_own_seconds": 38.33,
-    "lines_scanned": 419279,
-    "regex_finditer_calls": 23065802,
-    "conclusion": "the cost is the 86-rule loop over every admitted line, not the regexes it calls"
-  },
   "attempts": [
     {
       "change": "skip a rule when a literal its match must contain is absent from the line",
+      "findings": 3,
+      "findings_identical_to_baseline": true,
       "rules_gated": 8,
       "rules_total": 86,
-      "why_so_few": "most patterns open with a group, a character class or an alternation, and a literal inside those is not required, so gating on it would drop real findings",
       "seconds_on_fastapi": 39.71,
-      "findings": 3,
-      "findings_identical_to_baseline": true
+      "why_so_few": "most patterns open with a group, a character class or an alternation, and a literal inside those is not required, so gating on it would drop real findings"
     },
     {
       "change": "precompute each rule's bound finditer, without the gate",
-      "seconds_on_fastapi": 40.67,
       "findings": 3,
-      "findings_identical_to_baseline": true
+      "findings_identical_to_baseline": true,
+      "seconds_on_fastapi": 40.67
     },
     {
-      "change": "join every rule into one alternation pattern and scan each line once, then re-anchor the branch with the rule's own pattern",
-      "why_tried": "one search per line instead of 86 finditer calls removes the Python-level iterator cost the profile points at",
-      "seconds_on_click": 8.04,
-      "seconds_on_starlette": 8.01,
       "baseline_seconds_on_click": 1.74,
       "baseline_seconds_on_starlette": 1.77,
+      "change": "join every rule into one alternation pattern and scan each line once, then re-anchor the branch with the rule's own pattern",
       "findings": 0,
-      "findings_identical_to_baseline": true
+      "findings_identical_to_baseline": true,
+      "seconds_on_click": 8.04,
+      "seconds_on_starlette": 8.01,
+      "why_tried": "one search per line instead of 86 finditer calls removes the Python-level iterator cost the profile points at"
+    },
+    {
+      "baseline_seconds_on_axios": 4.46,
+      "baseline_seconds_on_click": 1.74,
+      "baseline_seconds_on_starlette": 1.77,
+      "change": "index the rules by the first character their match must start with",
+      "corpus_seconds_after": 73.58,
+      "corpus_seconds_before": 94.96,
+      "findings_identical_to_baseline": true,
+      "kept": true,
+      "result": "bench/results/perf-2026-12-28-after-candidate-index.json",
+      "rules_indexed": 79,
+      "rules_total": 86,
+      "seconds_on_axios": 3.4,
+      "seconds_on_click": 1.36,
+      "seconds_on_starlette": 1.56,
+      "why": "the loop iteration itself is the cost, so this removes iterations instead of making each cheaper: a line runs only the rules whose first character it contains"
+    },
+    {
+      "candidates_on_a_sample_line": 41,
+      "candidates_with_one_character_only": 54,
+      "change": "add a two-character prefix gate on top of the one-character index, for the 19 rules whose first two atoms are literal enough to say",
+      "findings_identical_to_baseline": true,
+      "kept": false,
+      "one_character_seconds_on_axios": 3.4,
+      "one_character_seconds_on_click": 1.36,
+      "one_character_seconds_on_flask": 1.36,
+      "one_character_seconds_on_httpx": 0.7,
+      "seconds_on_axios": 3.8,
+      "seconds_on_click": 1.5,
+      "seconds_on_flask": 1.47,
+      "seconds_on_httpx": 0.8,
+      "why_rejected": "building a two-character set for every line costs more than the rules it excludes"
     }
   ],
-  "verdict": "rejected, all three: the literal gate and the precomputed finditer are inside noise, and the combined alternation is 4.6 times slower on click (8.04 seconds against 1.74) and 4.5 times slower on starlette (8.01 against 1.77), because a combined pattern tries every branch at every position of every line. None of the three is in the tree. What the profile actually says is that the cost is the number of rule attempts per line, so the next attempt has to stop attempting rules that cannot match - an index over the line's first characters, or a cheaper admission test than the current prefilter - rather than rearrange how the attempts are made.",
+  "baseline": {
+    "note": "the same tree, the same commit, measured by bench/run_perf.py before any change",
+    "seconds": 38.71,
+    "source": "bench/results/perf-2026-12-28.json",
+    "tree": "fastapi"
+  },
+  "corpus": "/tmp/corpus10 (the ten public repositories of bench/results/public.json)",
   "findings_identical_on_trees": [
     "fastapi",
     "axios",
     "httpx",
     "requests",
     "flask"
-  ]
+  ],
+  "measured_at": "2026-12-28T02:25:00Z",
+  "profile": {
+    "conclusion": "the cost is the 86-rule loop over every admitted line, not the regexes it calls",
+    "lines_scanned": 419279,
+    "regex_finditer_calls": 23065802,
+    "scan_line_own_seconds": 38.33,
+    "seconds_under_profiler": 44.46,
+    "tree": "fastapi"
+  },
+  "question": "can the scan_line rule loop be made cheaper without changing a single finding",
+  "verdict": "one of five attempts kept. The literal gate, the precomputed finditer and the combined alternation were inside noise or slower, and so was a two-character prefix gate on top of the one-character index. The one-character index is in the tree: 94.96 seconds to 73.58 seconds on the corpus. What made it work is that it removes loop iterations; every attempt that only rearranged or re-checked them cost more than it saved."
 }

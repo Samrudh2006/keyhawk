@@ -69,9 +69,13 @@ took 8.04 seconds against 1.74 and starlette 8.01 against 1.77, because a combin
 tries every branch at every position. All three were reverted, and every finding was
 identical throughout, so they were safe and simply not faster. The cost is the number of
 rule attempts per line, not the way they are made: the next attempt has to stop attempting
-rules that cannot match, with an index over the line's characters or a cheaper admission
-test, rather than rearrange the loop. Recorded in
-`bench/results/scanline-experiments-2026-12-28.json`.
+rules that cannot match, rather than rearrange the loop. That index is what worked: the rules
+are now bucketed by the first character their match must start with, 79 of 86 rules land in a
+bucket, and a line runs only the rules whose first character it contains. The corpus went from
+94.96 to 73.58 seconds. A two-character prefix gate on top of it was also built and measured,
+and rejected: building a two-character set for every line costs more than the rules it excludes
+(click 1.50 seconds against 1.36, axios 3.80 against 3.40). Every attempt and its numbers are
+in `bench/results/scanline-experiments-2026-12-28.json`.
 
 ## The comparison, run the same way on the same day
 
