@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The comparison section's figures are generated from its committed result file.
 
-`bench/results/comparison-2026-12-26.json` is a committed measurement: six repositories at
+`bench/results/comparison-2026-12-28.json` is a committed measurement: six repositories at
 their commits, the files in each, and every hit each tool recorded as `path:line`. The
 section that reports it was hand-written and exempt from the figure sweep, because the
 sweep starts exempting at that heading to protect the 2026-12-24 run that has no result
@@ -28,7 +28,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOC = os.path.join(ROOT, "bench", "RESULTS.md")
-RESULTS = os.path.join(ROOT, "bench", "results", "comparison-2026-12-26.json")
+RESULTS = os.path.join(ROOT, "bench", "results", "comparison-2026-12-28.json")
 LABELS = os.path.join(ROOT, "bench", "labels.json")
 RUNNER = os.path.join(ROOT, "bench", "run_public.py")
 
@@ -48,7 +48,8 @@ def measure(run: dict, labels: dict) -> dict:
     tools = run["run"]["tools"]
     every = sum(repo["files"] for repo in run["repos"])
     finished = [repo for repo in run["repos"] if all(tool in repo["hits"] for tool in tools)]
-    missing = [(repo["repo"], repo["files"], tool)
+    missing = [(repo["repo"], repo["files"], tool,
+                (repo.get("missing") or {}).get(tool, "no reason recorded"))
                for repo in run["repos"] for tool in tools if tool not in repo["hits"]]
 
     # A file is known-real when a hand judgement in bench/labels.json says so. The set of
@@ -95,12 +96,10 @@ def section(measured: dict) -> str:
                      % (row["tool"], row["findings"], row["files"], row["real"],
                         row["real"], row["of"], row["noise"]))
     lines.append("")
-    cells = ["%s on %s (%s files)" % (tool, repo, f"{files:,}")
-             for repo, files, tool in measured["missing"]]
-    lines.append("The file records no cell for %s. A missing cell is not a zero, and the file "
-                 "records neither whether that tool finished nor why the cell is absent: its own "
-                 "note says only that a tool which did not finish leaves a cell rather than a zero."
-                 % ", ".join(cells))
+    cells = ["%s on %s (%s files), recorded as %s" % (tool, repo, f"{files:,}", reason)
+             for repo, files, tool, reason in measured["missing"]]
+    lines.append("A cell a tool did not produce, with the reason the file records: %s. A missing "
+                 "cell is not a zero, and the file never writes one as one." % "; ".join(cells))
     lines.append(END)
     return "\n".join(lines)
 
