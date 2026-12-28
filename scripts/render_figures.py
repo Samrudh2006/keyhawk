@@ -33,11 +33,14 @@ OUT = os.path.join(ROOT, "results", "figures.json")
 # is summed, the way overmatch's rule-file count adds two corpora.
 FIGURES = [
     ("Findings on the ten-repository corpus", "6", "bench/results/public.json",
-     ["totals.findings"], "ten public repositories at recorded HEADs"),
+     ["totals.findings"], "ten public repositories at recorded HEADs",
+     "Findings on public application code"),
     ("Files scanned", "12,623", "bench/results/public.json", ["totals.files"],
      "the same ten repositories"),
-    ("Findings judged real", "6", "bench/labels.json", ["labels#len"],
-     "every finding carries a hand verdict in bench/labels.json"),
+    ("Findings judged real", "6", "bench/labels.json", ["labels#count:known-real"],
+     "every finding carries a hand verdict in bench/labels.json", "Real credentials among them"),
+    ("Findings that are not secrets", "0", "bench/labels.json", ["labels#count:not-a-secret"],
+     "a finding kept in the run and judged not to be a credential", "Findings that are not secrets"),
     ("Secret-known corpus hits", "6", "bench/results/secret-corpus.json", ["totals.hit"],
      "of six entries, each named by a source independent of this tool"),
     ("Secret-known corpus entries", "6", "bench/results/secret-corpus.json", ["totals.entries"],
@@ -68,17 +71,28 @@ def read_json(rel: str) -> dict:
 
 def resolve(document, key: str):
     counting = key.endswith("#len")
+    by_label = "#count:" in key
     if counting:
         key = key[: -len("#len")]
+    if by_label:
+        key, wanted = key.split("#count:", 1)
     node = document
     for part in key.split("."):
         node = node[part]
-    return len(node) if counting else node
+    if counting:
+        return len(node)
+    if by_label:
+        # The label file is a map of judgement key -> {"label": ..., "reason": ...}; a count of
+        # one verdict is a figure the run produces, not a number somebody types.
+        return sum(1 for entry in node.values() if entry.get("label") == wanted)
+    return node
 
 
 def build() -> dict:
     figures = []
-    for name, value, rel, keys, note in FIGURES:
+    for entry in FIGURES:
+        name, value, rel, keys, note = entry[:5]
+        hub_name = entry[5] if len(entry) > 5 else None
         document = read_json(rel)
         computed = [resolve(document, key) for key in keys]
         figures.append({
@@ -90,6 +104,8 @@ def build() -> dict:
             "note": note,
             "derivable": True,
         })
+        if hub_name:
+            figures[-1]["hub_name"] = hub_name
     for name, value, rel, note in SUPERSEDED:
         figures.append({
             "name": name,

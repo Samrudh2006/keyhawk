@@ -5,6 +5,7 @@
    "computed": 6,
    "derivable": true,
    "file": "bench/results/public.json",
+   "hub_name": "Findings on public application code",
    "keys": [
     "totals.findings"
    ],
@@ -27,12 +28,25 @@
    "computed": 6,
    "derivable": true,
    "file": "bench/labels.json",
+   "hub_name": "Real credentials among them",
    "keys": [
-    "labels#len"
+    "labels#count:known-real"
    ],
    "name": "Findings judged real",
    "note": "every finding carries a hand verdict in bench/labels.json",
    "value": "6"
+  },
+  {
+   "computed": 0,
+   "derivable": true,
+   "file": "bench/labels.json",
+   "hub_name": "Findings that are not secrets",
+   "keys": [
+    "labels#count:not-a-secret"
+   ],
+   "name": "Findings that are not secrets",
+   "note": "a finding kept in the run and judged not to be a credential",
+   "value": "0"
   },
   {
    "computed": 6,
