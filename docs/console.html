@@ -93,6 +93,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 40px;font-family:var(--mo
 </div>
 
 <div class="verdict" id="verdict"></div>
+<p class="hint" id="coverage" style="display:none;margin:6px 0 0"></p>
 <div class="term"><div class="bar"><span id="cmd">keyhawk scan &lt;your input&gt;</span><span style="margin-left:auto" id="timing"></span><button id="copy" type="button" disabled aria-label="copy the report as plain text">copy the report</button></div><pre id="out">waiting for the engine...</pre></div>
 
 <div class="limits"><h3>What this page cannot do</h3><ul>
@@ -115,6 +116,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 40px;font-family:var(--mo
   var runBtn = document.getElementById("run"), sel = document.getElementById("sample");
   var formatEl = document.getElementById("format");
   var copyBtn = document.getElementById("copy"), lastReport = "";
+  var coverageEl = document.getElementById("coverage");
   var nameEl = document.getElementById("name"), pasteEl = document.getElementById("paste");
   var fileEl = document.getElementById("files"), giveEl = document.getElementById("give");
   var verdictEl = document.getElementById("verdict"), cmdEl = document.getElementById("cmd"), timing = document.getElementById("timing");
@@ -207,6 +209,42 @@ footer{border-top:1px solid var(--line);padding:16px 0 40px;font-family:var(--mo
      read from the report itself instead of being left blank because the format changed.
      Where a format does not carry a number, the cell says so rather than printing a zero
      it did not measure. */
+  /* What the scan actually read, in the report's own words: the page's claim is that a clean
+     scan and a scan that could not look do not print the same thing, and a visitor should be
+     able to see that where they ran it, in whichever format they asked for. */
+  function coverageFromReport(fmt, text) {
+    function line(c) {
+      if (!c || typeof c.files !== "number") return null;
+      var skipped = (typeof c.skipped_total === "number") ? c.skipped_total : 0;
+      var bytes = (typeof c.bytes_read === "number") ? c.bytes_read : 0;
+      return c.files + (c.files === 1 ? " file" : " files") + " considered, " + c.read + " read, "
+        + skipped + " skipped, " + bytes + " bytes inspected";
+    }
+    try {
+      if (fmt === "json") return line(JSON.parse(text).coverage);
+      if (fmt === "sarif") {
+        var run = ((JSON.parse(text).runs || [])[0]) || {};
+        return line((run.properties || {}).coverage);
+      }
+      if (fmt === "csv") {
+        var m = text.match(/^# coverage,+"([^"]+)"/m);
+        return m ? m[1] : null;
+      }
+      if (fmt === "markdown") {
+        var m2 = text.match(/\n(\d+ files? considered[^\n]*)/);
+        return m2 ? m2[1].replace(/\.\s*$/, "") : null;
+      }
+    } catch (err) {
+      return null;
+    }
+    return null;
+  }
+
+  function coverageLine(fmt, text) {
+    var said = coverageFromReport(fmt, text);
+    return said ? said.replace(/\.\s*$/, "") : null;
+  }
+
   function countsFromReport(fmt, text) {
     var SEV = /^(critical|high|medium|low)$/i;
     function tally(severities) {
@@ -332,6 +370,8 @@ footer{border-top:1px solid var(--line);padding:16px 0 40px;font-family:var(--mo
     out.textContent = "";
     lastReport = "";
     copyBtn.disabled = true;
+    coverageEl.textContent = "";
+    coverageEl.style.display = "none";
     var started = performance.now();
     setTimeout(function(){
       try {
@@ -366,6 +406,14 @@ footer{border-top:1px solid var(--line);padding:16px 0 40px;font-family:var(--mo
             showVerdict("" + counted.findings + " findings", items.length, exitCode, counted);
           } else {
             verdictEl.className = "verdict";
+          }
+          var covered = coverageLine(fmt, lastReport);
+          if (covered) {
+            coverageEl.textContent = covered;
+            coverageEl.style.display = "";
+          } else {
+            coverageEl.textContent = "";
+            coverageEl.style.display = "none";
           }
         } else {
           showVerdict(summaryLine, items.length, exitCode);

@@ -223,6 +223,20 @@ def main(argv=None) -> int:
         failures.append("the console does not say that a SARIF report carries the code-scanning level "
                         "and that the severity cells show a dash there")
 
+    # 8e. The console shows what the scan actually read, in every format the command has, and
+    # clears it between runs.
+    want("function coverageFromReport(" in page,
+         "the console does not show what the scan read, so a clean scan and a scan that could "
+         "not look read the same to a visitor")
+    for fmt_name in ("json", "sarif", "csv", "markdown"):
+        checks += 1
+        if ('fmt === "%s"' % fmt_name) not in page:
+            failures.append("the console cannot read the coverage line out of a %s report" % fmt_name)
+    want("coverageEl.textContent = covered" in page,
+         "the console reads the coverage line and does not show it")
+    want('coverageEl.textContent = "";' in page,
+         "the console does not clear the coverage line between runs")
+
     # 9. The landing page describes what the console now does.
     checks += 1
     if index:
