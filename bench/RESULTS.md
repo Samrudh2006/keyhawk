@@ -102,6 +102,25 @@ the predicate and 196.0 files/s without, which is the same number twice. The two
 that produced it, and a shared host makes any single full-corpus run a weaker claim than a pair
 run back to back.
 
+### The candidate index, measured and not landed (2026-12-29)
+
+`_candidates` walked each line character by character in Python with a dict lookup per character:
+22 million lookups and 9.0 of the 55.3 seconds a profiled fastapi scan took. Memoising the answer on
+the set of first characters a line contains, built in C, cut that to 2.4 seconds and took the profiled
+scan from 55.3 to 49.0 seconds, an 11.5 percent improvement - under the profiler.
+
+On the clock it was nothing. requests and django together, 7,165 files and 49,752,859 bytes, run back
+to back: 194.4 files/s with the cache and 195.2 without, in 36.85 against 36.72 seconds. The change is
+not in this tree. A profile's per-call accounting charges a Python loop far more than the loop costs
+when it runs, so the win existed in the measurement and not in the program - which is the reason a
+throughput claim is only made against the clock, on the same machine, in the same minute. The two runs
+are `bench/results/perf-2026-12-29-ab-candidate-cache.json` and
+`bench/results/perf-2026-12-29-ab-candidate-cache-baseline.json`.
+
+What that leaves: the time is in the 11.0 million regex calls themselves, not in choosing which rules
+to make. The next attempt has to reduce the number of lines that reach the loop, or the number of rules
+per line by a gate that survives contact with real code.
+
 ### The scan-line loop, measured and not improved (2026-12-28)
 
 The profile's hotspot is `scan_line`: 38.33 of 44.46 seconds under the profiler on the

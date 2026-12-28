@@ -1,0 +1,32 @@
+{
+ "after_candidate_cache": {
+  "candidates_seconds": "2.4",
+  "improvement_percent": "11.5",
+  "scan_line_seconds": "42.5",
+  "total_seconds": "49.0"
+ },
+ "before": {
+  "candidates_seconds": "9.0",
+  "finditer_calls": 11043142,
+  "finditer_calls_millions": "11.0",
+  "lines": 419279,
+  "scan_line_seconds": "42.5",
+  "total_seconds": "55.3"
+ },
+ "caveat": "a profiled number is not a throughput number: cProfile charges each Python call far more than it costs when the program runs, which is why the candidate-index change below moved the profile and not the clock",
+ "measurement": "profile",
+ "method": "cProfile around keyhawk.engine.scan_path, sorted by cumulative time",
+ "tool": "keyhawk",
+ "tree": "/tmp/corpus10/fastapi",
+ "tree_files": 3126,
+ "wall_clock_ab": {
+  "conclusion": "no measurable difference, so the change was not landed",
+  "corpus": "requests and django, 7165 files, 49752859 bytes, back to back",
+  "files": [
+   "bench/results/perf-2026-12-29-ab-candidate-cache.json",
+   "bench/results/perf-2026-12-29-ab-candidate-cache-baseline.json"
+  ],
+  "with_cache_files_per_second": "194.4",
+  "without_cache_files_per_second": "195.2"
+ }
+}

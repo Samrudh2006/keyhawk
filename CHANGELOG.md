@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- A performance change measured, not landed. Memoising the candidate index on the set of first
+  characters a line contains cut `_candidates` from 9.0 to 2.4 seconds of a profiled fastapi scan and
+  the profiled scan from 55.3 to 49.0 seconds, and changed the clock by nothing: 194.4 files/s against
+  195.2 on requests and django run back to back. A profile charges a Python loop more than the loop
+  costs when it runs, so the win was in the measurement and not in the program. The change is not in
+  this tree; both runs are committed and the section in `bench/RESULTS.md` says what is left - the
+  time is in the 11.0 million regex calls, not in choosing which rules to make.
 - The note travels with the finding in every format. It reached the JSON report and the terminal table
   and nothing else, so the sentence that says what a value is - the one that lets a reader dismiss a
   captured response in a second, or confirm an example environment file is not live - was missing from
