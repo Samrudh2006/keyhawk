@@ -168,6 +168,25 @@ class TestIdentifierValues(unittest.TestCase):
         self.assertIn("generic-secret-assignment", ids("password: 'DoctorSafe@2026'"))
 
 
+class TestPathSeparators(unittest.TestCase):
+    """The same tree must be judged the same on Windows as on Linux.
+
+    A path is what a test-path or documentation-path judgement is made on, and Windows hands
+    backslashes. The self-scan reported four HIGH findings on Windows and none on Linux from
+    exactly this: "tests\\test_keyhawk.py" never matched the test-path rule, so the confidence
+    factor that puts a fixture below the threshold was never applied.
+    """
+
+    LINE = """                     'api_password = "kR8vQ2mX7pL4nT9zB6wJ3sY1"'):"""
+
+    def test_a_windows_path_is_judged_as_the_posix_one(self):
+        posix = [f.rule_id for f in scan_text(self.LINE, path="tests/test_keyhawk.py")]
+        windows = [f.rule_id for f in scan_text(self.LINE, path="tests\\test_keyhawk.py")]
+        dotted = [f.rule_id for f in scan_text(self.LINE, path=".\\tests\\test_keyhawk.py")]
+        self.assertEqual(posix, windows, "a backslash path is judged differently from a slash path")
+        self.assertEqual(posix, dotted, "a .\\ path is judged differently from a relative one")
+
+
 class TestHostileTrees(unittest.TestCase):
     """A tree can hold things that are not files with contents, and a scan must still return."""
 

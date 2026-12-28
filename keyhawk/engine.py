@@ -206,6 +206,11 @@ def _context_adjustment(value: str, line: str, path: str, rule: Rule,
     """Multiplier and the reasons behind it, for one candidate."""
     factor = 1.0
     reasons: List[str] = []
+    # One spelling of a path, whoever the caller is. A path is what every judgement about the
+    # file is made on - is it a test, is it documentation - and Windows hands backslashes, so
+    # the same tree was judged differently there: "tests\test_keyhawk.py" did not match the
+    # test-path rule, and the self-scan reported four findings on Windows and none on Linux.
+    path = path.replace("\\", "/")
 
     if rule.id == "generic-password-in-url":
         # The documented local default is not a credential: postgres:postgres@localhost
@@ -803,13 +808,18 @@ def walk_files(root: str, exclude: Optional[Iterable[str]] = None, max_bytes: in
 
     excludes = list(exclude or [])
     if os.path.isfile(root):
-        yield root, root, None
+        yield root.replace(os.sep, "/"), root, None
         return
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
         for name in filenames:
             full = os.path.join(dirpath, name)
-            rel = os.path.relpath(full, root)
+            # The path is what every path-based judgement reads - a test path, a documentation
+            # path, the report a reader copies. Windows gives backslashes, so the same repository
+            # was judged by a different path on Windows than on Linux: TEST_PATH_RE did not match
+            # "tests\test_keyhawk.py", its confidence factor was never applied, and the self-scan
+            # reported four findings on one platform and none on the other. One spelling, "/".
+            rel = os.path.relpath(full, root).replace(os.sep, "/")
             if any(fnmatch.fnmatch(rel, pat) or fnmatch.fnmatch(name, pat) for pat in excludes):
                 yield rel, full, "excluded by glob"
                 continue
