@@ -14,6 +14,7 @@ Two failures this catches, and the second is the dangerous one:
 
 from __future__ import annotations
 
+import argparse
 import os
 import sys
 
@@ -30,8 +31,14 @@ ALLOWED: dict = {}
 FILES_FLOOR = 40
 
 
-def main() -> int:
-    findings, coverage = scan_tree(ROOT, exclude=["node_modules", ".git", "dist", "build"])
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser()
+    # A root other than this repository exists so the failure path can be proved in a temporary
+    # tree: planting a credential in the real one while the suite runs would race this guard.
+    ap.add_argument("--root", default=ROOT)
+    args = ap.parse_args(argv)
+    root = args.root
+    findings, coverage = scan_tree(root, exclude=["node_modules", ".git", "dist", "build"])
     problems = []
     for found in findings:
         key = "%s:%s" % (found.path, found.rule_id)

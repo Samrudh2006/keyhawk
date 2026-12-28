@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- A guard on the exit codes, because the exit code is the whole product when keyhawk gates a build.
+  A scanner that prints findings and exits zero is the failure that reports success: the pipeline
+  goes green and the leak ships. Six cases, each built at run time: a CRITICAL finding at
+  `--fail-on critical` exits 1 and at `--fail-on never` exits 0; a MEDIUM finding exits 1 at
+  `--fail-on medium` and 0 at `--fail-on high`, because the threshold is the user's and a tool that
+  failed every build over a medium finding would be turned off within a week; a clean tree exits 0;
+  a path that does not exist exits 2, because a scan that could not run is not a clean scan. Proved
+  to fail by pointing it at a CLI that always exits zero: three of the six cases go red. 27 guards,
+  floor 27, 163 tests.
 - A guard that the scanner reports nothing on its own tree, and that the scan actually read
   something. Two failures it catches, and the second is the dangerous one: a finding the tool cannot
   defend in its own source, and a scan that reads nothing and reports nothing - a clean scan and a
