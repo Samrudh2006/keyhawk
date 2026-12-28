@@ -292,7 +292,9 @@ footer{border-top:1px solid var(--line);padding:16px 0 40px;font-family:var(--mo
         out.innerHTML = colour(text);
         /* The copy button copies the report the engine printed, not the coloured DOM:
            innerText of that markup loses the line breaks the report is made of. */
-        lastReport = text;
+        /* The console appends its own exit line for the display; a report copied with it is
+           no longer valid JSON or SARIF. The copy is the engine's output and nothing else. */
+        lastReport = text.replace(/\nexit \d+\s*$/, "");
         copyBtn.disabled = false;
         copyBtn.textContent = "copy the report";
         var exitCode = (text.match(/exit (\d+)\s*$/) || [])[1] || "?";

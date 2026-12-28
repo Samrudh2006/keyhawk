@@ -105,8 +105,9 @@ def main(argv=None) -> int:
          "the copy control ships enabled, so it would copy nothing before a scan")
     want("navigator.clipboard.writeText(lastReport)" in page,
          "the copy control does not copy the report the engine printed")
-    want(re.search(r'lastReport = text;', page) is not None,
-         "the console does not keep the engine's own report text to copy")
+    want(re.search(r'lastReport = text\.replace\(/\\nexit \\d\+\\s\*\$/, ""\);', page) is not None,
+         "the console does not keep the engine's own report text to copy, or copies it with the "
+         "console's own exit line on the end, which makes a JSON or SARIF report invalid")
     want(re.search(r'lastReport = "";\s*\n\s*copyBtn.disabled = true;', page) is not None,
          "a new scan does not clear the previous report, so the copy control would hand back a stale one")
 
