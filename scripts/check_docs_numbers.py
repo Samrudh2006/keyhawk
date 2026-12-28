@@ -160,6 +160,34 @@ def main() -> int:
         with open(os.path.join(ROOT, rel), encoding="utf-8") as fh:
             text = fh.read()
         if rel == "README.md":
+            # The README is the front door, so what the console does has to be stated there and
+            # the formats have to be the CLI's own.
+            try_now = re.search(r"(?ms)^### Try it now(.*?)(?=^#)", text)
+            checks += 1
+            if not try_now:
+                failures.append("README has no Try it now section, so the console is described nowhere a "
+                                "reader lands first")
+            else:
+                paragraph = re.sub(r"\s+", " ", try_now.group(1))
+                import subprocess
+                help_text = subprocess.run([sys.executable, "-m", "keyhawk", "scan", "--help"],
+                                           capture_output=True, text=True).stdout
+                choices = re.search(r"--format\s*\{([a-z,\-]+)\}", help_text)
+                shown = {"table": "table", "json": "JSON", "sarif": "SARIF", "markdown": "Markdown", "csv": "CSV"}
+                checks += 1
+                if not choices:
+                    failures.append("the CLI's --format choices cannot be read, so the README's list of "
+                                    "formats cannot be checked against them")
+                else:
+                    for fmt in choices.group(1).split(","):
+                        checks += 1
+                        if shown.get(fmt, fmt) not in paragraph:
+                            failures.append("the README's Try it now section does not name the %s format the "
+                                            "command has" % shown.get(fmt, fmt))
+                checks += 1
+                if "copy control" not in paragraph.lower():
+                    failures.append("the README does not say that the console can copy the report out")
+
             # The rebuild instructions have to name the corpus the run actually used, or a reader
             # following them rebuilds a different measurement.
             rebuild = re.search(r"(?ms)^## Rebuild the measurement(.*?)(?=^## )", text)

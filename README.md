@@ -38,7 +38,9 @@ Python 3.8+, no compiled dependencies, no network calls, no account, no config f
 
 ### Try it now
 
-**<https://samrudh2006.github.io/keyhawk/console.html>** - the console there scans **your own file**: paste it, drop it or pick it, press scan, and the findings, the confidence scores and the summary are computed from what you gave it, by this repository's package running in the tab. No install, no account, no key, and nothing leaves the page.
+**<https://samrudh2006.github.io/keyhawk/console.html>** - the console there scans **your own file**: paste it, drop it or pick it, press scan, and the findings, the confidence scores and the summary are computed from what you gave it, by this repository's package running in the tab. No install, no account, no key, and nothing leaves the page. The report
+comes out as the table the command prints or as JSON, SARIF, Markdown or CSV, with the finding count, the rules that
+fired and the files actually read above it in every format, and a copy control that hands you the report as text.
 
 Two different files produce two different reports, and an empty box produces nothing: the console holds no stored result to fall back on. The one dependency is honest and stated on the page - the Python runtime is fetched from a CDN on first load (~10 MB, then cached), so offline the page says it did not load instead of printing a number.
 
@@ -68,7 +70,7 @@ flowchart LR
 | `entropy.py` | the entropy check for keys no rule names | `keyhawk/entropy.py` |
 | `engine.py` | match, score, redact | `keyhawk/engine.py` |
 | `report.py` | the output, with secrets redacted by default | `keyhawk/report.py` |
-| `bench/` | the corpus, the 2026-12-24 comparison and the current run over the same repositories | `bench/` |
+| `bench/` | the corpus, the current run over the ten repositories, the secret-known corpus and the 2026-12-24 comparison kept for the record | `bench/` |
 
 ## What it looks like
 
