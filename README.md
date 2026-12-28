@@ -170,21 +170,23 @@ and the harness is in [`bench/run_bench.py`](bench/run_bench.py) so you can re-r
 ## Rebuild the measurement
 
 ```bash
-# 1. the corpus: ten public repositories at default-branch HEAD, shallow-cloned
-mkdir -p corpus/real && cd corpus/real
-for r in pallets/flask psf/requests expressjs/express axios/axios tiangolo/fastapi django/django; do
-  git clone --depth 1 "https://github.com/$r" "$(basename $r)"
-done
-cd ../..
+# the run the page states: clone the ten repositories, scan each, write every finding
+python3 bench/run_public.py --out bench/results/public.json --keep
 
-# 2. the truth labels, then the run
-python3 bench/run_bench.py --corpus corpus/real --index /path/to/creddata_index.json \
-    --bin /path/to/tool/binaries --out bench/results
+# the same ten trees again for throughput, timed on your machine
+python3 bench/run_perf.py --corpus <the clones run_public.py left behind> \
+    --out bench/results/perf-$(date +%Y-%m-%d).json
 ```
 
-`bench/run_bench.py` scans the same tree once with each tool in its default configuration, normalises every
-output to `(file, line)` pairs, and scores it against the label index: a tool is credited with a label when it
-reports a finding on that exact file and line. The index is a JSON array of
+`bench/run_public.py` clones the ten repositories in its own list shallow at default-branch HEAD, records each
+commit, scans each tree with keyhawk in its default configuration and writes every finding as a path and line:
+`pallets/flask`, `psf/requests`, `expressjs/express`, `axios/axios`, `tiangolo/fastapi`, `django/django`,
+`encode/httpx`, `pallets/click`, `psf/black` and `encode/starlette`. `--keep` leaves the clones in place for
+the throughput run.
+
+The four-tool comparison is a different harness. `bench/run_bench.py` scans the same tree once with each tool in
+its default configuration, normalises every output to `(file, line)` pairs, and scores it against a CredData
+label index: a tool is credited with a label when it reports a finding on that exact file and line. The index is a JSON array of
 `{"repo_id": ..., "labels": [{"path": ..., "line": ..., "gt": "T" | "F"}]}`, taken from CredData's own
 line-level labels (Samsung Research, `creddata` on GitHub).
 

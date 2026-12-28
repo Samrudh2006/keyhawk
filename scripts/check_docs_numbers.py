@@ -155,6 +155,21 @@ def main() -> int:
         with open(os.path.join(ROOT, rel), encoding="utf-8") as fh:
             text = fh.read()
         if rel == "README.md":
+            # The rebuild instructions have to name the corpus the run actually used, or a reader
+            # following them rebuilds a different measurement.
+            rebuild = re.search(r"(?ms)^## Rebuild the measurement(.*?)(?=^## )", text)
+            checks += 1
+            if not rebuild:
+                failures.append("README has no rebuild section, so nothing says how the stated run is reproduced")
+            else:
+                with open(os.path.join(ROOT, "bench", "results", "public.json"), encoding="utf-8") as fh:
+                    run = json.load(fh)
+                for repo in run["repos"]:
+                    checks += 1
+                    if repo["repo"] not in rebuild.group(1):
+                        failures.append("the rebuild section does not name %s, which the committed run scanned"
+                                        % repo["repo"])
+
             checks += 1
             head = "\n".join(text.splitlines()[:20])
             if "bench/results/public.json" not in head:
