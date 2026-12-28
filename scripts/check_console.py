@@ -95,6 +95,17 @@ def main(argv=None) -> int:
     want('if (fmt && fmt !== "table")' in page,
          "the console builds its verdict strip the same way for a machine-readable format, "
          "where there is no summary line to count")
+    want("function countsFromReport(" in page,
+         "the console has no way to count a machine-readable report, so choosing JSON would "
+         "leave the headline number blank")
+    for fmt_name in ("json", "sarif", "csv", "markdown"):
+        want('fmt === "%s"' % fmt_name in page,
+             "the console cannot count a %s report" % fmt_name)
+    want('showVerdict("" + counted.findings' in page,
+         "the console counts a machine-readable report and then does not show the count")
+    want('sev[1] === null ? "&ndash;"' in page,
+         "the console prints a zero for a severity a format does not carry, which is a number "
+         "it did not measure")
 
     # 2d. The report can be copied out, and the copy is the engine's text rather than the
     #    coloured DOM: innerText of that markup collapses the line breaks the report is made

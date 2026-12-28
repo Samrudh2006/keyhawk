@@ -201,16 +201,70 @@ footer{border-top:1px solid var(--line);padding:16px 0 40px;font-family:var(--mo
     return items;
   }
 
-  function showVerdict(summary, files, exitCode) {
+  /* The verdict strip is the headline: how many findings, in how many files. The table
+     prints that as a summary line and a machine-readable report does not, so the count is
+     read from the report itself instead of being left blank because the format changed.
+     Where a format does not carry a number, the cell says so rather than printing a zero
+     it did not measure. */
+  function countsFromReport(fmt, text) {
+    var SEV = /^(critical|high|medium|low)$/i;
+    function tally(severities) {
+      var crit = 0, high = 0;
+      for (var i = 0; i < severities.length; i++) {
+        var sev = String(severities[i] || "").toLowerCase();
+        if (sev === "critical") crit += 1;
+        else if (sev === "high") high += 1;
+      }
+      return { findings: severities.length, critical: crit, high: high };
+    }
+    if (fmt === "json") {
+      var data = JSON.parse(text);
+      var list = data.findings || [];
+      var out = tally(list.map(function (f) { return f.severity; }));
+      out.files = (data.summary && typeof data.summary.files === "number") ? data.summary.files : null;
+      return out;
+    }
+    if (fmt === "sarif") {
+      var run = ((JSON.parse(text).runs || [])[0]) || {};
+      var results = run.results || [];
+      /* SARIF carries the code-scanning level (error/warning/note), not keyhawk's severity,
+         so those two cells are reported as unknown rather than guessed. */
+      return { findings: results.length, critical: null, high: null,
+               files: (run.artifacts && run.artifacts.length) || null };
+    }
+    if (fmt === "csv") {
+      var rows = text.split("\n").filter(function (line) {
+        var t = line.trim();
+        return t !== "" && t.charAt(0) !== "#";
+      });
+      var body = rows.slice(1);
+      var out3 = tally(body.map(function (line) { return (line.split(",")[0] || "").replace(/"/g, ""); }));
+      out3.files = null;
+      return out3;
+    }
+    if (fmt === "markdown") {
+      /* The Markdown report states its own summary line, so read that rather than count rows. */
+      var m = text.match(/(\d+) findings? in (\d+) files?/);
+      if (!m) return null;
+      var crit = text.match(/(\d+) critical/), high = text.match(/(\d+) high/);
+      return { findings: parseInt(m[1], 10), files: parseInt(m[2], 10),
+               critical: crit ? parseInt(crit[1], 10) : 0, high: high ? parseInt(high[1], 10) : 0 };
+    }
+    return null;
+  }
+
+
+  function showVerdict(summary, files, exitCode, counted) {
     var m = summary.match(/(\d+) findings? in (\d+) files?/);
     var zero = /^0 findings/.test(summary);
-    var sev = summary.match(/(\d+) critical/) || [], hi = summary.match(/(\d+) high/) || [];
+    var sev = counted ? [null, counted.critical] : (summary.match(/(\d+) critical/) || []);
+    var hi = counted ? [null, counted.high] : (summary.match(/(\d+) high/) || []);
     var n = zero ? "0" : (m ? m[1] : "0");
     var html = "";
     html += '<div class="' + (n === "0" ? "good" : "bad") + '"><span class="lab">findings</span><b>' + n + "</b></div>";
     html += '<div><span class="lab">files you gave it</span><b>' + files + "</b></div>";
-    html += '<div><span class="lab">critical</span><b>' + (sev[1] !== undefined ? sev[1] : "0") + "</b></div>";
-    html += '<div><span class="lab">high</span><b>' + (hi[1] !== undefined ? hi[1] : "0") + "</b></div>";
+    html += '<div><span class="lab">critical</span><b>' + (sev[1] === null ? "&ndash;" : (sev[1] !== undefined ? sev[1] : "0")) + "</b></div>";
+    html += '<div><span class="lab">high</span><b>' + (hi[1] === null ? "&ndash;" : (hi[1] !== undefined ? hi[1] : "0")) + "</b></div>";
     html += '<div><span class="lab">exit code</span><b>' + exitCode + "</b></div>";
     verdictEl.innerHTML = html;
     verdictEl.className = "verdict on";
@@ -300,9 +354,17 @@ footer{border-top:1px solid var(--line);padding:16px 0 40px;font-family:var(--mo
         var exitCode = (text.match(/exit (\d+)\s*$/) || [])[1] || "?";
         var summaryLine = (text.split("\n").filter(function (l) { return /findings? in \d+ files?/.test(l); }).pop()) || "";
         if (fmt && fmt !== "table") {
-          /* A machine-readable report has no summary line to count, and a verdict strip
-             built from a failed match would say zero findings about a file that has them. */
-          verdictEl.className = "verdict";
+          /* A machine-readable report has no summary line to count, so the count is read
+             from the report itself; if it cannot be read, the strip stays off rather than
+             printing a zero it did not measure. */
+          var counted = null;
+          try { counted = countsFromReport(fmt, lastReport); } catch (err) { counted = null; }
+          if (counted) {
+            showVerdict("" + counted.findings + " findings in " + (counted.files === null ? "the files you gave it" : counted.files + " files"),
+                        items.length, exitCode, counted);
+          } else {
+            verdictEl.className = "verdict";
+          }
         } else {
           showVerdict(summaryLine, items.length, exitCode);
         }
