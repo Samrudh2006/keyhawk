@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- A guard that the scanner reports nothing on its own tree, and that the scan actually read
+  something. Two failures it catches, and the second is the dangerous one: a finding the tool cannot
+  defend in its own source, and a scan that reads nothing and reports nothing - a clean scan and a
+  scan that could not look print the same two words. It checks the file count against a floor for
+  that reason. Proved both ways: the tree reads clean over 185 files, and a planted GitHub-shaped
+  token fails it with `_planted.py:1 generic-secret-assignment`. 26 guards, floor 26, 161 tests.
 - An example environment file is judged, not exempt. `.env.example` is where a working `.env` gets
   copied to show a colleague the shape, so a real value there is the leak least expected and the file
   class stays scanned. The value decides: a real-format secret reports and its reason says it sits in
