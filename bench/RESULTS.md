@@ -32,11 +32,11 @@ finding is no longer reported and its judgement left `bench/labels.json` with it
 Precision on this corpus is therefore 10 of 18, and the eight findings that are not secrets are
 named rather than folded into a rate. The ratio is lower than the ten of fourteen it replaced
 because the corpus grew from six repositories to ten on 2026-12-28, not because the tool found
-less in the same tree. The corpus is smaller than the
-seventeen-finding run of 2026-12-25 because two false-positive classes were removed from it,
-not because the run was cut short: `postgres:postgres@localhost` in fastapi's tutorial files
+less in the same tree. Two false-positive classes were removed from the corpus on the way,
+not because a run was cut short: `postgres:postgres@localhost` in fastapi's tutorial files
 is the documented local default, and django's `views/decorators/debug.py:22` reads
-`request.user.pass_word`, which is a field read and not a value written down.
+`request.user.pass_word`, which is a field read and not a value written down. Both removals
+are recorded in `bench/labels.json`.
 
 What this file no longer claims: a precision figure for keyhawk on this corpus, and any
 comparison against gitleaks, trufflehog, detect-secrets or noseyparker. The comparison
@@ -44,6 +44,14 @@ below came from a run on 2026-12-24 that left no harness and no result file in t
 repository, counted 1,500 files by a filtering rule it did not record, and used scanners
 that are not installed in the environment this page is measured in. It is kept for the
 record and is not reproducible.
+
+**Throughput, measured 2026-12-28**: a scan of the same ten repositories took 95.0 seconds for
+12,590 files (109,370,840 bytes), 132.6 files/s and 1.10 MiB/s, on one AMD EPYC 9655 core with
+Python 3.10.12. The measurement is `bench/results/perf-2026-12-28.json`, written by
+`bench/run_perf.py`, and every rate in it is recomputed from its own rows by
+`scripts/check_perf_result.py`. The rate belongs to that machine: a rate without its hardware is
+a claim about every computer. It is here so a speed change can be told from a no-op, which it
+could not before this file existed.
 
 ## The comparison, run the same way on the same day
 
