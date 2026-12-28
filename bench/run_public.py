@@ -53,15 +53,21 @@ def keyhawk_findings(corpus: str) -> list:
              "severity": f.get("severity")} for f in data.get("findings", [])]
 
 
-def apply_labels(findings: list, labels: dict, unlabelled_reason: str) -> None:
+def label_key(repo: str, path: str) -> str:
+    """The key a finding is judged under: its repository, then its path.
+
+    The repository has to be in the key. Matching on the path alone let a judgement
+    written for one repository reach any other repository that happened to report the
+    same internal path - `tests/fixtures/.netrc` is a name ten projects could share -
+    and nothing would say so, because both sides look right on their own.
+    """
+    return repo.replace("/", "__") + "/" + path
+
+
+def apply_labels(findings: list, labels: dict, unlabelled_reason: str, repo: str) -> None:
     """Record the hand judgement with its reason, so a page reads it instead of guessing."""
     for f in findings:
-        key = f"{f['path'].split('/')[0]}/{f['path']}" if False else f["path"]
-        hit = None
-        for k, v in labels.items():
-            if k.split("/", 1)[1] == f["path"]:
-                hit = v
-                break
+        hit = labels.get(label_key(repo, f["path"]))
         if hit:
             f["judged"], f["judged_reason"] = hit["label"], hit["reason"]
         else:
@@ -101,7 +107,7 @@ def main() -> int:
             from keyhawk.engine import walk_files
             files = [rel for rel, _full, _reason in walk_files(dest, None, 2_000_000)]
             findings = keyhawk_findings(dest)
-            apply_labels(findings, labels.get("labels", {}), labels.get("unlabelled_reason", ""))
+            apply_labels(findings, labels.get("labels", {}), labels.get("unlabelled_reason", ""), name)
             result["repos"].append({
                 "repo": name, "commit": commit, "files": len(files),
                 "findings": findings, "finding_count": len(findings),

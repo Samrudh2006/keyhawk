@@ -1,5 +1,5 @@
 {
-  "_comment": "Hand judgements on the findings bench/run_public.py records. A page must read these rather than derive them; anything not listed here is unlabelled by definition. Two tutorial lines that used to be recorded here (fastapi tutorial013/014) are no longer reported at all: postgres:postgres@localhost is the documented local default, not a credential. A docstring example that read request.user.pass_word is no longer reported either: a field read is not a value written down.",
+  "_comment": "Hand judgements on the findings bench/run_public.py records. A page must read these rather than derive them; anything not listed here is unlabelled by definition. Every key is <owner>__<repo>/<path>, the same string the run records as a finding's path, so a label can only reach the repository it was written for. A label whose finding the run stops reporting is deleted rather than kept: the false positive this corpus once produced, django/db/models/base.py (a finding on the variable name in errors.setdefault(key, [])), is gone because the env-style rule stopped matching lower-case names, and a judgement for a finding that is not in the run is a claim about a run that no longer exists. scripts/check_labels_match_findings.py holds the two sets equal and reproduces every judged field from this file. Two tutorial lines that used to be recorded here (fastapi tutorial013/014) are no longer reported at all: postgres:postgres@localhost is the documented local default, not a credential. A docstring example that read request.user.pass_word is no longer reported either: a field read is not a value written down.",
   "label_vocabulary": {
     "false-positive": "nothing secret-shaped at the recorded location",
     "known-real": "a credential that is real, whether or not it is still live",
@@ -21,11 +21,6 @@
       "reason": "a session-key name, not a token: the string is the key a reset token is stored under",
       "short": "not a secret"
     },
-    "django__django/django/db/models/base.py": {
-      "label": "false-positive",
-      "reason": "nothing secret-shaped at this location: the line is errors.setdefault(key, []) and the finding is on the variable name",
-      "short": "false positive: nothing secret-shaped, the finding is on a variable name"
-    },
     "django__django/django/template/base.py": {
       "label": "not-a-secret",
       "reason": "a doctest example string: token = 'variable|default:\"Default value\"|date:\"Y-m-d\"'",
@@ -41,13 +36,15 @@
       "reason": "a test fixture with example values: machine netrcexample.org, login example-username, password example-password",
       "short": "not a secret"
     },
-    "fastapi/tests/test_request_params/test_field_options.py": {
+    "tiangolo__fastapi/tests/test_request_params/test_field_options.py": {
       "label": "not-a-secret",
-      "reason": "a UUID-shaped literal in a test of query-parameter parsing, not a credential"
+      "reason": "a UUID-shaped literal in a test of query-parameter parsing, not a credential",
+      "short": "not a secret: a UUID in a query-parameter test"
     },
-    "fastapi/tests/test_telemetry/test_http.py": {
+    "tiangolo__fastapi/tests/test_telemetry/test_http.py": {
       "label": "not-a-secret",
-      "reason": "a query-string value in a test that asserts a URL is forwarded, not a credential"
+      "reason": "a query-string value in a test that asserts a URL is forwarded, not a credential",
+      "short": "not a secret: a query-string value in a telemetry test"
     },
     "pallets__flask/tests/test_apps/.env": {
       "label": "known-real",
