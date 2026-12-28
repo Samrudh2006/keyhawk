@@ -259,7 +259,9 @@ footer{border-top:1px solid var(--line);padding:16px 0 40px;font-family:var(--mo
     var zero = /^0 findings/.test(summary);
     var sev = counted ? [null, counted.critical] : (summary.match(/(\d+) critical/) || []);
     var hi = counted ? [null, counted.high] : (summary.match(/(\d+) high/) || []);
-    var n = zero ? "0" : (m ? m[1] : "0");
+    /* A counted report gives the number directly. Parsing it back out of the sentence this
+       function was handed is how a SARIF report with two results showed zero findings. */
+    var n = counted ? String(counted.findings) : (zero ? "0" : (m ? m[1] : "0"));
     var html = "";
     html += '<div class="' + (n === "0" ? "good" : "bad") + '"><span class="lab">findings</span><b>' + n + "</b></div>";
     html += '<div><span class="lab">files you gave it</span><b>' + files + "</b></div>";
@@ -360,8 +362,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 40px;font-family:var(--mo
           var counted = null;
           try { counted = countsFromReport(fmt, lastReport); } catch (err) { counted = null; }
           if (counted) {
-            showVerdict("" + counted.findings + " findings in " + (counted.files === null ? "the files you gave it" : counted.files + " files"),
-                        items.length, exitCode, counted);
+            showVerdict("" + counted.findings + " findings", items.length, exitCode, counted);
           } else {
             verdictEl.className = "verdict";
           }

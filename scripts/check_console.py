@@ -103,6 +103,9 @@ def main(argv=None) -> int:
              "the console cannot count a %s report" % fmt_name)
     want('showVerdict("" + counted.findings' in page,
          "the console counts a machine-readable report and then does not show the count")
+    want('var n = counted ? String(counted.findings)' in page,
+         "the console passes its counted report through the table's summary regex, so a report "
+         "whose sentence does not match prints zero findings")
     want('sev[1] === null ? "&ndash;"' in page,
          "the console prints a zero for a severity a format does not carry, which is a number "
          "it did not measure")
