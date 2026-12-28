@@ -365,6 +365,21 @@ def main(argv: list[str] | None = None) -> int:
                             % (phrase, counts.get("known-real", 0), counts.get("not-a-secret", 0),
                                counts.get("false-positive", 0)))
 
+    # The "where it loses" card quotes the project's own position, so it has to quote the run
+    # the page is about, not the retired comparison.
+    compare = re.search(r'<section id="compare".*?</section>', page, re.S)
+    checks += 1
+    if not compare:
+        failures.append("the page has no where-it-loses section")
+    else:
+        card = compare.group(0)
+        checks += 1
+        if "bench/results/public.json" not in card:
+            failures.append("the where-it-loses card does not cite the committed run it quotes")
+        checks += 1
+        if "24 Dec 2026" in card:
+            failures.append("the where-it-loses card still cites the retired 2026-12-24 comparison")
+
     # A tool name may sit near a number only when the page is describing that tool's
     # own behaviour, so look at a window rather than the whole line.
     for m in re.finditer("|".join(TOOLS), page):
