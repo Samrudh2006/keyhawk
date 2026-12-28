@@ -241,6 +241,16 @@ def main(argv: list[str] | None = None) -> int:
         checks += 1
         if phrase not in page:
             failures.append("page does not state %s as %r" % (what, phrase))
+    # A page that measures recall cannot also say there is no recall number.
+    secret_totals = json.load(open(os.path.join(ROOT, "bench", "results", "secret-corpus.json"),
+                                   encoding="utf-8"))["totals"]
+    if secret_totals.get("hit"):
+        for phrase in ("no recall number", "none is published", "there is no recall"):
+            checks += 1
+            if phrase in page:
+                failures.append("the page says %r while the secret-known corpus records %d of %d entries "
+                                "found" % (phrase, secret_totals["hit"], secret_totals["entries"]))
+
     # Recall is per entry, so the page has to name the rule that found each one it claims.
     for entry in json.load(open(os.path.join(ROOT, "bench", "results", "secret-corpus.json"),
                                 encoding="utf-8"))["entries"]:

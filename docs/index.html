@@ -268,7 +268,7 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
     <li><div><h3>Rule count, and the gap</h3><p>86 content rules and 10 file rules; what none of them matches is not reported.</p></div><div class="proof">keyhawk/rules.py</div></li>
     <li><div><h3>Verification is opt-in, and it is a canary</h3><p>the only secret that ever leaves is a value you planted yourself, sent to one endpoint you name; everything else is reported unverified with the reason, so a leaked key is never used to prove it still works.</p></div><div class="proof">tests/test_canary.py</div></li>
     <li class="beat"><p>Now the number it will not print.</p></li>
-    <li><div><h3>No recall number</h3><p>a secret no tool found is invisible to this method, so none is published.</p></div><div class="proof">bench/RESULTS.md</div></li>
+    <li><div><h3>No recall on the ten public repositories</h3><p>a secret no tool found is invisible there, so no rate is quoted for that corpus. Recall is measured on the secret-known corpus, where every entry has a source independent of keyhawk.</p></div><div class="proof">bench/results/secret-corpus.json</div></li>
   </ol>
 </div></section>
 
@@ -431,7 +431,7 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
       <thead><tr><th>check</th><th>result</th><th>what it costs</th></tr></thead>
       <tbody>
         <tr><td>keyhawk, 12,590 files</td><td>18 findings, 10 real</td><td class="cost">eight are not secrets (a public certificate, a session-key name, a doctest, a .netrc fixture, a docstring URL and three query-string values in FastAPI's tests) and none of the eighteen is a false positive</td></tr>
-        <tr><td>recall</td><td>not measured</td><td class="cost">a secret no tool found is invisible to this method; there is no recall number to quote</td></tr>
+        <tr><td>recall on the ten public repositories</td><td>not measured</td><td class="cost">a secret no tool found is invisible there, so no rate is quoted for that corpus; recall is measured on the secret-known corpus, where each entry has an independent source, and keyhawk finds 6 of the 6</td></tr>
       </tbody>
     </table>
     <div class="sys-facts">
