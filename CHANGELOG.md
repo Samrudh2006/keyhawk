@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- The exit-code guard runs on Windows. `shlex.split` in posix mode eats the backslashes of a Windows
+  interpreter path - `C:\...\python.exe` comes back as `C:hostedtoolcachewindows...` - so the test
+  that points the guard at a deliberately broken CLI handed it a path that does not exist and the
+  Windows jobs failed with FileNotFoundError. The default command is a list now rather than a string
+  split back apart, and a value passed in is split in the mode of the platform it runs on. Caught by
+  the windows-latest 3.11 and 3.13 jobs on 8e307ac, which is the reason those jobs exist.
 - A recorded HTTP capture is not a template class, and it is not exempt. A template is a file whose whole
   purpose is to hold placeholders; a capture's whole purpose is to hold what the wire actually carried, so a
   credential-shaped value in one is the thing a scanner exists to find. loghawk's six query-string findings in

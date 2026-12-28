@@ -58,10 +58,15 @@ def run(cli: list, args: list) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--cli", default="%s -m keyhawk" % shlex.quote(sys.executable),
+    ap.add_argument("--cli", default=None,
                     help="the command under test, so a deliberately broken one can be proven to fail")
     args = ap.parse_args(argv)
-    cli = shlex.split(args.cli)
+    # The default is a list, not a string split back apart: shlex.split in posix mode eats the
+    # backslashes of a Windows interpreter path, so "C:\...\python.exe -m keyhawk" becomes a path
+    # that does not exist. A value passed in is split in the mode of the platform it runs on, which
+    # leaves an unquoted Windows path intact.
+    cli = (shlex.split(args.cli, posix=os.name != "nt") if args.cli
+           else [sys.executable, "-m", "keyhawk"])
 
     problems = []
     with tempfile.TemporaryDirectory(prefix="keyhawk-exit-") as tmp:
