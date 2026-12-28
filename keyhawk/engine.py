@@ -339,7 +339,11 @@ def _database_url_has_credentials(value: str) -> bool:
     return not any(word in lowered for word in PLACEHOLDER_WORDS)
 
 
-def _rule_extra_check(rule: Rule, value: str, path: str = "") -> bool:
+BARE_KEY_RE = re.compile(r"""(?<![A-Za-z0-9_])["\']?(?:key|Key|KEY)["\']?\s*[:=]""")
+HEADER_NAME_RE = re.compile(r"[A-Z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)+")
+
+
+def _rule_extra_check(rule: Rule, value: str, path: str = "", line: str = "") -> bool:
     if rule.id == "generic-secret-assignment":
         # A quoted literal after the word "key" is usually a dictionary key, a
         # CSS class or an object field: { key: 'published' }, 'lunar_timing',
@@ -356,6 +360,16 @@ def _rule_extra_check(rule: Rule, value: str, path: str = "") -> bool:
         # causeNode->effectNode: an arrow in a comment, not an assigned secret.
         if "->" in value or "=>" in value:
             return False
+        # A field literally named "key" holding a structured value is a name, not a secret:
+        # vercel.json's headers block holds {"key": "X-Content-Type-Options"} and an eval
+        # manifest holds {"key": "kafka.apache.org/users/2024-05"}. Those two shapes were 98 of
+        # the 110 findings this rule made on his own repositories. A field named api_key or
+        # secret_key is not bare "key", so a credential stored under one still reports.
+        if BARE_KEY_RE.search(line):
+            if HEADER_NAME_RE.fullmatch(value) and not any(c.isdigit() for c in value):
+                return False
+            if "/" in value and " " not in value:
+                return False
         return True
     if rule.id in ("env-get-default", "env-or-default"):
         lowered = value.lower()
@@ -669,7 +683,7 @@ def scan_line(
             if suppressed is not None and is_published_example(rule, value):
                 suppressed.setdefault(hashlib.sha256(value.encode("utf-8", "replace")).hexdigest()[:12], rule.id)
                 continue
-            if not _rule_extra_check(rule, value, path):
+            if not _rule_extra_check(rule, value, path, line):
                 continue
 
             ent = shannon_entropy(value)

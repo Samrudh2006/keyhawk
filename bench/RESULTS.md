@@ -92,6 +92,16 @@ files/s), and it first cost 3.5 percent: the per-line quote count ran over every
 JSON and minified bundles that hold no triple quote at all. Skipping the count for a file that
 contains no triple quote brought it back. Recorded in `bench/results/perf-2026-12-29.json`.
 
+The predicate that followed it - a field named `key` holding an HTTP header name or a dataset path
+is a name, not a credential - was measured against the engine without it, back to back on two trees
+because two later full-corpus runs on the same host were markedly slower with no code change
+between them. requests and django together, 7,165 files and 49,752,859 bytes: 196.2 files/s with
+the predicate and 196.0 files/s without, which is the same number twice. The two files are
+`bench/results/perf-2026-12-29-ab-key-predicate.json` and
+`bench/results/perf-2026-12-29-ab-baseline.json`. The throughput figure above belongs to the run
+that produced it, and a shared host makes any single full-corpus run a weaker claim than a pair
+run back to back.
+
 ### The scan-line loop, measured and not improved (2026-12-28)
 
 The profile's hotspot is `scan_line`: 38.33 of 44.46 seconds under the profiler on the

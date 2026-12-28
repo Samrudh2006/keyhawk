@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
 import sys
 import time
 
@@ -57,7 +58,21 @@ def scan_repo(root: str, rules: set, skip_dirs: set, max_files: int, budget_s: f
             findings.append({"path": rel, "line": finding.line, "rule": finding.rule_id,
                              "confidence": round(finding.confidence, 2)})
     return {"files": files, "skipped_dependency_files": skipped, "truncated": truncated,
-            "findings": findings}
+            "commit": _head(root), "findings": findings}
+
+
+def _head(root: str):
+    """The commit the tree is at, so a figure can be attributed to a HEAD and re-measured.
+
+    Without it the report said how many files and findings each repository had and never
+    which version of the repository it read, so the next run could not be compared to this one.
+    """
+    try:
+        out = subprocess.run(["git", "-C", root, "rev-parse", "HEAD"],
+                             capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return out.stdout.strip() or None
 
 
 def _write(out: str, repos: dict, rules: set, args, final: bool) -> None:
@@ -69,6 +84,7 @@ def _write(out: str, repos: dict, rules: set, args, final: bool) -> None:
         "tool": "keyhawk",
         "measurement": "own-repositories",
         "complete": final,
+        "measured_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "rules": sorted(rules) or ["every rule"],
         "limits": {
             "max_files_per_repo": args.max_files_per_repo,

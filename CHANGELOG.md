@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- A field literally named `key` is a name, not a credential. `vercel.json` carries
+  `{"key": "X-Content-Type-Options"}` in its headers block and an eval manifest carries
+  `{"key": "kafka.apache.org/users/2024-05"}`; `generic-secret-assignment` reported both. On his
+  own 31 repositories that rule made 110 findings and 98 of them were this shape. It now stays
+  quiet when the field is bare `key` and the value is an HTTP header name or a path, while a
+  credential under `api_key`, `secret_key` or under `key` itself (an AWS key id, for one) still
+  reports. Ten-repository corpus unchanged at 6 findings, all six real; secret-known corpus 6 of 6;
+  his own repositories 145 findings before this, 47 after. Measured back to back against the engine
+  without the predicate: 196.2 files/s against 196.0 on requests and django, so it costs nothing.
 - A file is judged by what it holds, not by its name, and a tree scan runs the same scanner a paste
   does. Two findings left the ten-repository corpus and neither was relabelled: `encode/httpx`
   `tests/fixtures/.netrc` is a client library's own parser fixture (`machine netrcexample.org`,

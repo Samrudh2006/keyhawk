@@ -1,0 +1,563 @@
+{
+ "complete": true,
+ "limits": {
+  "budget_seconds_per_repo": 40.0,
+  "max_files_per_repo": 300,
+  "note": "A repository is sampled when the cap or the budget bites; truncated says so. Dependency trees are skipped by name, so a finding inside one is not counted.",
+  "skipped_directories": [
+   ".next",
+   ".venv",
+   "build",
+   "coverage",
+   "dist",
+   "node_modules",
+   "site-packages",
+   "vendor",
+   "venv"
+  ]
+ },
+ "measured_at": "2026-12-28T20:51:36Z",
+ "measurement": "own-repositories",
+ "repos": {
+  "Annavaram-website": {
+   "commit": "c7f143a18cb1dcae87ff527cd0526f816c2f7371",
+   "files": 127,
+   "findings": [
+    {
+     "confidence": 0.55,
+     "line": 11,
+     "path": "src/lib/supabase.ts",
+     "rule": "default-credential-constant"
+    }
+   ],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "AyuSwar-Mobile": {
+   "commit": "cae7887dc8ab0c540847ec2a5d3f5581232dfad5",
+   "files": 300,
+   "findings": [
+    {
+     "confidence": 0.45,
+     "line": 162,
+     "path": "src/views/UnifiedAuthView.jsx",
+     "rule": "generic-secret-assignment"
+    },
+    {
+     "confidence": 0.6,
+     "line": 163,
+     "path": "src/views/UnifiedAuthView.jsx",
+     "rule": "credential-named-key"
+    },
+    {
+     "confidence": 0.45,
+     "line": 174,
+     "path": "src/views/UnifiedAuthView.jsx",
+     "rule": "generic-secret-assignment"
+    },
+    {
+     "confidence": 0.6,
+     "line": 175,
+     "path": "src/views/UnifiedAuthView.jsx",
+     "rule": "credential-named-key"
+    },
+    {
+     "confidence": 0.8,
+     "line": 37,
+     "path": "src/mobile/keystoreNative.js",
+     "rule": "airtable-key"
+    },
+    {
+     "confidence": 0.8,
+     "line": 82,
+     "path": "src/mobile/keystoreNative.js",
+     "rule": "airtable-key"
+    },
+    {
+     "confidence": 0.8,
+     "line": 191,
+     "path": "src/services/secureOfflineStorage.js",
+     "rule": "airtable-key"
+    }
+   ],
+   "skipped_dependency_files": 0,
+   "truncated": true
+  },
+  "Ayuswar-Ai": {
+   "commit": "b9810c574057b93e3316d56a4b6f425622a1e350",
+   "files": 264,
+   "findings": [
+    {
+     "confidence": 0.45,
+     "line": 152,
+     "path": "src/views/UnifiedAuthView.jsx",
+     "rule": "generic-secret-assignment"
+    },
+    {
+     "confidence": 0.6,
+     "line": 153,
+     "path": "src/views/UnifiedAuthView.jsx",
+     "rule": "credential-named-key"
+    },
+    {
+     "confidence": 0.45,
+     "line": 164,
+     "path": "src/views/UnifiedAuthView.jsx",
+     "rule": "generic-secret-assignment"
+    },
+    {
+     "confidence": 0.6,
+     "line": 165,
+     "path": "src/views/UnifiedAuthView.jsx",
+     "rule": "credential-named-key"
+    }
+   ],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "Brahma": {
+   "commit": "70a2a8f7e53a84bbb1241936edc6642411cfd220",
+   "files": 300,
+   "findings": [
+    {
+     "confidence": 0.6,
+     "line": 34,
+     "path": "src/components/RemoteGatewayView.jsx",
+     "rule": "credential-named-key"
+    }
+   ],
+   "skipped_dependency_files": 0,
+   "truncated": true
+  },
+  "Farm_Intellect": {
+   "commit": "a6c396d0d7615734eebfd0fb77e945e81f09ac08",
+   "files": 300,
+   "findings": [
+    {
+     "confidence": 0.6,
+     "line": 11,
+     "path": ".env.example",
+     "rule": "generic-jwt"
+    },
+    {
+     "confidence": 0.6,
+     "line": 13,
+     "path": ".env.example",
+     "rule": "generic-jwt"
+    }
+   ],
+   "skipped_dependency_files": 0,
+   "truncated": true
+  },
+  "MY_LINUX_JOURNEY": {
+   "commit": "143747dad2089a2250a215b9a1d28619f20b1fa9",
+   "files": 64,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "PhishScope": {
+   "commit": "edfbde46a47ddfe731c201aba70b6e924ac7898f",
+   "files": 300,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": true
+  },
+  "Samrudh2006": {
+   "commit": "f0cee9393a3b13fc08f689de15f67115dfc1ab08",
+   "files": 3,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "Samrudh2006.github.io": {
+   "commit": "282dcc12427cdc3c8a25d47f72a56c3ccdd381ae",
+   "files": 3,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "anveshana": {
+   "commit": "d1b6ae586332b3e4d7c6cf0c3a65d5876227362d",
+   "files": 128,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "beaconhunter": {
+   "commit": "c735858b24d85aa804fb1bc93a5f68fecf64c5f1",
+   "files": 300,
+   "findings": [
+    {
+     "confidence": 0.6,
+     "line": 10,
+     "path": "data/external.json",
+     "rule": "credential-named-key"
+    },
+    {
+     "confidence": 0.6,
+     "line": 52,
+     "path": "data/external.json",
+     "rule": "credential-named-key"
+    }
+   ],
+   "skipped_dependency_files": 0,
+   "truncated": true
+  },
+  "chainfish": {
+   "commit": "0e12bcc63e973b4a457e3fa257a358f31cf3909e",
+   "files": 108,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "dangle": {
+   "commit": "1f78d60a0871139663f993d5dba8c0dec6435749",
+   "files": 232,
+   "findings": [
+    {
+     "confidence": 0.42,
+     "line": 5,
+     "path": "bench/data/nuclei-tags-positive.jsonl",
+     "rule": "query-string-credential"
+    }
+   ],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "dastavej": {
+   "commit": "007e0ea606921a1d90e7892816150c58306d575a",
+   "files": 117,
+   "findings": [
+    {
+     "confidence": 0.85,
+     "line": 0,
+     "path": "bench/web-case-signed.key",
+     "rule": "private-key-file"
+    },
+    {
+     "confidence": 0.49,
+     "line": 7,
+     "path": "bench/ed25519-vectors.json",
+     "rule": "generic-secret-assignment"
+    },
+    {
+     "confidence": 0.45,
+     "line": 15,
+     "path": "bench/ed25519-vectors.json",
+     "rule": "generic-secret-assignment"
+    },
+    {
+     "confidence": 0.49,
+     "line": 23,
+     "path": "bench/ed25519-vectors.json",
+     "rule": "generic-secret-assignment"
+    },
+    {
+     "confidence": 0.45,
+     "line": 31,
+     "path": "bench/ed25519-vectors.json",
+     "rule": "generic-secret-assignment"
+    }
+   ],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "drishti": {
+   "commit": "16c0353a0064f4b6ac2af981e865b9766007f003",
+   "files": 300,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": true
+  },
+  "ioctrace": {
+   "commit": "34f48877cba91d3db6eb1b51a83623442aae5908",
+   "files": 300,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": true
+  },
+  "kapala": {
+   "commit": "f094d55397bc0e3d8de94e28cf78e03c2ab9e03f",
+   "files": 51,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "kavacham": {
+   "commit": "b8c7669e5a42659f507eb3192059310e647dc709",
+   "files": 39,
+   "findings": [
+    {
+     "confidence": 0.85,
+     "line": 0,
+     "path": "fixtures/sha1.key",
+     "rule": "private-key-file"
+    },
+    {
+     "confidence": 0.85,
+     "line": 0,
+     "path": "fixtures/valid.key",
+     "rule": "private-key-file"
+    },
+    {
+     "confidence": 0.85,
+     "line": 0,
+     "path": "fixtures/expiring.key",
+     "rule": "private-key-file"
+    },
+    {
+     "confidence": 0.85,
+     "line": 0,
+     "path": "fixtures/expired.key",
+     "rule": "private-key-file"
+    },
+    {
+     "confidence": 0.85,
+     "line": 0,
+     "path": "fixtures/ca.key",
+     "rule": "private-key-file"
+    },
+    {
+     "confidence": 0.85,
+     "line": 0,
+     "path": "fixtures/weakkey.key",
+     "rule": "private-key-file"
+    }
+   ],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "keyhawk": {
+   "commit": "f72efeb292fb901a2fc51955cb4fa8c77c895ef4",
+   "files": 102,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "loghawk": {
+   "commit": "0f627ab2391b4e74de85fee5b60c95cc954fc532",
+   "files": 267,
+   "findings": [
+    {
+     "confidence": 0.49,
+     "line": 18,
+     "path": "rules/request-profile.json",
+     "rule": "generic-secret-assignment"
+    },
+    {
+     "confidence": 0.49,
+     "line": 21,
+     "path": "rules/request-profile.json",
+     "rule": "generic-secret-assignment"
+    },
+    {
+     "confidence": 0.72,
+     "line": 101,
+     "path": "samples/http-capture-sample.txt",
+     "rule": "query-string-credential"
+    },
+    {
+     "confidence": 0.72,
+     "line": 128,
+     "path": "samples/http-capture-sample.txt",
+     "rule": "query-string-credential"
+    },
+    {
+     "confidence": 0.72,
+     "line": 927,
+     "path": "samples/http-capture-sample.txt",
+     "rule": "query-string-credential"
+    },
+    {
+     "confidence": 0.72,
+     "line": 954,
+     "path": "samples/http-capture-sample.txt",
+     "rule": "query-string-credential"
+    },
+    {
+     "confidence": 0.72,
+     "line": 1311,
+     "path": "samples/http-capture-sample.txt",
+     "rule": "query-string-credential"
+    },
+    {
+     "confidence": 0.72,
+     "line": 1338,
+     "path": "samples/http-capture-sample.txt",
+     "rule": "query-string-credential"
+    },
+    {
+     "confidence": 0.58,
+     "line": 149,
+     "path": "tests/fixtures/rule_samples.json",
+     "rule": "query-string-credential"
+    }
+   ],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "orchids-curecoders": {
+   "commit": "1a9f1695853f8f128eb3d79bbe11cabff05fe885",
+   "files": 193,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "overmatch": {
+   "commit": "5bee241331105787bbeb51f8896ef5142b22eeda",
+   "files": 125,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "pramana": {
+   "commit": "359024ed1c9a7332d9d29ff805e6e46a718fd3bf",
+   "files": 37,
+   "findings": [
+    {
+     "confidence": 0.93,
+     "line": 191,
+     "path": "tests/test_pramana.py",
+     "rule": "aws-access-key-id"
+    }
+   ],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "sakshi": {
+   "commit": "8a0331954da140d32436a6a1875057c37ab2dcaf",
+   "files": 93,
+   "findings": [
+    {
+     "confidence": 0.6,
+     "line": 9,
+     "path": "bench/captures.json",
+     "rule": "credential-named-key"
+    },
+    {
+     "confidence": 0.6,
+     "line": 17,
+     "path": "bench/captures.json",
+     "rule": "credential-named-key"
+    },
+    {
+     "confidence": 0.6,
+     "line": 25,
+     "path": "bench/captures.json",
+     "rule": "credential-named-key"
+    }
+   ],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "scoop-drishti": {
+   "commit": "43021bfd47e38af8a4e0239989423a1732495bb1",
+   "files": 3,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "shruti": {
+   "commit": "ebdf957b2e8e5d25e2417d40d49a0d445508e909",
+   "files": 95,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "soc-suite": {
+   "commit": "1c712c6e80ad62aff890c61d31a778cfeefde8ac",
+   "files": 97,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "uptime-monitor": {
+   "commit": "eb076e6d1432188c257d3dfb6781109d2edefa59",
+   "files": 7,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "uptime-worker": {
+   "commit": "18721761ef1fef70835f67201777ffb014d187f5",
+   "files": 4,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "vajra": {
+   "commit": "c5d08472416142effeb68e72e7b71cd84f3a47c3",
+   "files": 133,
+   "findings": [
+    {
+     "confidence": 0.64,
+     "line": 268,
+     "path": "bench/egress_bench.py",
+     "rule": "credential-named-key"
+    },
+    {
+     "confidence": 0.45,
+     "line": 48,
+     "path": "scripts/check_console_input.py",
+     "rule": "generic-secret-assignment"
+    },
+    {
+     "confidence": 0.45,
+     "line": 166,
+     "path": "scripts/verify_live_console.py",
+     "rule": "generic-secret-assignment"
+    },
+    {
+     "confidence": 0.61,
+     "line": 98,
+     "path": "tests/test_egress_proxy.py",
+     "rule": "query-string-credential"
+    },
+    {
+     "confidence": 0.61,
+     "line": 104,
+     "path": "tests/test_egress_proxy.py",
+     "rule": "query-string-credential"
+    }
+   ],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  },
+  "website-audit-extension": {
+   "commit": "bdc48431f960586fb194ff8562f4235f9f3b3b5c",
+   "files": 57,
+   "findings": [],
+   "skipped_dependency_files": 0,
+   "truncated": false
+  }
+ },
+ "rules": [
+  "every rule"
+ ],
+ "tool": "keyhawk",
+ "totals": {
+  "by_rule": {
+   "airtable-key": 3,
+   "aws-access-key-id": 1,
+   "credential-named-key": 11,
+   "default-credential-constant": 1,
+   "generic-jwt": 2,
+   "generic-secret-assignment": 12,
+   "private-key-file": 7,
+   "query-string-credential": 10
+  },
+  "files": 4449,
+  "findings": 47,
+  "repos": 31,
+  "truncated_repos": [
+   "AyuSwar-Mobile",
+   "Brahma",
+   "Farm_Intellect",
+   "PhishScope",
+   "beaconhunter",
+   "drishti",
+   "ioctrace"
+  ]
+ }
+}

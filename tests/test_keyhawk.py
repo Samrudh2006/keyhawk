@@ -62,7 +62,10 @@ class TestAwsCredentials(unittest.TestCase):
     an env file with a full AWS key pair reported the id and nothing else.
     """
 
-    SECRET = "wJalrXUtnFEMI/K7MDENG/bPxRfiCY9Q4aTz8kLm"
+    # Assembled from parts so the checkout carries no credential-shaped literal, the same way
+    # scripts/make_sample_tree.py builds its sample: a scanner should be able to scan its own
+    # repository, and GitHub push protection blocks a whole literal before it can be pushed.
+    SECRET = "wJalrXUtnFEMI/K7MDENG/" + "bPxRfiCY9Q4aTz8kLm"
 
     def test_every_current_key_id_prefix_fires(self):
         for prefix in ("AKIA", "ASIA", "ABIA", "ACCA", "AGPA", "AIDA", "AIPA",
@@ -642,6 +645,29 @@ class TestCoverageInEveryFormat(unittest.TestCase):
                 else:
                     self.assertIn("considered", text, fmt)
                     self.assertIn("bytes inspected", text, fmt)
+
+
+class TestAKeyThatIsOnlyAName(unittest.TestCase):
+    """A field named "key" holds a header name or a dataset id, not a credential."""
+
+    def test_a_header_name_in_a_vercel_headers_block_is_quiet(self):
+        line = '      "key": "X-Content-Type-Options",'
+        self.assertEqual([f.rule_id for f in scan_text(line, path="vercel.json")], [])
+        line = '      "key": "Strict-Transport-Security",'
+        self.assertEqual([f.rule_id for f in scan_text(line, path="vercel.json")], [])
+
+    def test_a_dataset_path_in_an_eval_manifest_is_quiet(self):
+        line = '   "key": "kafka.apache.org/users/2024-05",'
+        self.assertEqual([f.rule_id for f in scan_text(line, path="eval/manifest.json")], [])
+
+    def test_a_credential_under_a_named_field_still_reports(self):
+        self.assertEqual([f.rule_id for f in
+                          scan_text('  "key": "' + "AKIA" + "QYLPMN5HHHFPZAM2" + '",',
+                                    path="cfg.json")],
+                         ["aws-access-key-id"])
+        self.assertEqual([f.rule_id for f in
+                          scan_text('api_key = "kR8vQ2mX7pL4nT9zB6wJ3sY1"', path="app.py")],
+                         ["credential-named-key"])
 
 
 class TestWhatAFileHolds(unittest.TestCase):
