@@ -39,6 +39,14 @@ tiangolo/fastapi: two UUID-shaped literals in `tests/test_request_params/test_fi
 (a test of how a query parameter is parsed) and a query-string value in
 `tests/test_telemetry/test_http.py` (a test asserting a URL is forwarded).
 
+**The same run, per rule**: eight of the 86 rules fired on this corpus and the other 78 did
+not. `private-key-file` produced 9 findings (8 real, 1 not a secret), `query-string-credential`
+3 (none real), and `env-file`, `private-key-block`, `env-credential-assignment`,
+`generic-secret-assignment`, `netrc-file` and `generic-password-in-url` one each. The table on
+the page is generated from this file and `bench/labels.json` by `scripts/render_rule_table.py`,
+which fails when the page and the run disagree. A rule that never fired has no rate here
+rather than a perfect one.
+
 **No finding on this corpus is a false positive.** The false positive this corpus produced once,
 `django/db/models/base.py:1601` (`errors.setdefault(key, [])`, a finding on the variable name),
 is gone rather than re-judged: the env-style rule stopped matching lower-case names, so the

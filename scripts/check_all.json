@@ -1,5 +1,5 @@
 {
- "guard_floor": 19,
+ "guard_floor": 20,
  "note": "self_test_floor: the number of broken figures the self-test proves today; guard_floor: the number of guards that must run, kept equal to the number that runs so deleting one is a red build rather than a quiet slide to the floor. Raising either is welcome, lowering either is a red build.",
  "self_test_floor": 5
 }

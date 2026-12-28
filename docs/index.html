@@ -342,6 +342,22 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
 <tr><td class="fp">httpx/_urls.py</td><td class="ln">34</td><td><span class="sev">high</span></td><td class="jd"><b>not a secret</b></td></tr>
 </tbody></table></div>
 <!-- findings-table:end -->
+  <h3 class="sys-h3" style="margin-top:var(--sp-4)">The same run, per rule</h3>
+  <p class="note">Which rules produced those findings, and how each one's findings were judged. This is the
+  per-rule account the tool publishes, and it is generated from the committed run rather than typed.</p>
+<!-- rule-table:begin -->
+<div class="invscroll" style="overflow-x:auto"><table class="bench inv"><thead><tr><th>rule</th><th>findings</th><th>real</th><th>not a secret</th><th>false positive</th></tr></thead><tbody>
+<tr><td class="fp">private-key-file</td><td class="ln">9</td><td class="ln">8</td><td class="ln">1</td><td class="ln">0</td></tr>
+<tr><td class="fp">env-file</td><td class="ln">1</td><td class="ln">1</td><td class="ln">0</td><td class="ln">0</td></tr>
+<tr><td class="fp">private-key-block</td><td class="ln">1</td><td class="ln">1</td><td class="ln">0</td><td class="ln">0</td></tr>
+<tr><td class="fp">query-string-credential</td><td class="ln">3</td><td class="ln">0</td><td class="ln">3</td><td class="ln">0</td></tr>
+<tr><td class="fp">env-credential-assignment</td><td class="ln">1</td><td class="ln">0</td><td class="ln">1</td><td class="ln">0</td></tr>
+<tr><td class="fp">generic-password-in-url</td><td class="ln">1</td><td class="ln">0</td><td class="ln">1</td><td class="ln">0</td></tr>
+<tr><td class="fp">generic-secret-assignment</td><td class="ln">1</td><td class="ln">0</td><td class="ln">1</td><td class="ln">0</td></tr>
+<tr><td class="fp">netrc-file</td><td class="ln">1</td><td class="ln">0</td><td class="ln">1</td><td class="ln">0</td></tr>
+</tbody></table></div>
+<p class="note">8 of the 86 rules fired on this corpus and the other 78 did not, so this table states a rate only where there is a finding to rate. A rule that never fired on ten repositories has no error rate here - not a perfect one.</p>
+<!-- rule-table:end -->
   <p class="note">Precision is half of it. Recall is measured on a second corpus, chosen the other way round:
   each entry is a repository that a source independent of keyhawk - a CVE, a disclosure write-up, a bug bounty
   report - named as having carried a committed credential, pinned to the commit that carries it
