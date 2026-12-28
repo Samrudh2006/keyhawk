@@ -415,6 +415,188 @@ def _rule_extra_check(rule: Rule, value: str, path: str = "") -> bool:
     return True
 
 
+_CLASS_ESCAPES = set("dwsbBAZ0123456789nrtfvu")
+
+
+def _class_chars(body: str):
+    """The characters a character class can match, or None when it is too wide to use."""
+    out = set()
+    index = 0
+    while index < len(body):
+        char = body[index]
+        if char == "\\":
+            nxt = body[index + 1] if index + 1 < len(body) else ""
+            if nxt in _CLASS_ESCAPES:
+                return None
+            out.add(nxt)
+            index += 2
+            continue
+        if index + 2 < len(body) and body[index + 1] == "-" and body[index + 2] != "]":
+            start, end = char, body[index + 2]
+            if ord(end) - ord(start) > 8:
+                return None
+            out.update(chr(code) for code in range(ord(start), ord(end) + 1))
+            index += 3
+            continue
+        out.add(char)
+        index += 1
+    return out
+
+
+def _atom_first(src: str, index: int, ignore_case: bool, limit: int = 24):
+    """(characters the next atom can start with, index after it), or (None, index)."""
+    if index >= len(src):
+        return None, index
+    char = src[index]
+    if char == "[":
+        end = index + 1
+        while end < len(src) and src[end] != "]":
+            end += 2 if src[end] == "\\" else 1
+        body = src[index + 1:end]
+        if body.startswith("^"):
+            return None, end + 1
+        chars = _class_chars(body)
+        if not chars or len(chars) > limit:
+            return None, end + 1
+        if ignore_case:
+            chars.update({c.lower() for c in chars})
+            chars.update({c.upper() for c in chars})
+        return chars, end + 1
+    if char == "(":
+        depth = 0
+        cursor = index
+        branches = []
+        current_start = None
+        while cursor < len(src):
+            if src[cursor] == "\\":
+                cursor += 2
+                continue
+            if src[cursor] == "[":
+                cursor += 1
+                while cursor < len(src) and src[cursor] != "]":
+                    cursor += 2 if src[cursor] == "\\" else 1
+                cursor += 1
+                continue
+            if src[cursor] == "(":
+                depth += 1
+                if depth == 1:
+                    current_start = cursor + 1
+                    if src.startswith("(?:", cursor):
+                        current_start = cursor + 3
+                    elif src.startswith("(?P<", cursor):
+                        current_start = src.index(">", cursor) + 1
+                    elif src.startswith("(?", cursor) and cursor + 2 < len(src) and src[cursor + 2] in "imsx":
+                        current_start = src.index(":", cursor) + 1
+                        if "i" in src[cursor + 1:src.index(":", cursor)]:
+                            ignore_case = True
+                cursor += 1
+                continue
+            if src[cursor] == ")":
+                depth -= 1
+                if depth == 0:
+                    branches.append((current_start, cursor))
+                    break
+                cursor += 1
+                continue
+            if src[cursor] == "|" and depth == 1:
+                branches.append((current_start, cursor))
+                current_start = cursor + 1
+            cursor += 1
+        if depth != 0:
+            return None, index
+        chars = set()
+        for start, stop in branches:
+            sub, _ = _atom_first(src, start, ignore_case, limit)
+            if sub is None:
+                return None, cursor + 1
+            chars.update(sub)
+            if len(chars) > limit:
+                return None, cursor + 1
+        return chars, cursor + 1
+    if char == "\\":
+        nxt = src[index + 1] if index + 1 < len(src) else ""
+        if nxt in _CLASS_ESCAPES:
+            return None, index + 2
+        chars = {nxt}
+        if ignore_case:
+            chars.update({nxt.lower(), nxt.upper()})
+        return chars, index + 2
+    if char in "^$.*+?{}|)":
+        return None, index
+    chars = {char}
+    if ignore_case:
+        chars.update({char.lower(), char.upper()})
+    return chars, index + 1
+
+
+def _first_chars(pattern):
+    """The characters a match of this pattern must start with, or None when unbounded.
+
+    The rule loop is the whole cost of a scan, so a rule is skipped before its pattern is
+    called when the line does not contain a character the match has to begin with. Only
+    the pattern's first atom is read, and anything that cannot be read with certainty -
+    a negated class, a class escape like \\d, a dot, a backreference - returns None and
+    the rule always runs. A gate that is wrong drops a finding, which is the one trade
+    this scanner does not make.
+    """
+    src = pattern.pattern
+    ignore_case = bool(pattern.flags & re.IGNORECASE)
+    index = 0
+    while index < len(src):
+        if src[index] == "^":
+            index += 1
+            continue
+        if src.startswith("\\b", index) or src.startswith("\\B", index) or src.startswith("\\A", index):
+            index += 2
+            continue
+        if src.startswith("(?i)", index):
+            ignore_case = True
+            index += 4
+            continue
+        if src.startswith("(?m)", index) or src.startswith("(?s)", index) or src.startswith("(?u)", index):
+            index += 4
+            continue
+        break
+    chars, _ = _atom_first(src, index, ignore_case)
+    if not chars or len(chars) > 24:
+        return None
+    return frozenset(chars)
+
+
+_RULE_FIRST = [(rule, _first_chars(rule.pattern)) for rule in RULES]
+
+# Rules indexed by the characters their match can start with. Gating inside the loop is
+# not enough: the loop iteration itself is the cost, so a line collects the rules whose
+# first character it contains and runs only those. A rule whose pattern could not be read
+# with certainty is always a candidate.
+_BY_FIRST: Dict[str, List[int]] = {}
+_ALWAYS: List[int] = []
+for _index, (_rule, _first) in enumerate(_RULE_FIRST):
+    if _first is None:
+        _ALWAYS.append(_index)
+    else:
+        for _char in _first:
+            _BY_FIRST.setdefault(_char, []).append(_index)
+
+
+def _candidates(line: str) -> List[int]:
+    """The rules that can match this line, in rule order."""
+    if not _BY_FIRST:
+        return list(range(len(RULES)))
+    indexes = list(_ALWAYS)
+    seen = set(indexes)
+    for char in line:
+        bucket = _BY_FIRST.get(char)
+        if bucket is None:
+            continue
+        for index in bucket:
+            if index not in seen:
+                seen.add(index)
+                indexes.append(index)
+    indexes.sort()
+    return indexes
+
+
 def scan_line(
     line: str,
     path: str,
@@ -435,7 +617,8 @@ def scan_line(
     found: List[Finding] = []
     taken: List[Tuple[int, int]] = []  # spans already attributed to a stronger rule
 
-    for rule in RULES:
+    for index in _candidates(line):
+        rule = RULES[index]
         for match in rule.pattern.finditer(line):
             try:
                 value = match.group(rule.secret_group)

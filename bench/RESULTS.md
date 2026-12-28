@@ -51,7 +51,9 @@ Python 3.10.12. The measurement is `bench/results/perf-2026-12-28.json`, written
 `bench/run_perf.py`, and every rate in it is recomputed from its own rows by
 `scripts/check_perf_result.py`. The rate belongs to that machine: a rate without its hardware is
 a claim about every computer. It is here so a speed change can be told from a no-op, which it
-could not before this file existed.
+could not before this file existed. After the candidate index below landed, the same corpus took
+73.58 seconds, 171.1 files/s and 1.42 MiB/s: 22.5 percent less wall time with every finding
+identical, recorded in `bench/results/perf-2026-12-28-after-candidate-index.json`.
 
 ### The scan-line loop, measured and not improved (2026-12-28)
 
