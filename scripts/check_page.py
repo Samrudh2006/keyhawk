@@ -519,6 +519,23 @@ def main(argv: list[str] | None = None) -> int:
     for path in (RESULTS, COVERAGE, COVERAGE_PUBLIC, REMOVAL, os.path.join(ROOT, "bench", "labels.json")):
         with open(path) as fh:
             numbers_in(json.load(fh), values)
+    # The page states the four-tool comparison, and a comparison is counts over hits, which the
+    # file records as paths and lines rather than as figures. They are counted here by the same
+    # function that generates the section, so the page and bench/RESULTS.md cannot disagree.
+    import importlib.util as _ilu
+    _spec = _ilu.spec_from_file_location("render_comparison_table",
+                                         os.path.join(ROOT, "scripts", "render_comparison_table.py"))
+    comparison_render = _ilu.module_from_spec(_spec)
+    _spec.loader.exec_module(comparison_render)
+    with open(comparison_render.RESULTS, encoding="utf-8") as fh:
+        comparison_run = json.load(fh)
+    with open(os.path.join(ROOT, "bench", "labels.json"), encoding="utf-8") as fh:
+        comparison_labels = json.load(fh)["labels"]
+    counted = comparison_render.measure(comparison_run, comparison_labels)
+    values.extend([counted["files_all"], counted["files_finished"], counted["repos_all"],
+                   counted["repos_finished"], counted["known_real"]])
+    for row in counted["rows"]:
+        values.extend([row["findings"], row["files"], row["real"], row["of"], row["noise"]])
     values.extend([len(RULES), len(FILE_RULES), len(RULES) + len(FILE_RULES)])
     # The page's breakdown (ten real, eight not secrets) is a claim about the run file's own
     # judgements, so those counts are figures a committed file produces.
