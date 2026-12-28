@@ -96,6 +96,20 @@ def main(argv=None) -> int:
          "the console builds its verdict strip the same way for a machine-readable format, "
          "where there is no summary line to count")
 
+    # 2d. The report can be copied out, and the copy is the engine's text rather than the
+    #    coloured DOM: innerText of that markup collapses the line breaks the report is made
+    #    of, and a JSON report copied that way is not JSON.
+    want('id="copy"' in page and 'type="button"' in page,
+         "the console has no copy control, so a visitor cannot keep the report")
+    want(re.search(r'<button id="copy"[^>]*disabled', page) is not None,
+         "the copy control ships enabled, so it would copy nothing before a scan")
+    want("navigator.clipboard.writeText(lastReport)" in page,
+         "the copy control does not copy the report the engine printed")
+    want(re.search(r'lastReport = text;', page) is not None,
+         "the console does not keep the engine's own report text to copy")
+    want(re.search(r'lastReport = "";\s*\n\s*copyBtn.disabled = true;', page) is not None,
+         "a new scan does not clear the previous report, so the copy control would hand back a stale one")
+
     # 3. Nothing is printed before a scan: the result containers ship empty.
     out_tag = re.search(r'<pre id="out">(.*?)</pre>', page, re.S)
     want(out_tag is not None and "waiting for the engine" in out_tag.group(1).lower(),

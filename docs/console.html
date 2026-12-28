@@ -30,6 +30,8 @@ input[type=text],select,button{font-family:var(--mono);font-size:14px;padding:9p
 input[type=text]{padding:5px 8px;font-size:13px;width:170px}
 button{cursor:pointer}
 button.primary{background:var(--ink);border-color:var(--ink);color:#fffdf8;font-weight:600}
+.bar button{font-size:12px;padding:3px 9px;margin-left:10px;background:transparent;border:1px solid rgba(232,228,218,.35);color:rgba(232,228,218,.85);border-radius:3px}
+.bar button:disabled{opacity:.4;cursor:default}
 button:disabled{opacity:.45;cursor:default}
 input[type=file]{font-family:var(--mono);font-size:12.5px;max-width:100%}
 .hint{font-family:var(--mono);font-size:12px;color:var(--muted)}
@@ -91,7 +93,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 40px;font-family:var(--mo
 </div>
 
 <div class="verdict" id="verdict"></div>
-<div class="term"><div class="bar"><span id="cmd">keyhawk scan &lt;your input&gt;</span><span style="margin-left:auto" id="timing"></span></div><pre id="out">waiting for the engine...</pre></div>
+<div class="term"><div class="bar"><span id="cmd">keyhawk scan &lt;your input&gt;</span><span style="margin-left:auto" id="timing"></span><button id="copy" type="button" disabled aria-label="copy the report as plain text">copy the report</button></div><pre id="out">waiting for the engine...</pre></div>
 
 <div class="limits"><h3>What this page cannot do</h3><ul>
 <li>It scans the files you give it, in the tab. A whole repository with history is command-line work: <code>keyhawk scan . --git</code>.</li>
@@ -111,6 +113,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 40px;font-family:var(--mo
   var statusEl = document.getElementById("status"), out = document.getElementById("out");
   var runBtn = document.getElementById("run"), sel = document.getElementById("sample");
   var formatEl = document.getElementById("format");
+  var copyBtn = document.getElementById("copy"), lastReport = "";
   var nameEl = document.getElementById("name"), pasteEl = document.getElementById("paste");
   var fileEl = document.getElementById("files"), giveEl = document.getElementById("give");
   var verdictEl = document.getElementById("verdict"), cmdEl = document.getElementById("cmd"), timing = document.getElementById("timing");
@@ -213,6 +216,29 @@ footer{border-top:1px solid var(--line);padding:16px 0 40px;font-family:var(--mo
     verdictEl.className = "verdict on";
   }
 
+  copyBtn.addEventListener("click", async function(){
+    if (!lastReport) return;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(lastReport);
+      } else {
+        var area = document.createElement("textarea");
+        area.value = lastReport;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand("copy");
+        document.body.removeChild(area);
+      }
+      copyBtn.textContent = "copied";
+      setTimeout(function () { copyBtn.textContent = "copy the report"; }, 1500);
+    } catch (err) {
+      copyBtn.textContent = "the browser refused the clipboard";
+    }
+  });
+
   runBtn.addEventListener("click", async function(){
     if (!pyodide) return;
     verdictEl.className = "verdict";
@@ -247,6 +273,8 @@ footer{border-top:1px solid var(--line);padding:16px 0 40px;font-family:var(--mo
     statusEl.textContent = "scanning " + (items.length === 1 ? items[0].name : items.length + " files") + "...";
     statusEl.className = "status";
     out.textContent = "";
+    lastReport = "";
+    copyBtn.disabled = true;
     var started = performance.now();
     setTimeout(function(){
       try {
@@ -262,6 +290,11 @@ footer{border-top:1px solid var(--line);padding:16px 0 40px;font-family:var(--mo
         ].join("\n"));
         timing.textContent = Math.round(performance.now() - started) + " ms in this tab";
         out.innerHTML = colour(text);
+        /* The copy button copies the report the engine printed, not the coloured DOM:
+           innerText of that markup loses the line breaks the report is made of. */
+        lastReport = text;
+        copyBtn.disabled = false;
+        copyBtn.textContent = "copy the report";
         var exitCode = (text.match(/exit (\d+)\s*$/) || [])[1] || "?";
         var summaryLine = (text.split("\n").filter(function (l) { return /findings? in \d+ files?/.test(l); }).pop()) || "";
         if (fmt && fmt !== "table") {
