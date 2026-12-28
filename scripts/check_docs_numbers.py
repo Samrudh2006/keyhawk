@@ -101,6 +101,11 @@ CLAIM_DIGITS = re.compile(r"(?<![\w.-])(\d[\d,]*(?:\.\d+)?%?)\s+(?:\w+\s+){0,2}?
 CLAIM_WORDS = re.compile(r"\b(" + "|".join(sorted(check_page.word_numbers(), key=len, reverse=True)) + r")\s+(?:\w+\s+){0,2}?" + CLAIM_NOUNS + r"\b", re.I)
 
 
+def claims_per_rule_rates(text: str) -> bool:
+    """Does the document promise a published error rate for each rule?"""
+    return re.search(r"each with its own published error rate|per-rule (?:error|precision) rate", text, re.I) is not None
+
+
 DATED_SECTION_RE = re.compile(r"(?m)^#{1,3} .*\d{4}-\d{2}-\d{2}.*$")
 RESULT_PATH_RE = re.compile(r"bench/results/[\w.-]+\.json")
 
@@ -201,6 +206,17 @@ def main() -> int:
 
         checks += 1
         failures.extend(check_dated_sections(text, rel))
+
+        # A per-rule error rate is only published if the committed run records which rule
+        # fired, and this one records no rule id at all.
+        if claims_per_rule_rates(text):
+            with open(os.path.join(ROOT, "bench", "results", "public.json"), encoding="utf-8") as fh:
+                run = json.load(fh)
+            tagged = sum(1 for repo in run["repos"] for f in repo["findings"] if f.get("rule"))
+            checks += 1
+            if tagged == 0:
+                failures.append("%s claims a published error rate for each rule, and the committed run "
+                                "records a rule id on none of its findings" % rel)
 
         for i, (heading, body) in enumerate(sections(text)):
             if DATED_HEADING in heading or (exempt_from is not None and i >= exempt_from):

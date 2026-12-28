@@ -64,7 +64,7 @@ flowchart LR
 | Module | What it does | Where |
 | --- | --- | --- |
 | `sources.py` | decides what to read: a file, a tree, a diff | `keyhawk/sources.py` |
-| `rules.py` | the rules, each with its own published error rate | `keyhawk/rules.py` |
+| `rules.py` | the rules, each with a severity, a confidence floor and a note | `keyhawk/rules.py` |
 | `entropy.py` | the entropy check for keys no rule names | `keyhawk/entropy.py` |
 | `engine.py` | match, score, redact | `keyhawk/engine.py` |
 | `report.py` | the output, with secrets redacted by default | `keyhawk/report.py` |
