@@ -84,6 +84,14 @@ could not before this file existed. After the candidate index below landed, the 
 73.58 seconds, 171.1 files/s and 1.42 MiB/s: 22.5 percent less wall time with every finding
 identical, recorded in `bench/results/perf-2026-12-28-after-candidate-index.json`.
 
+**Throughput after the docstring pass, measured 2026-12-29**: 74.39 seconds for the same 12,590
+files (109,370,840 bytes), 169.3 files/s and 1.40 MiB/s, on the same machine, with the six
+findings the corpus now produces. The pass that reads a line inside a triple-quoted string as
+documentation costs 1.1 percent of the throughput the candidate index bought (171.1 to 169.3
+files/s), and it first cost 3.5 percent: the per-line quote count ran over every file, including
+JSON and minified bundles that hold no triple quote at all. Skipping the count for a file that
+contains no triple quote brought it back. Recorded in `bench/results/perf-2026-12-29.json`.
+
 ### The scan-line loop, measured and not improved (2026-12-28)
 
 The profile's hotspot is `scan_line`: 38.33 of 44.46 seconds under the profiler on the

@@ -12,7 +12,9 @@
   a second copy of the per-line loop, so the first version of this fix was quiet on a paste and loud
   on a real scan; `scan_tree` now calls `scan_text`, and a test asserts the two agree. Ten-repository
   corpus: 6 findings on 12,623 files, all six real, no false positive, precision 6 of 6. Secret-known
-  corpus: 6 of 6. 141 tests.
+  corpus: 6 of 6. 141 tests. The pass costs 1.1 percent of throughput (171.1 to 169.3 files/s on
+  the ten-repository corpus, 74.39 seconds) after it was changed to skip the per-line quote count
+  for a file that holds no triple quote; the first version cost 3.5 percent.
 - A credential default passed to an environment lookup is reported: `os.environ.get("JWT_SECRET",
   "<literal>")` and `process.env.API_KEY || "<literal>"`. CoPilot shipped its JWT signing secret
   exactly that way and keyhawk reported 57 findings on the tree without it, because a default inside

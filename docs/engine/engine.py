@@ -774,13 +774,17 @@ def scan_text(
     minified = is_minified(path, text)
     # A line inside a triple-quoted string is documentation of what the code does. The quote
     # markers toggle per line, which is enough for source files and does not need a parser.
+    # A file with no triple quote in it - JSON, a minified bundle, plain text, most of a corpus -
+    # skips the per-line count entirely, and that count is where this pass costs anything.
+    tracks_docs = '"""' in text or "'''" in text
     in_doc = False
     for i, line in enumerate(text.splitlines(), start=1):
         findings.extend(scan_line(line, path, i, min_confidence, use_entropy, suppressed,
                                   minified, in_doc))
-        quotes = line.count('"""') + line.count("'''")
-        if quotes % 2:
-            in_doc = not in_doc
+        if tracks_docs:
+            quotes = line.count('"""') + line.count("'''")
+            if quotes % 2:
+                in_doc = not in_doc
     return findings
 
 
