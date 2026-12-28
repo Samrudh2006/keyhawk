@@ -237,6 +237,19 @@ def main(argv=None) -> int:
     want('coverageEl.textContent = "";' in page,
          "the console does not clear the coverage line between runs")
 
+    # 8f. The console says which rules fired, in every format, and clears it between runs.
+    want("function rulesFromReport(" in page,
+         "the console does not say which rules fired, so the per-rule account it publishes for "
+         "the measured corpus has no counterpart in the run in front of the visitor")
+    for fmt_name in ("json", "sarif", "csv", "markdown"):
+        checks += 1
+        if ('fmt === "%s"' % fmt_name) not in page:
+            failures.append("the console cannot read the rules that fired out of a %s report" % fmt_name)
+    want("rulesEl.textContent = \"rules that fired: \"" in page,
+         "the console reads the rules that fired and does not show them")
+    want('rulesEl.textContent = "";' in page,
+         "the console does not clear the rules line between runs")
+
     # 9. The landing page describes what the console now does.
     checks += 1
     if index:

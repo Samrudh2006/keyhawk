@@ -94,6 +94,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 40px;font-family:var(--mo
 
 <div class="verdict" id="verdict"></div>
 <p class="hint" id="coverage" style="display:none;margin:6px 0 0"></p>
+<p class="hint" id="rules" style="display:none;margin:2px 0 0"></p>
 <div class="term"><div class="bar"><span id="cmd">keyhawk scan &lt;your input&gt;</span><span style="margin-left:auto" id="timing"></span><button id="copy" type="button" disabled aria-label="copy the report as plain text">copy the report</button></div><pre id="out">waiting for the engine...</pre></div>
 
 <div class="limits"><h3>What this page cannot do</h3><ul>
@@ -117,6 +118,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 40px;font-family:var(--mo
   var formatEl = document.getElementById("format");
   var copyBtn = document.getElementById("copy"), lastReport = "";
   var coverageEl = document.getElementById("coverage");
+  var rulesEl = document.getElementById("rules");
   var nameEl = document.getElementById("name"), pasteEl = document.getElementById("paste");
   var fileEl = document.getElementById("files"), giveEl = document.getElementById("give");
   var verdictEl = document.getElementById("verdict"), cmdEl = document.getElementById("cmd"), timing = document.getElementById("timing");
@@ -212,6 +214,47 @@ footer{border-top:1px solid var(--line);padding:16px 0 40px;font-family:var(--mo
   /* What the scan actually read, in the report's own words: the page's claim is that a clean
      scan and a scan that could not look do not print the same thing, and a visitor should be
      able to see that where they ran it, in whichever format they asked for. */
+  /* Which rules fired in this run, read from the report the visitor asked for. The tool
+     publishes a per-rule account on its measured corpus; this is the same question asked of
+     the file in front of them. */
+  function rulesFromReport(fmt, text) {
+    var ids = [];
+    try {
+      if (fmt === "json") {
+        ids = (JSON.parse(text).findings || []).map(function (f) { return f.rule_id; });
+      } else if (fmt === "sarif") {
+        var run = ((JSON.parse(text).runs || [])[0]) || {};
+        ids = (run.results || []).map(function (r) { return r.ruleId; });
+      } else if (fmt === "csv") {
+        var rows = text.split("\n").filter(function (line) {
+          var t = line.trim();
+          return t !== "" && t.charAt(0) !== "#";
+        }).slice(1);
+        ids = rows.map(function (line) { return (line.split(",")[2] || "").replace(/"/g, ""); });
+      } else if (fmt === "markdown") {
+        var lines = text.split("\n");
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i].trim();
+          if (line.charAt(0) !== "|" || /^\|[\s:|-]+\|$/.test(line)) continue;
+          if (/\brule\b/i.test(line) && /\bseverity\b/i.test(line)) continue;
+          var cells = line.split("|");
+          if (cells.length > 3) ids.push(String(cells[3]).replace(/`/g, "").trim());
+        }
+      }
+    } catch (err) {
+      return null;
+    }
+    var counts = {}, order = [];
+    for (var j = 0; j < ids.length; j++) {
+      var id = String(ids[j] || "").trim();
+      if (!id) continue;
+      if (!counts[id]) { counts[id] = 0; order.push(id); }
+      counts[id] += 1;
+    }
+    if (!order.length) return null;
+    return order.map(function (id) { return id + " \u00d7" + counts[id]; }).join(", ");
+  }
+
   function coverageFromReport(fmt, text) {
     function line(c) {
       if (!c || typeof c.files !== "number") return null;
@@ -372,6 +415,8 @@ footer{border-top:1px solid var(--line);padding:16px 0 40px;font-family:var(--mo
     copyBtn.disabled = true;
     coverageEl.textContent = "";
     coverageEl.style.display = "none";
+    rulesEl.textContent = "";
+    rulesEl.style.display = "none";
     var started = performance.now();
     setTimeout(function(){
       try {
@@ -406,6 +451,14 @@ footer{border-top:1px solid var(--line);padding:16px 0 40px;font-family:var(--mo
             showVerdict("" + counted.findings + " findings", items.length, exitCode, counted);
           } else {
             verdictEl.className = "verdict";
+          }
+          var fired = rulesFromReport(fmt, lastReport);
+          if (fired) {
+            rulesEl.textContent = "rules that fired: " + fired;
+            rulesEl.style.display = "";
+          } else {
+            rulesEl.textContent = "";
+            rulesEl.style.display = "none";
           }
           var covered = coverageLine(fmt, lastReport);
           if (covered) {
