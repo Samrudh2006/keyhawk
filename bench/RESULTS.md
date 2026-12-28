@@ -122,30 +122,25 @@ Six of six, found by five distinct rules. `bench/run_secret_corpus.py` records `
 
 ## The comparison, run the same way on the same day
 
-2026-12-26. Six public repositories cloned shallow at their default-branch HEAD (11,428
-files at that run's commits), each tool scanning the identical tree once in its default configuration, every
-finding normalised to a file and line. Results: `bench/results/comparison-2026-12-26.json`.
+2026-12-26. Six public repositories cloned shallow at their default-branch HEAD, each tool
+scanning the identical tree once in its default configuration, every finding normalised to a
+file and line. Results: `bench/results/comparison-2026-12-26.json`. The counts and the table
+below are generated from that file by `scripts/render_comparison_table.py`, which also fails
+when they stop matching it:
 
-On the four repositories where all four tools finished (1,060 files):
+<!-- comparison-table:begin -->
+11,602 files across the six repositories at that run's commits. On the four where every tool finished (1,161 files):
 
 | Tool | Findings | Files | Known-real found | Recall | Noise files |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | keyhawk | 11 | 10 | 9 | 9/9 | 1 |
 | gitleaks | 11 | 7 | 5 | 5/9 | 0 |
-| detect-secrets | 151 | 65 | 5 | 5/9 | 0 |
 | trufflehog | 52 | 29 | 5 | 5/9 | 0 |
+| detect-secrets | 151 | 65 | 5 | 5/9 | 0 |
 
-All three others miss the same four files: flask's committed `tests/test_apps/.env` and
-three of the seven committed private keys under `psf/requests/tests/certs/`. keyhawk finds
-all nine and pays one noise file, axios `cert.pem`.
+The file records no cell for keyhawk on tiangolo/fastapi (3,326 files), gitleaks on tiangolo/fastapi (3,326 files), detect-secrets on django/django (7,115 files). A missing cell is not a zero, and the file records neither whether that tool finished nor why the cell is absent: its own note says only that a tool which did not finish leaves a cell rather than a zero.
+<!-- comparison-table:end -->
 
-Read that table with its own limit: the labels in `bench/labels.json` were drawn from
-keyhawk's findings, so a file keyhawk flagged and a human called not-a-secret counts
-against keyhawk and costs the others nothing, because they never fired there. The number
-that is not skewed by that is recall over the nine known-real files.
-
-detect-secrets did not finish django (7,079 files) inside 115 seconds and has no number
-there; the cell is missing, not zero.
 
 ---
 
