@@ -61,6 +61,9 @@ ALLOWED = {
     "27": "the day in the coverage run's file name, bench/results/coverage-2026-12-27.json",
     "28": "the day in the measurement date the page stamps, 2026-12-28",
     "256": "part of SHA-256, the hash the prove command matches values by",
+    "1440": "the timeout a scan is documented with, in seconds; a configured limit, not a "
+            "measurement of a run",
+    "640": "the display width of the README screenshot, and part of its file name",
 }
 
 TOKEN = re.compile(r"(?<![\w.])[-+]?\d[\d,]*(?:\.\d+)?%?(?![\w])")

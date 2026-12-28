@@ -3,7 +3,8 @@
 check_docs_numbers binds every measurement claim in README.md and
 bench/RESULTS.md to a committed result file. These tests call its section
 checker directly: a claim the files do not produce must fail, in digits and in
-words, and a claim that names its own measurement must not.
+words, and a figure that sits next to a date is still a claim - the section it
+is in carries any exemption, not the figure's own date.
 """
 
 import importlib.util
@@ -40,8 +41,10 @@ class DocsNumberTests(unittest.TestCase):
     def test_a_number_word_that_no_file_produces_fails(self):
         self.assertTrue(self.failures("Eighteen findings on 11,438 files"))
 
-    def test_a_claim_that_names_its_measurement_is_not_stale(self):
-        self.assertEqual(self.failures("the 2026-12-24 comparison: 1,500 files, 8 findings"), [])
+    def test_a_figure_next_to_a_date_is_still_a_claim(self):
+        # This used to pass by naming its run. Every figure in the throughput paragraphs names
+        # its run, so that exemption covered exactly the numbers most likely to move.
+        self.assertTrue(self.failures("the 2026-12-24 comparison: 1,500 files, 8 findings"))
 
     def test_a_number_that_is_not_a_claim_is_not_read_as_one(self):
         self.assertEqual(self.failures("a UTF-16 file is text; the timeout is 1440 seconds"), [])

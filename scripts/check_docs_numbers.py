@@ -5,6 +5,13 @@
 README and `bench/RESULTS.md` carry the same figures and were guarded by nobody,
 so a number could go stale there in silence.
 
+A figure inside a checked section has to come from a committed file even when it sits next to a
+date. It used to be let off when a date was within a hundred and sixty characters, on the
+theory that a figure which names its run is not a stale claim - but every figure in the
+throughput and scan-line paragraphs names its run, so the theory exempted exactly the numbers
+most likely to move, and changing one of them kept the guard green. The section exemption is
+what protects an unbacked run; a figure's own date is not one.
+
 Two measurements share the README: the current corpus in `bench/results/public.json`
 and the 2026-12-24 four-tool comparison, which left no result file. So the guard
 is section-scoped: a section whose heading names the dated comparison is exempt
@@ -80,23 +87,12 @@ def accounted_values() -> set:
     return {value.replace(",", "").rstrip("%") for value in out}
 
 
-DATED_NEARBY = re.compile(r"\b\d{4}-\d{2}-\d{2}\b|that comparison|the 2026-12-24 comparison")
-
-
-def names_its_measurement(text: str, start: int) -> bool:
-    """A figure that says which run it belongs to is not a stale claim.
-
-    The whole problem with two measurements in one document is a figure that does
-    not say which one it is; a figure that names its date in the same breath does.
-    """
-    return bool(DATED_NEARBY.search(text[max(0, start - 160):start + 160]))
-
-
 # Only figures that are claims about a measurement are checked here. The README also
 # carries a scoring table, CI leg counts, timeouts and version numbers, and a guard
 # that fails on those is a guard someone turns off. These are the nouns a
 # measurement is stated with; a number in front of one is a claim.
-CLAIM_NOUNS = r"(?:findings?|files?|real|not secrets|secrets|repositories|precision|false positives?)"
+CLAIM_NOUNS = (r"(?:findings?|files?|real|not secrets|secrets|repositories|precision|false positives?"
+                r"|seconds?|minutes?|files/s|MiB/s|bytes|percent|rules?|calls?|lines?|entries|checks?)")
 CLAIM_DIGITS = re.compile(r"(?<![\w.-])(\d[\d,]*(?:\.\d+)?%?)\s+(?:\w+\s+){0,2}?" + CLAIM_NOUNS + r"\b", re.I)
 CLAIM_WORDS = re.compile(r"\b(" + "|".join(sorted(check_page.word_numbers(), key=len, reverse=True)) + r")\s+(?:\w+\s+){0,2}?" + CLAIM_NOUNS + r"\b", re.I)
 
@@ -137,13 +133,12 @@ def check_section(text: str, accounted: set, allowed: set, where: str) -> list:
     for match in CLAIM_DIGITS.finditer(text):
         raw = match.group(1)
         key = raw.replace(",", "").rstrip("%")
-        if key in accounted or key in allowed or names_its_measurement(text, match.start()):
+        if key in accounted or key in allowed:
             continue
         failures.append("%s states %r and no committed file produces it" % (where, raw))
     for match in CLAIM_WORDS.finditer(text):
         word = match.group(1).lower()
-        if (str(words[word]) in accounted or str(words[word]) in allowed
-                or names_its_measurement(text, match.start())):
+        if str(words[word]) in accounted or str(words[word]) in allowed:
             continue
         failures.append("%s states %r where no committed file produces %s"
                         % (where, word, words[word]))
