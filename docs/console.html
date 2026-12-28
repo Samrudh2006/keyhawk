@@ -55,7 +55,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 40px;font-family:var(--mo
 <header><div class="wrap hrow"><a class="brand" href="./index.html">keyhawk</a><a class="back" href="./index.html">&larr; back to the page</a></div></header>
 <main class="wrap">
 <h1>Scan your own file for leaked secrets</h1>
-<p class="lede">Give it a file, a few files or a paste. The scanner that runs here is the repository's own package, loaded into Pyodide and run in this tab, so the findings, the confidence scores and the summary are computed from what you gave it. Nothing is uploaded and nothing is pre-computed: two different files produce two different reports, and an empty box produces nothing at all.</p>
+<p class="lede">Give it a file, a few files or a paste. The scanner that runs here is the repository's own package, loaded into Pyodide and run in this tab, so the findings, the confidence scores and the summary are computed from what you gave it. Nothing is uploaded and nothing is pre-computed: two different files produce two different reports, and an empty box produces nothing at all. The report comes out as the table the command prints, or as JSON, SARIF, Markdown or CSV - the same five formats, chosen above the button.</p>
 <span class="status" id="status">loading the engine...</span>
 
 <div class="give drop" id="give">
@@ -72,6 +72,13 @@ footer{border-top:1px solid var(--line);padding:16px 0 40px;font-family:var(--mo
       <option value="leaky">leaky app: a Stripe key and a GitHub token</option>
       <option value="clean">clean app: the same values, read from the environment</option>
       <option value="env">a committed .env file</option>
+    </select>
+    <select id="format" aria-label="the output format">
+      <option value="table">the table, as the command prints it</option>
+      <option value="json">JSON</option>
+      <option value="sarif">SARIF, for a code-scanning tab</option>
+      <option value="markdown">Markdown, for a pull request</option>
+      <option value="csv">CSV, for a spreadsheet</option>
     </select>
     <button class="primary" id="run" disabled>Scan what you gave it</button>
     <span class="hint" id="hint">2 MB per file, 8 MB in total, read in the tab</span>
@@ -103,6 +110,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 40px;font-family:var(--mo
   var MAX_FILE = 2 * 1024 * 1024, MAX_TOTAL = 8 * 1024 * 1024;
   var statusEl = document.getElementById("status"), out = document.getElementById("out");
   var runBtn = document.getElementById("run"), sel = document.getElementById("sample");
+  var formatEl = document.getElementById("format");
   var nameEl = document.getElementById("name"), pasteEl = document.getElementById("paste");
   var fileEl = document.getElementById("files"), giveEl = document.getElementById("give");
   var verdictEl = document.getElementById("verdict"), cmdEl = document.getElementById("cmd"), timing = document.getElementById("timing");
@@ -232,7 +240,10 @@ footer{border-top:1px solid var(--line);padding:16px 0 40px;font-family:var(--mo
     pyodide.FS.mkdirTree(dir);
     for (var i = 0; i < items.length; i++) pyodide.FS.writeFile(dir + "/" + items[i].name, items[i].text);
     var listing = items.map(function (it) { return it.name; }).join(", ");
-    cmdEl.textContent = "keyhawk scan " + (items.length === 1 ? items[0].name : dir + "  # " + items.length + " files");
+    var fmt = formatEl ? formatEl.value : "table";
+    var fmtArgs = fmt && fmt !== "table" ? ["--format", fmt] : [];
+    cmdEl.textContent = "keyhawk scan " + (items.length === 1 ? items[0].name : dir + "  # " + items.length + " files")
+      + (fmtArgs.length ? " --format " + fmt : "");
     statusEl.textContent = "scanning " + (items.length === 1 ? items[0].name : items.length + " files") + "...";
     statusEl.className = "status";
     out.textContent = "";
@@ -240,19 +251,26 @@ footer{border-top:1px solid var(--line);padding:16px 0 40px;font-family:var(--mo
     setTimeout(function(){
       try {
         pyodide.globals.set("scan_dir", dir);
+        pyodide.globals.set("scan_args", pyodide.toPy(["scan", dir].concat(fmtArgs)));
         var text = pyodide.runPython([
           "import io, contextlib",
           "from keyhawk import cli",
           "buf = io.StringIO()",
           "with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):",
-          "    code = cli.main(['scan', scan_dir])",
+          "    code = cli.main(list(scan_args))",
           "buf.getvalue() + ('\\nexit %d' % code)"
         ].join("\n"));
         timing.textContent = Math.round(performance.now() - started) + " ms in this tab";
         out.innerHTML = colour(text);
         var exitCode = (text.match(/exit (\d+)\s*$/) || [])[1] || "?";
         var summaryLine = (text.split("\n").filter(function (l) { return /findings? in \d+ files?/.test(l); }).pop()) || "";
-        showVerdict(summaryLine, items.length, exitCode);
+        if (fmt && fmt !== "table") {
+          /* A machine-readable report has no summary line to count, and a verdict strip
+             built from a failed match would say zero findings about a file that has them. */
+          verdictEl.className = "verdict";
+        } else {
+          showVerdict(summaryLine, items.length, exitCode);
+        }
         statusEl.textContent = "scanned " + listing;
         statusEl.className = "status ready";
       } catch (err) {

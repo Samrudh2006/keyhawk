@@ -21,6 +21,7 @@ import argparse
 import glob
 import os
 import re
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -61,9 +62,39 @@ def main(argv=None) -> int:
     want('id="name"' in page,
          "the console does not let the visitor name the file, and the name is what makes .env and .pem findings")
 
-    # 2. The run path calls the package's own CLI on the directory it just wrote.
-    want(re.search(r"cli\.main\(\['scan',\s*scan_dir\]\)", page) is not None,
-         "the run path does not call the package's CLI on the visitor's directory")
+    # 2. The run path calls the package's own CLI on the directory it just wrote, with the
+    #    format the visitor chose. A console that offers a format and does not pass it
+    #    would print the table under a JSON label.
+    want(re.search(r'\["scan",\s*dir\]', page) is not None,
+         "the run path does not build the CLI arguments from the visitor's directory")
+    want("cli.main(list(scan_args))" in page,
+         "the run path does not call the package's CLI with the arguments it built")
+    want(re.search(r'fmtArgs\s*=\s*fmt\s*&&\s*fmt\s*!==\s*"table"\s*\?\s*\["--format",\s*fmt\]', page) is not None,
+         "the console does not pass the chosen format to the CLI")
+
+    # 2b. The formats it offers are the formats the CLI has, read from the CLI's own help.
+    offered = re.search(r'<select id="format"[^>]*>(.*?)</select>', page, re.S)
+    checks += 1
+    if not offered:
+        failures.append("the console has no format selector")
+    else:
+        offered_values = re.findall(r'<option value="([a-z]+)"', offered.group(1))
+        help_text = subprocess.run([sys.executable, "-m", "keyhawk", "scan", "--help"],
+                                   capture_output=True, text=True).stdout
+        choices = re.search(r"--format\s*\{([a-z,\-]+)\}", help_text)
+        checks += 1
+        if not choices:
+            failures.append("the CLI's --format choices cannot be read, so the console's selector "
+                            "cannot be checked against them")
+        elif sorted(offered_values) != sorted(choices.group(1).split(",")):
+            failures.append("the console offers formats %s and the CLI has %s"
+                            % (", ".join(offered_values) or "none", choices.group(1)))
+
+    # 2c. A machine-readable report has no summary line, so the verdict strip must not be
+    #    built from one: a failed match there would print zero findings over a real finding.
+    want('if (fmt && fmt !== "table")' in page,
+         "the console builds its verdict strip the same way for a machine-readable format, "
+         "where there is no summary line to count")
 
     # 3. Nothing is printed before a scan: the result containers ship empty.
     out_tag = re.search(r'<pre id="out">(.*?)</pre>', page, re.S)
