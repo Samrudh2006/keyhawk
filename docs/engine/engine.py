@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import stat
 import re
 from dataclasses import dataclass, field, asdict
 from typing import Dict, Iterable, List, Optional, Tuple
@@ -811,6 +812,16 @@ def walk_files(root: str, exclude: Optional[Iterable[str]] = None, max_bytes: in
             rel = os.path.relpath(full, root)
             if any(fnmatch.fnmatch(rel, pat) or fnmatch.fnmatch(name, pat) for pat in excludes):
                 yield rel, full, "excluded by glob"
+                continue
+            # A FIFO, a socket or a device is not a file with contents: opening one blocks until
+            # something writes to it, so a scan of a directory holding a named pipe never returned.
+            # It is reported as skipped, with the reason, rather than silently left out.
+            try:
+                if not stat.S_ISREG(os.lstat(full).st_mode):
+                    yield rel, full, "not a regular file"
+                    continue
+            except OSError:
+                yield rel, full, "unreadable"
                 continue
             ext = os.path.splitext(name)[1].lower()
             if ext in BINARY_EXT:

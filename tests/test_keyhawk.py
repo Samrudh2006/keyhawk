@@ -168,6 +168,24 @@ class TestIdentifierValues(unittest.TestCase):
         self.assertIn("generic-secret-assignment", ids("password: 'DoctorSafe@2026'"))
 
 
+class TestHostileTrees(unittest.TestCase):
+    """A tree can hold things that are not files with contents, and a scan must still return."""
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "mkfifo is POSIX only")
+    def test_a_named_pipe_is_skipped_rather_than_opened(self):
+        import tempfile
+        from keyhawk.engine import scan_tree
+        with tempfile.TemporaryDirectory() as tmp:
+            os.mkfifo(os.path.join(tmp, "pipe.txt"))
+            with open(os.path.join(tmp, "ok.env"), "w", encoding="utf-8") as fh:
+                fh.write("APP_ENV=production\n")
+            findings, coverage = scan_tree(tmp)
+            skipped = coverage.to_dict().get("skipped", {})
+            self.assertIn("not a regular file", skipped,
+                          "a FIFO in the tree was not recorded as skipped")
+            self.assertGreaterEqual(coverage.to_dict().get("files", 0), 2)
+
+
 class TestFalsePositiveControl(unittest.TestCase):
     def test_documented_aws_example_is_suppressed(self):
         self.assertEqual(ids("key = AKIAIOSFODNN7EXAMPLE"), set())
