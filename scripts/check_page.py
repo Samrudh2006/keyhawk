@@ -488,10 +488,16 @@ def main(argv: list[str] | None = None) -> int:
             lines.pop()
         while lines and not lines[-1].strip():
             lines.pop()
+        def _same(a, b):
+            # The page is a POSIX capture. A run on Windows prints src\\deploy.pem
+            # where the page shows src/deploy.pem: the same path, so the same line.
+            return a.replace("\\", "/") == b.replace("\\", "/")
+
         checks += 1
-        if lines != expected_lines:
+        if len(lines) != len(expected_lines) or not all(
+                _same(w, g) for w, g in zip(expected_lines, lines)):
             for i, (want, got) in enumerate(zip(expected_lines, lines)):
-                if want != got:
+                if not _same(want, got):
                     failures.append("terminal block line %d says %r where the run says %r"
                                     % (i + 1, got, want))
                     break

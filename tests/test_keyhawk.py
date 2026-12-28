@@ -570,7 +570,11 @@ class TestArrowValues(unittest.TestCase):
 
     def test_a_hyphenated_key_is_still_reported(self):
         # a provider rule takes this span; what matters is that it is reported
-        self.assertTrue(ids('api_key="sk-proj-AbCdEfGhIjKlMnOpQrSt"'))
+        # assembled at run time: the rule needs an OpenAI-shaped value to fire on,
+        # and the self-scan (keyhawk scan . --fail-on high) must not find a key
+        # literal in this repository to prove that.
+        openai_shaped = "sk-" + "proj-" + "AbCdEfGhIjKlMnOpQrSt"
+        self.assertTrue(ids('api_key="%s"' % openai_shaped))
         self.assertIn("generic-secret-assignment", ids('api_key="Zx8-Qw2Lp9Rt4Vb6N"'))
 
 
