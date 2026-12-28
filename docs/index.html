@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>keyhawk - secret scanning that publishes its own error rate</title>
 <meta name="description" content="keyhawk finds leaked credentials in a repository, a directory or a paste, gives every finding a confidence score, and publishes how often that score was wrong on real code.">
-<meta name="theme-color" content="#1C2A24">
+<meta name="theme-color" content="var(--paper)">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="canonical" href="https://samrudh2006.github.io/keyhawk/">
 <meta property="og:type" content="website">
@@ -39,7 +39,7 @@ h1 em{font-style:normal;color:var(--accent-ink)}
 .rail2 div:last-child{border-right:0}
 .rail2 b{display:block;font-family:var(--mono);font-size:var(--fs-5)}
 .rail2 span{display:block;margin-top:4px;font-family:var(--mono);font-size:13.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.term{margin-top:var(--sp-6);border:1px solid var(--line2);border-left:0;background:#16211C;
+.term{margin-top:var(--sp-6);border:1px solid var(--line2);border-left:0;background:var(--ink);
   margin-left:calc(-1 * (100vw - var(--container)) / 2 - var(--gutter));padding-left:calc((100vw - var(--container)) / 2 + var(--gutter))}
 .term .bar{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:13.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .term pre{margin:0;padding:var(--sp-4) 0;font-family:var(--mono);font-size:13.5px;line-height:1.75;color:var(--soft);white-space:pre;overflow-x:auto}
@@ -54,13 +54,13 @@ h1 em{font-style:normal;color:var(--accent-ink)}
 .limits b{color:var(--ink)}
 
 /* 3. evidence: a paper insert inside the dark page */
-.insert{background:#EDE7D9;color:#17181B;margin-top:0;padding:32px 0}
-.insert .sys-kicker{color:#4E4D42}
-.insert h2{font-family:var(--display);font-weight:700;font-size:var(--fs-8);letter-spacing:-.03em;margin:0 0 var(--sp-4);color:#17181B}
-.insert .lede{color:#3A3A32;max-width:60ch;margin:0}
+.insert{background:var(--paper);color:var(--ink);margin-top:0;padding:32px 0}
+.insert .sys-kicker{color:var(--muted)}
+.insert h2{font-family:var(--display);font-weight:700;font-size:var(--fs-8);letter-spacing:-.03em;margin:0 0 var(--sp-4);color:var(--ink)}
+.insert .lede{color:var(--muted);max-width:60ch;margin:0}
 .bench{width:100%;border-collapse:collapse;margin-top:var(--sp-5);font-size:var(--fs-2);table-layout:fixed}
-.bench th{text-align:left;font-family:var(--mono);font-size:13.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:10px 12px 10px 0;border-bottom:1px solid #B9B2A2}
-.bench td{padding:13px 12px 13px 0;border-bottom:1px solid #CFC8B7;vertical-align:top}
+.bench th{text-align:left;font-family:var(--mono);font-size:13.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:10px 12px 10px 0;border-bottom:1px solid var(--line2)}
+.bench td{padding:13px 12px 13px 0;border-bottom:1px solid var(--line2);vertical-align:top}
 .bench th:nth-child(1),.bench td:nth-child(1){width:34%}
 .bench th:nth-child(2),.bench td:nth-child(2){width:17%}
 .bench th:nth-child(3),.bench td:nth-child(3){width:19%}
@@ -68,15 +68,15 @@ h1 em{font-style:normal;color:var(--accent-ink)}
 .bench th:nth-child(5),.bench td:nth-child(5){width:15%}
 .bench .n{font-family:var(--mono);font-size:13.5px;text-align:right}
 .bench .win{color:var(--accent);font-weight:600}
-.bench tr.us td{background:rgba(185,110,66,.10)}
-.insert .note{color:#4E4D42}
-.insert .bench th{color:#4E4D42}
-.insert .bench .win{color:#6E3A16}
-.insert .shotband{border-color:#C9C1AE}
+.bench tr.us td{background:var(--accent-07)}
+.insert .note{color:var(--muted)}
+.insert .bench th{color:var(--muted)}
+.insert .bench .win{color:var(--state)}
+.insert .shotband{border-color:var(--line2)}
 
 /* --- a screenshot band: full width image, caption beside a small art block --- */
 .shotband{ margin:0; border-block:var(--bw) solid var(--line); }
-.shotband > img{ display:block; width:100%; height:auto; background:#16211C; }
+.shotband > img{ display:block; width:100%; height:auto; background:var(--ink); }
 .shotband .cap{ display:grid; grid-template-columns:300px 1fr; gap:var(--sp-4); align-items:center;
   padding:4px 0; border-top:var(--bw) solid var(--line); }
 .shotband .cap .art{ display:block; width:100%; height:32px; object-fit:cover; }
@@ -87,9 +87,9 @@ h1 em{font-style:normal;color:var(--accent-ink)}
   .shotband > img{ width:1000px; max-width:none; }
 }
 
-.insert .shotband .cap{border-top-color:#C9C1AE}
-.insert .shotband figcaption{color:#4E4D42}
-.shotband .artcell span{display:block;margin-top:6px;font-family:var(--mono);font-size:13.5px;letter-spacing:.04em;color:#4E4D42}
+.insert .shotband .cap{border-top-color:var(--line2)}
+.insert .shotband figcaption{color:var(--muted)}
+.shotband .artcell span{display:block;margin-top:6px;font-family:var(--mono);font-size:13.5px;letter-spacing:.04em;color:var(--muted)}
 
 /* 4. measured: one giant figure and full-width bars */
 .fig{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:var(--sp-6);align-items:end;margin-top:var(--sp-5)}
@@ -97,9 +97,9 @@ h1 em{font-style:normal;color:var(--accent-ink)}
 .fig .big span{display:block;font-family:var(--mono);font-size:13.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:var(--sp-3)}
 .bars .bar{display:grid;grid-template-columns:190px 1fr 84px;gap:var(--sp-4);align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
 .bars .lbl{font-family:var(--mono);font-size:13.5px;color:var(--soft)}
-.bars .trk{height:16px;background:rgba(237,231,217,.10)}
+.bars .trk{height:16px;background:var(--ink-10)}
 .bars .trk i{display:block;height:100%;background:var(--accent)}
-.bars .dim .trk i{background:#4E6357}
+.bars .dim .trk i{background:var(--soft)}
 .bars .val{text-align:right;font-family:var(--mono);font-size:13.5px}
 
 /* 5. comparison: a face-off, rival demoted */
@@ -116,17 +116,17 @@ h1 em{font-style:normal;color:var(--accent-ink)}
 /* 6. install: terminal bleeding off the right edge */
 .install{padding:56px 0 64px;overflow:hidden}
 .bleed{margin-right:calc(-1 * (100vw - var(--container)) / 2 - var(--gutter))}
-.t2{border:1px solid var(--line2);border-right:0;background:#16211C}
+.t2{border:1px solid var(--line2);border-right:0;background:var(--ink)}
 .t2 .bar{display:flex;justify-content:space-between;padding:10px var(--sp-4);border-bottom:1px solid var(--line);font-family:var(--mono);font-size:13.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .t2 pre{margin:0;padding:var(--sp-4);font-family:var(--mono);font-size:13.5px;line-height:1.8;color:var(--soft)}
 .note{color:var(--muted);font-size:var(--fs-2);margin-top:var(--sp-4);max-width:76ch}
 /* 7. findings: a filtered carousel of what a run reports, plus the chart */
-.find{border:1px solid var(--line2);background:#22312A;padding:var(--sp-4) var(--sp-4) var(--sp-4);
+.find{border:1px solid var(--line2);background:var(--card);padding:var(--sp-4) var(--sp-4) var(--sp-4);
  display:flex;flex-direction:column;min-height:214px}
 .find .fh{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-4)}
 .find .sev{font-family:var(--mono);font-size:13.5px;letter-spacing:.1em;text-transform:uppercase;
  padding:4px 7px;border:1px solid currentColor}
-.find .s-critical{color:#E8B9A4} .find .s-high{color:#D8C7A0} .find .s-medium{color:#A9B2A4}
+.find .s-critical{color:var(--state)} .find .s-high{color:var(--accent-ink)} .find .s-medium{color:var(--muted)}
 .find .cf{font-family:var(--mono);font-size:13.5px;color:var(--ink)}
 .find h3{font-family:var(--mono);font-size:13.5px;font-weight:500;margin:0 0 6px;letter-spacing:.01em}
 .find .loc{font-family:var(--mono);font-size:13.5px;color:var(--muted);margin:0}

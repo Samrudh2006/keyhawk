@@ -32,28 +32,28 @@ WORDS = ("zero one two three four five six seven eight nine ten eleven twelve th
          "fourteen fifteen sixteen seventeen eighteen nineteen twenty").split()
 
 TEMPLATE = """<svg xmlns="http://www.w3.org/2000/svg" width="940" height="240" viewBox="0 0 940 240">
-  <rect width="940" height="240" fill="#f7f4ec"/>
-  <rect x="0" y="0" width="940" height="3" fill="#E2542B"/>
-  <text x="40" y="58" fill="#141826" font-size="34" font-weight="700" letter-spacing="-1" font-family="'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif">keyhawk</text>
-  <text x="40" y="82" fill="#57575C" font-size="13.5" font-family="'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif">Secret scanning that publishes its own error rate, and never sends a found secret anywhere.</text>
+  <rect width="940" height="240" fill="#F2F5F5"/>
+  <rect x="0" y="0" width="940" height="3" fill="#0E7C86"/>
+  <text x="40" y="58" fill="#0E2A2F" font-size="34" font-weight="700" letter-spacing="-1" font-family="'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif">keyhawk</text>
+  <text x="40" y="82" fill="#5D7478" font-size="13.5" font-family="'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif">Secret scanning that publishes its own error rate, and never sends a found secret anywhere.</text>
   <g font-family="'JetBrains Mono',ui-monospace,Menlo,monospace">
-        <rect x="40" y="100" width="276" height="104" fill="#ffffff" stroke="#dcd6c8"/>
-    <text x="60" y="152" fill="#141826" font-size="38" font-weight="700">{real}</text>
-    <text x="60" y="176" fill="#57575C" font-size="11.5" letter-spacing="0.8">REAL SECRETS FOUND</text>
-    <text x="60" y="192" fill="#57575C" font-size="11.5" letter-spacing="0.8">OF {findings} FINDINGS</text>
+        <rect x="40" y="100" width="276" height="104" fill="#FBFCFC" stroke="#BFCBCD"/>
+    <text x="60" y="152" fill="#0E2A2F" font-size="38" font-weight="700">{real}</text>
+    <text x="60" y="176" fill="#5D7478" font-size="11.5" letter-spacing="0.8">REAL SECRETS FOUND</text>
+    <text x="60" y="192" fill="#5D7478" font-size="11.5" letter-spacing="0.8">OF {findings} FINDINGS</text>
     <animate attributeName="opacity" from="0" to="1" dur="0.45s" begin="0.15s" fill="freeze"/>
-    <rect x="332" y="100" width="276" height="104" fill="#ffffff" stroke="#dcd6c8"/>
-    <text x="352" y="152" fill="#141826" font-size="38" font-weight="700">{files}</text>
-    <text x="352" y="176" fill="#57575C" font-size="11.5" letter-spacing="0.8">FILES SCANNED</text>
-    <text x="352" y="192" fill="#57575C" font-size="11.5" letter-spacing="0.8">{repos_word} PUBLIC REPOS</text>
+    <rect x="332" y="100" width="276" height="104" fill="#FBFCFC" stroke="#BFCBCD"/>
+    <text x="352" y="152" fill="#0E2A2F" font-size="38" font-weight="700">{files}</text>
+    <text x="352" y="176" fill="#5D7478" font-size="11.5" letter-spacing="0.8">FILES SCANNED</text>
+    <text x="352" y="192" fill="#5D7478" font-size="11.5" letter-spacing="0.8">{repos_word} PUBLIC REPOS</text>
     <animate attributeName="opacity" from="0" to="1" dur="0.45s" begin="0.5s" fill="freeze"/>
-    <rect x="624" y="100" width="276" height="104" fill="#ffffff" stroke="#dcd6c8"/>
-    <text x="644" y="152" fill="#E2542B" font-size="38" font-weight="700">{false_positives}</text>
-    <text x="644" y="176" fill="#57575C" font-size="11.5" letter-spacing="0.8">FALSE POSITIVE</text>
-    <text x="644" y="192" fill="#57575C" font-size="11.5" letter-spacing="0.8">ACROSS {findings} FINDINGS</text>
+    <rect x="624" y="100" width="276" height="104" fill="#FBFCFC" stroke="#BFCBCD"/>
+    <text x="644" y="152" fill="#0E7C86" font-size="38" font-weight="700">{false_positives}</text>
+    <text x="644" y="176" fill="#5D7478" font-size="11.5" letter-spacing="0.8">FALSE POSITIVE</text>
+    <text x="644" y="192" fill="#5D7478" font-size="11.5" letter-spacing="0.8">ACROSS {findings} FINDINGS</text>
     <animate attributeName="opacity" from="0" to="1" dur="0.45s" begin="0.85s" fill="freeze"/>
   </g>
-  <text x="40" y="228" fill="#57575C" font-size="11.5" font-family="'JetBrains Mono',ui-monospace,Menlo,monospace">every figure comes from a committed result file in this repository \u00b7 samrudh2006.github.io/keyhawk/</text>
+  <text x="40" y="228" fill="#5D7478" font-size="11.5" font-family="'JetBrains Mono',ui-monospace,Menlo,monospace">every figure comes from a committed result file in this repository \u00b7 samrudh2006.github.io/keyhawk/</text>
 </svg>
 """
 

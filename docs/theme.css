@@ -1,23 +1,26 @@
-:root{ --glow-a:.13; --glow:185,110,66;
-  --paper:#1C2A24;
-  --card:#24332C;
-  --ink:#EDE7D9;
-  --soft:#D5D0C2;
-  --muted:#BCC5B7;
-  --line:#2C3A32;
-  --line2:#3D5045;
-  --accent:#DE9B6C;
-  --accent-ink:#CE9E7E;
+/* keyhawk's palette: teal and silver, on paper. One palette, no dark variant.
+   Ground, text, rule, accent and one state colour, chosen together. The accent is teal and it
+   marks where something happens - a finding, a firing check, a verdict - never decoration.
+   Every colour a page uses is a name here; a raw hex in a page is a colour no guard can check
+   and no palette can change, which is what scripts/check_palette.py fails on. */
+:root{
+  --paper:#F2F5F5;      /* silver, the ground */
+  --card:#FBFCFC;       /* a pane on the ground */
+  --ink:#0E2A2F;        /* deep teal-slate, the text */
+  --soft:#2A464B;       /* secondary text */
+  --muted:#5D7478;      /* labels and captions */
+  --line:#D9E1E2;       /* the rule, a hairline of silver */
+  --line2:#BFCBCD;      /* the heavier rule */
+  --accent:#0E7C86;     /* teal: a finding, a firing check, a verdict */
+  --accent-ink:#0A5A62; /* the same teal, dark enough to be read as text */
+  --state:#A2570C;      /* the one state colour: something needs a person */
+  --ok:#0E7C86;         /* a check that passed reads as the accent, not a second green */
+  --bad:#A2570C;        /* a failure is the state colour */
+  /* the same colours at the few opacities the pages need, so no page builds a colour itself */
+  --ink-85:#0E2A2FD9; --ink-62:#0E2A2F9E; --ink-35:#0E2A2F59; --ink-10:#0E2A2F1A; --ink-03:#0E2A2F08;
+  --accent-40:#0E7C8666; --accent-07:#0E7C8612; --state-40:#A2570C66; --state-06:#A2570C0F;
+  --glow-a:.10; --glow:14,124,134;
   --display:'Archivo',system-ui,sans-serif;
   --sans:'Archivo',system-ui,sans-serif;
   --mono:'JetBrains Mono',ui-monospace,monospace;
 }
-
-:root{ --ok:#9CCBAA; --bad:#EFB7A4; }
-
-/* dark mode: keyhawk's ink ground is already its night; the toggle gives it the
-   bone-paper variant instead, drawn from the same clay family. */
-html[data-theme="dark"]{ --glow-a:.10; --glow:185,110,66;
-  --paper:#0F1613; --card:#16201B; --ink:#F0EADC; --soft:#DCD6C6; --muted:#B4BDAF;
-  --line:#243029; --line2:#33443A; --accent:#D08758; --accent-ink:#EDBE97;
-  --ok:#9CCBAA; --bad:#EFB7A4; }
