@@ -298,11 +298,11 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
       <tr><td class="crit">It says whether a credential is still live</td><td><span class="st unmet">unmet</span></td>
         <td class="why">No network calls at all, by design. A key that was rotated still reads as a finding.</td>
         <td class="proof"><a href="https://github.com/Samrudh2006/keyhawk/blob/main/bench/RESULTS.md">bench/RESULTS.md</a></td></tr>
-      <tr><td class="crit">Recall is measured</td><td><span class="st nm">not measured</span></td>
-        <td class="why">Recall is measured against the ten real findings any tool in the run surfaced; a secret no tool found is invisible.</td>
+      <tr><td class="crit">Recall is measured on the ten public repositories</td><td><span class="st nm">not measured</span></td>
+        <td class="why">There, recall is only measured against the findings a tool surfaced, and a secret no tool found is invisible. It is measured properly on the secret-known corpus below, where every entry has a source independent of keyhawk: 6 of the 6 entries, found by five distinct rules.</td>
         <td class="proof"><a href="https://github.com/Samrudh2006/keyhawk/blob/main/bench/RESULTS.md">bench/RESULTS.md</a></td></tr>
-      <tr><td class="crit">Fifteen findings is enough to call it a benchmark</td><td><span class="st nm">not measured</span></td>
-        <td class="why">The percentages are indicative. A larger corpus is the next step and the harness is published to extend it.</td>
+      <tr><td class="crit">Eighteen findings is enough to call it a benchmark</td><td><span class="st nm">not measured</span></td>
+        <td class="why">Eighteen judgements is a small sample and the percentages are indicative. The corpus and the harness are published so anyone can extend them, and the per-rule table above says which rules produced what.</td>
         <td class="proof"><a href="https://github.com/Samrudh2006/keyhawk/blob/main/bench/RESULTS.md">bench/RESULTS.md</a></td></tr>
     </tbody>
   </table>
