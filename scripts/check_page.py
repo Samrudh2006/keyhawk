@@ -59,6 +59,7 @@ ALLOWED = {
     "12": "the month in the dates on the page",
     "52": "part of a commit timestamp",
     "27": "the day in the coverage run's file name, bench/results/coverage-2026-12-27.json",
+    "28": "the day in the measurement date the page stamps, 2026-12-28",
     "256": "part of SHA-256, the hash the prove command matches values by",
 }
 

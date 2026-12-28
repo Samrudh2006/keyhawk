@@ -2,7 +2,22 @@
 
 ## Reproduced
 
-Last re-measured 2026-12-27 at the commits below; the figures in this section are that run.
+Last re-measured 2026-12-28 at the commits below; the figures in this section are that run.
+
+The corpus was re-run on 2026-12-28 for one reason: the 2026-12-27 run recorded no rule id on
+any finding, because the harness read the report's `rule` and `id` fields and the report calls
+it `rule_id`. That made a per-rule account impossible. The re-run produced the same ten
+commits, the same 12,590 files and the same eighteen findings, so no figure on the page moved;
+what changed is that every finding now carries the rule that produced it. Both runs are kept:
+
+| run | file | commits | files | findings | rule id recorded |
+| --- | --- | --- | ---: | ---: | --- |
+| 2026-12-27 | `bench/results/public-2026-12-27.json` | ten, as recorded | 12,590 | 18 | on none |
+| 2026-12-28 | `bench/results/public.json` | the same ten | 12,590 | 18 | on all eighteen |
+
+The commits are the same because none of the ten repositories had moved between the two runs.
+When they do move, a re-run records the new HEADs and the file counts with them, which is why
+each run file records its own commits rather than pointing at a branch.
 
 `python3 bench/run_public.py --out bench/results/public.json` clones the ten repositories
 below shallow at their default-branch HEAD, records each commit, scans with keyhawk in its

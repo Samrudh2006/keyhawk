@@ -1,4 +1,5 @@
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -47,9 +48,9 @@ class PageNumberTests(unittest.TestCase):
 
     def test_the_guard_fails_when_the_measurement_date_moves(self):
         """The stamp is the run's own date, so a different date is a failure."""
-        self.assertIn("measured 2026-12-27, UTC", self.page)
-        self.assert_fails(self.page.replace("measured 2026-12-27, UTC", "measured 2026-12-24, UTC", 1),
-                          "measured")
+        stamp = re.search(r"measured \d{4}-\d{2}-\d{2}, UTC", self.page).group(0)
+        self.assertIn("measured 2026-12-28, UTC", self.page)
+        self.assert_fails(self.page.replace(stamp, "measured 2026-12-24, UTC", 1), "measured")
 
     def test_the_guard_fails_when_a_number_written_as_a_word_moves(self):
         """A number word is the same claim as its digits, so it is guarded the same way."""

@@ -49,8 +49,12 @@ def keyhawk_findings(corpus: str) -> list:
     if out.returncode != 0 or not out.stdout.strip():
         raise SystemExit(f"keyhawk scan failed on {corpus}: {out.stderr.strip()[-500:]}")
     data = json.loads(out.stdout)
-    return [{"path": f.get("path"), "line": f.get("line"), "rule": f.get("rule") or f.get("id"),
-             "severity": f.get("severity")} for f in data.get("findings", [])]
+    # The report calls it rule_id. Reading "rule" and "id" instead recorded a null on every
+    # finding, which is why the committed run could not support a per-rule error rate at all.
+    return [{"path": f.get("path"), "line": f.get("line"),
+             "rule": f.get("rule_id") or f.get("rule") or f.get("id"),
+             "rule_name": f.get("rule_name"),
+             "severity": f.get("severity"), "confidence": f.get("confidence")} for f in data.get("findings", [])]
 
 
 def label_key(repo: str, path: str) -> str:
