@@ -375,6 +375,35 @@ def main(argv: list[str] | None = None) -> int:
                             % (phrase, counts.get("known-real", 0), counts.get("not-a-secret", 0),
                                counts.get("false-positive", 0)))
 
+    # Every mechanism the page names carries a proof, and the proof has to exist: a path to a
+    # file that is not there, or a flag the command does not have, is a citation a reader cannot
+    # follow.
+    mechanisms = re.search(r'<section id="mechanisms".*?</section>', page, re.S)
+    checks += 1
+    if not mechanisms:
+        failures.append("the page has no mechanisms strip")
+    else:
+        import subprocess
+        help_text = subprocess.run([sys.executable, "-m", "keyhawk", "scan", "--help"],
+                                   capture_output=True, text=True).stdout
+        items = re.findall(r'<li><div><h3>(.*?)</h3><p>(.*?)</p></div><div class="proof">(.*?)</div></li>',
+                           mechanisms.group(0), re.S)
+        checks += 1
+        if len(items) < 7:
+            failures.append("the mechanisms strip lists %d items; the page says seven" % len(items))
+        for heading, _body, proof in items:
+            name = html.unescape(re.sub(r"<[^>]+>", "", heading)).strip()
+            text = html.unescape(re.sub(r"<[^>]+>", " ", proof))
+            for path in re.findall(r"[\w./-]+\.(?:py|json|md)", text):
+                checks += 1
+                if not os.path.exists(os.path.join(ROOT, path)):
+                    failures.append("the mechanism %r cites %s, which is not in the repository" % (name, path))
+            for flag in re.findall(r"(--[a-z-]+)", text):
+                checks += 1
+                if flag not in help_text:
+                    failures.append("the mechanism %r cites %s, which the scan command does not have"
+                                    % (name, flag))
+
     # The "where it loses" card quotes the project's own position, so it has to quote the run
     # the page is about, not the retired comparison.
     compare = re.search(r'<section id="compare".*?</section>', page, re.S)
