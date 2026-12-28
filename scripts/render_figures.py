@@ -46,7 +46,7 @@ FIGURES = [
      ["totals.files_per_second"], "files/s on one AMD EPYC 9655 core, Python 3.10.12"),
     ("His own repositories measured", "31", "bench/results/own-repos-2026-12-29.json",
      ["totals.repos"], "one private repository needs auth and is not in the run"),
-    ("Findings on his own repositories", "42", "bench/results/own-repos-2026-12-29.json",
+    ("Findings on his own repositories", "36", "bench/results/own-repos-2026-12-29.json",
      ["totals.findings"], "every rule, dependency trees skipped by name"),
     ("Findings on his own repositories, files", "4,449", "bench/results/own-repos-2026-12-29.json",
      ["totals.files"], "sampled at 300 files per repository where the cap bit"),

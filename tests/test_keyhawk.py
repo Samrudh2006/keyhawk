@@ -647,6 +647,44 @@ class TestCoverageInEveryFormat(unittest.TestCase):
                     self.assertIn("bytes inspected", text, fmt)
 
 
+class TestAnIdentifierIsNotAGeneratedKey(unittest.TestCase):
+    """A name that starts with "key" is not an Airtable key; a generated key carries digits."""
+
+    def test_a_camel_case_name_beginning_with_key_is_quiet(self):
+        for line in ("export async function keystoreEnsureKey() {",
+                     "export async function keystoreDeleteKey() {",
+                     "const ok = await bridgeEnsureKey();"):
+            self.assertEqual([f.rule_id for f in scan_text(line, path="src/mobile/a.js")], [], line)
+
+    def test_a_generated_airtable_key_still_reports(self):
+        line = 'const k = "keyA1b2C3d4E5f6G7";'
+        self.assertEqual([f.rule_id for f in scan_text(line, path="app.js")], ["airtable-key"])
+
+
+class TestACharacterClassIsNotAPassword(unittest.TestCase):
+    def test_a_password_policy_charset_is_quiet(self):
+        for rule_field in ('"password"', '"pwd"', "password"):
+            line = '   %s: "!$*+-.0123456789?ABCDEFGHIJ",' % rule_field
+            self.assertEqual([f.rule_id for f in scan_text(line, path="rules/profile.json")], [],
+                             line)
+
+    def test_a_password_without_an_ascending_run_still_reports(self):
+        line = '   "password": "kR8vQ2mX7pL4nT9zB6wJ3sY1",'
+        self.assertEqual([f.rule_id for f in scan_text(line, path="rules/profile.json")],
+                         ["credential-named-key"])
+
+
+class TestAKeyShapedFileNeedsAKey(unittest.TestCase):
+    def test_a_passphrase_in_a_key_shaped_file_is_quiet(self):
+        self.assertEqual([f.rule_id for f in
+                          scan_text("correct horse battery staple\n", path="bench/case.key")], [])
+
+    def test_a_real_key_in_a_key_shaped_file_still_reports(self):
+        body = "-----BEGIN PRIVATE KEY-----\nMIIEabc\n-----END PRIVATE KEY-----\n"
+        self.assertEqual([f.rule_id for f in scan_text(body, path="fixtures/ca.key")],
+                         ["private-key-file"])
+
+
 class TestACapturedResponseSaysWhatItIs(unittest.TestCase):
     """A token in a recorded response stays a finding, with the reason a reader needs."""
 

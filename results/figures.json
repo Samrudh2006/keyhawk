@@ -79,7 +79,7 @@
    "value": "31"
   },
   {
-   "computed": 42,
+   "computed": 36,
    "derivable": true,
    "file": "bench/results/own-repos-2026-12-29.json",
    "keys": [
@@ -87,7 +87,7 @@
    ],
    "name": "Findings on his own repositories",
    "note": "every rule, dependency trees skipped by name",
-   "value": "42"
+   "value": "36"
   },
   {
    "computed": 4449,

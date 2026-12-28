@@ -363,17 +363,37 @@ def _captured_response_note(rule: Rule, line: str, path: str) -> str:
             "response rather than in code or configuration, a cache-busting query parameter is the "
             "likely explanation, and a reader should confirm it is not a live token.")
 
+AIRTABLE_SHAPE_RE = re.compile(r"[0-9]")
+# A character class offered as a password policy: "!$*+-.0123456789?ABC...". The ascending run is
+# what gives it away; a person's password does not contain the digits in order.
+CHARSET_RUNS = ("0123456789", "abcdefghij", "ABCDEFGHIJ", "qwertyuiop")
+
+
+def _looks_like_a_charset(value: str) -> bool:
+    return any(run in value for run in CHARSET_RUNS)
+
+
 BARE_KEY_RE = re.compile(r"""(?<![A-Za-z0-9_])["\']?(?:key|Key|KEY)["\']?\s*[:=]""")
 HEADER_NAME_RE = re.compile(r"[A-Z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)+")
 
 
 def _rule_extra_check(rule: Rule, value: str, path: str = "", line: str = "") -> bool:
+    if rule.id == "airtable-key":
+        # The rule is "key" plus fourteen characters, which every identifier that begins with
+        # "key" satisfies: keystoreEnsureKey and keystoreDeleteKey were three of this rule's
+        # findings on his own repositories. A generated Airtable key carries digits; a name does
+        # not, so a candidate with no digit in it is a word and not a key.
+        return bool(AIRTABLE_SHAPE_RE.search(value[3:]))
     if rule.id == "generic-secret-assignment":
         # A quoted literal after the word "key" is usually a dictionary key, a
         # CSS class or an object field: { key: 'published' }, 'lunar_timing',
         # 'av-feedback-hidden-until'. Those are slugs and words, not secrets, and
         # on real application code they were 95 of 111 findings.
         if SLUG_RE.match(value) or WORD_RE.match(value) or CAMEL_RE.match(value) or " " in value:
+            return False
+        # A password policy's character class: "!$*+-.0123456789?ABCDEFGHIJ". The ascending run
+        # gives it away, and a person's password does not carry the digits in order.
+        if _looks_like_a_charset(value):
             return False
         # A dotted path, a field access, or a fragment that ends in _ or - is an
         # identifier being built or read, not a literal a deployment leaks.
@@ -406,6 +426,8 @@ def _rule_extra_check(rule: Rule, value: str, path: str = "", line: str = "") ->
         lowered = value.lower()
         if any(word in lowered for word in PLACEHOLDER_WORDS):
             return False
+        if _looks_like_a_charset(value):
+            return False
         # A reference is where the value comes from, not the value.
         return not (value.startswith(("$", "{", "<", "%(")) or "${" in value)
     if rule.id == "default-credential-constant":
@@ -435,6 +457,9 @@ def _rule_extra_check(rule: Rule, value: str, path: str = "", line: str = "") ->
         # after it is the capture date. "zip_password": "infected_20260810" is that convention,
         # not a credential - five of this rule's findings on his own repositories were it.
         if INFECTED_ARCHIVE_RE.match(value):
+            return False
+        # A password policy's character class is not a password, whichever rule meets it.
+        if _looks_like_a_charset(value):
             return False
         lowered = value.lower()
         if any(word in lowered for word in PLACEHOLDER_WORDS):
@@ -816,6 +841,10 @@ def scan_text(
             # A .netrc is judged by what it holds, not by its name: a fixture whose password is
             # "example-password" is how a client library tests its own parser.
             if found.rule_id == "netrc-file" and _netrc_is_a_fixture(text):
+                continue
+            # The same rule as .netrc: the name is a hint, the content is the evidence. A .key
+            # file holding "correct horse battery staple" is a passphrase in a key-shaped file.
+            if found.rule_id == "private-key-file" and "PRIVATE KEY" not in text:
                 continue
             findings.append(found)
     minified = is_minified(path, text)

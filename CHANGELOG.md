@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Three shapes that name a credential without being one, all found by judging his own 42 findings by
+  content. `airtable-key` is "key" plus fourteen characters, which every identifier beginning with
+  "key" satisfies - `keystoreEnsureKey` and `keystoreDeleteKey` were three of its findings - so a
+  candidate with no digit in it is now a word and not a key, while a generated key still reports. A
+  password policy's character class (`"password": "!$*+-.0123456789?ABCDEFGHIJ"`) is quiet now: the
+  ascending run is what gives it away, and a password without one still reports. And
+  `private-key-file` judges content the way `.netrc` does - a `.key` file holding "correct horse
+  battery staple" is a passphrase in a key-shaped file, not a private key, while a real PEM block
+  still reports. Ten-repository corpus unchanged at 6 findings, all six real; secret-known corpus 6
+  of 6; his own repositories 42 findings before this, 36 after.
 - A token inside a recorded HTTP response stays a finding, and its reason says what it is. A nuclei
   template fixture keeps the response body it matched on, so `?token=` in that body is a real
   finding the tool should not drop: the day a fixture holds a live token, a rule that skips

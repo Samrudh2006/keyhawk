@@ -16,7 +16,7 @@
    "venv"
   ]
  },
- "measured_at": "2026-12-28T21:18:13Z",
+ "measured_at": "2026-12-28T21:49:24Z",
  "measurement": "own-repositories",
  "repos": {
   "Annavaram-website": {
@@ -60,24 +60,6 @@
      "line": 175,
      "path": "src/views/UnifiedAuthView.jsx",
      "rule": "credential-named-key"
-    },
-    {
-     "confidence": 0.8,
-     "line": 37,
-     "path": "src/mobile/keystoreNative.js",
-     "rule": "airtable-key"
-    },
-    {
-     "confidence": 0.8,
-     "line": 82,
-     "path": "src/mobile/keystoreNative.js",
-     "rule": "airtable-key"
-    },
-    {
-     "confidence": 0.8,
-     "line": 191,
-     "path": "src/services/secureOfflineStorage.js",
-     "rule": "airtable-key"
     }
    ],
    "skipped_dependency_files": 0,
@@ -217,12 +199,6 @@
    "files": 117,
    "findings": [
     {
-     "confidence": 0.85,
-     "line": 0,
-     "path": "bench/web-case-signed.key",
-     "rule": "private-key-file"
-    },
-    {
      "confidence": 0.49,
      "line": 7,
      "path": "bench/ed25519-vectors.json",
@@ -326,18 +302,6 @@
    "commit": "0f627ab2391b4e74de85fee5b60c95cc954fc532",
    "files": 267,
    "findings": [
-    {
-     "confidence": 0.49,
-     "line": 18,
-     "path": "rules/request-profile.json",
-     "rule": "generic-secret-assignment"
-    },
-    {
-     "confidence": 0.49,
-     "line": 21,
-     "path": "rules/request-profile.json",
-     "rule": "generic-secret-assignment"
-    },
     {
      "confidence": 0.72,
      "line": 101,
@@ -506,17 +470,16 @@
  "tool": "keyhawk",
  "totals": {
   "by_rule": {
-   "airtable-key": 3,
    "aws-access-key-id": 1,
    "credential-named-key": 6,
    "default-credential-constant": 1,
    "generic-jwt": 2,
-   "generic-secret-assignment": 12,
-   "private-key-file": 7,
+   "generic-secret-assignment": 10,
+   "private-key-file": 6,
    "query-string-credential": 10
   },
   "files": 4449,
-  "findings": 42,
+  "findings": 36,
   "repos": 31,
   "truncated_repos": [
    "AyuSwar-Mobile",
