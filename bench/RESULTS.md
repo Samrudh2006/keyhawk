@@ -61,10 +61,15 @@ measured against the committed baseline of 38.71 seconds on that tree: a gate th
 rule when a literal its match must contain is absent from the line (8 of 86 rules expose
 such a literal, because most patterns open with a group, a class or an alternation), and a
 precomputed `finditer` per rule. They took 39.71 and 40.67 seconds: both inside noise, and
-neither an improvement, so neither is in the tree. Every finding was identical on five
-trees, so the changes were safe and simply not faster. The cost is the 86-rule loop itself,
-and the next attempt has to change that structure rather than micro-optimise it. Recorded
-in `bench/results/scanline-experiments-2026-12-28.json`.
+neither an improvement. A third attempt joined every rule into one alternation and scanned
+each line once, which is the obvious structural answer, and it is 4.6 times slower: click
+took 8.04 seconds against 1.74 and starlette 8.01 against 1.77, because a combined pattern
+tries every branch at every position. All three were reverted, and every finding was
+identical throughout, so they were safe and simply not faster. The cost is the number of
+rule attempts per line, not the way they are made: the next attempt has to stop attempting
+rules that cannot match, with an index over the line's characters or a cheaper admission
+test, rather than rearrange the loop. Recorded in
+`bench/results/scanline-experiments-2026-12-28.json`.
 
 ## The comparison, run the same way on the same day
 

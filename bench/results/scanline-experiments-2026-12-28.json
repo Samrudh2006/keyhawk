@@ -31,8 +31,24 @@
       "seconds_on_fastapi": 40.67,
       "findings": 3,
       "findings_identical_to_baseline": true
+    },
+    {
+      "change": "join every rule into one alternation pattern and scan each line once, then re-anchor the branch with the rule's own pattern",
+      "why_tried": "one search per line instead of 86 finditer calls removes the Python-level iterator cost the profile points at",
+      "seconds_on_click": 8.04,
+      "seconds_on_starlette": 8.01,
+      "baseline_seconds_on_click": 1.74,
+      "baseline_seconds_on_starlette": 1.77,
+      "findings": 0,
+      "findings_identical_to_baseline": true
     }
   ],
-  "verdict": "rejected: both attempts are inside run-to-run noise against a 38.71 second baseline and neither is an improvement, so neither is in the tree. A real win has to change the structure of the rule loop - one combined pattern per line, or a per-line index of which rules can apply - rather than micro-optimise the loop as it stands.",
-  "findings_identical_on_trees": ["fastapi", "axios", "httpx", "requests", "flask"]
+  "verdict": "rejected, all three: the literal gate and the precomputed finditer are inside noise, and the combined alternation is 4.6 times slower on click (8.04 seconds against 1.74) and 4.5 times slower on starlette (8.01 against 1.77), because a combined pattern tries every branch at every position of every line. None of the three is in the tree. What the profile actually says is that the cost is the number of rule attempts per line, so the next attempt has to stop attempting rules that cannot match - an index over the line's first characters, or a cheaper admission test than the current prefilter - rather than rearrange how the attempts are made.",
+  "findings_identical_on_trees": [
+    "fastapi",
+    "axios",
+    "httpx",
+    "requests",
+    "flask"
+  ]
 }
