@@ -546,6 +546,9 @@ def main(argv: list[str] | None = None) -> int:
         for finding in repo["findings"]:
             judged[finding.get("judged")] = judged.get(finding.get("judged"), 0) + 1
     values.extend(judged.values())
+    # The page says how many of the rules fired on this corpus. That is a count over the run's
+    # own rule ids, so it is derived here rather than left to match a number by luck.
+    values.append(len({f.get("rule") for repo in run["repos"] for f in repo["findings"] if f.get("rule")}))
     accounted = set()
     for value in values:
         accounted |= rendered(value)

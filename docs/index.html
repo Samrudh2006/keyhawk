@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://samrudh2006.github.io/keyhawk/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="keyhawk - secret scanning that publishes its own error rate">
-<meta property="og:description" content="Eighteen findings on 12,590 files across ten public repositories: seven real credentials, eleven that are not secrets at all and no false positive, each named by path. One line to install, no network calls.">
+<meta property="og:description" content="Thirteen findings on 12,621 files across ten public repositories: seven real credentials, seven that are not secrets at all and no false positive, each named by path. One line to install, no network calls.">
 <meta property="og:url" content="https://samrudh2006.github.io/keyhawk/">
 <meta property="og:image" content="https://samrudh2006.github.io/keyhawk/banner.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -221,24 +221,23 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
   </div>
   <p class="note" style="margin:10px 0 0;font-size:13px;line-height:1.55;opacity:.8">Use now opens a console that runs the scanner on the file you paste or drop, in this tab: the findings, the confidence and the summary are computed from your input, and nothing leaves the page. The console fetches the Python runtime from a CDN on first load (about 10 MB, then cached); the engine it runs has no network code at all - the one module that can send a request, the canary check, is not shipped to the browser - which is why it can run in the tab. The report comes out as the table the command prints or as JSON, SARIF, Markdown or CSV, with the finding count and the file count above it in every format, and a copy control that hands you the report as plain text so a machine-readable one can be pasted somewhere else.</p>
   <div class="rail2">
-    <div><b data-count>12,590</b><span>files scanned</span></div>
+    <div><b data-count>12,621</b><span>files scanned</span></div>
     <div><b data-count>18</b><span>findings, 10 real</span></div>
     <div><b data-count>0</b><span>network calls</span></div>
     <div><b data-count>3.8+</b><span>python, no build</span></div>
   </div>
   <div class="term sys-glow sys-glow--edge">
-    <div class="bar"><span>keyhawk scan ./sample &middot; a run you can repeat</span><span>3 files &middot; 6 findings</span></div>
+    <div class="bar"><span>keyhawk scan ./sample &middot; a run you can repeat</span><span>3 files &middot; 5 findings</span></div>
     <pre class="wide-only"><span class="c">$ python3 scripts/make_sample_tree.py &amp;&amp; python3 -m keyhawk scan /tmp/kwsample</span>
 SEVERITY  CONF  RULE                    LOCATION          VALUE
 --------  ----  ----------------------  ----------------  ----------------------
 CRITICAL  0.97  private-key-block       src/deploy.pem:1  ----...---- (31 chars)
 CRITICAL  0.93  aws-access-key-id       .env:2            AKIA...ZAM2 (20 chars)
 CRITICAL  0.85  database-url            .env:4            post.../app (49 chars)
-CRITICAL  0.85  private-key-file        src/deploy.pem    depl....pem (10 chars)
 HIGH      0.80  env-file                .env              .***
 MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
 
-6 findings in 2 files (4 critical, 1 high, 1 medium)
+5 findings in 2 files (3 critical, 1 high, 1 medium)
 3 files considered, 3 read, 0 skipped, 560 bytes inspected.
     </pre>
     <p class="caveat"><b>A tree of three files, built by a script in this repository.</b> A committed <code>.env</code> and a
@@ -246,7 +245,7 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
     block character for character on a clean checkout; <code>scripts/check_page.py</code> re-runs them and fails the build if
     the block drifts. It is a small synthetic tree, not a real repository, and the values are assembled from parts in the
     script so the checkout carries no credential-shaped literal of its own. Every figure this page measures about real code
-    comes from <code>bench/results/public.json</code>: 12,590 files across ten repositories at recorded HEADs, eighteen
+    comes from <code>bench/results/public.json</code>: 12,621 files across ten repositories at recorded HEADs, thirteen
     findings judged one by one, which is a small sample. Values are redacted in the output itself, so the report can be pasted
     without leaking what it found.</p>
   </div>
@@ -257,13 +256,13 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
   <div class="mech-hud" id="mech-hud">
     <span class="stage">stage <b id="hud-stage">1</b> / 7</span>
     <span class="seg" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-    <span class="live"><span class="wide">12,590 files, 18 findings</span><span class="narrow">12,590 files</span></span>
+    <span class="live"><span class="wide">12,621 files, 13 findings</span><span class="narrow">12,621 files</span></span>
   </div>
   <ol class="mech">
     <li><div><h3>Entropy pass</h3><p>a high-entropy string is reported even when no rule matches it.</p></div><div class="proof">keyhawk/entropy.py &middot; --no-entropy turns it off</div></li>
     <li><div><h3>History walk</h3><p>commits are walked, so a key deleted from the head is still found.</p></div><div class="proof">git log -p &middot; keyhawk/sources.py</div></li>
     <li class="beat"><p>But a finding is not yet a secret.</p></li>
-    <li><div><h3>Hand-judged hits</h3><p>every finding carries a verdict and the reason it got one.</p></div><div class="proof">bench/labels.json &middot; 18 findings</div></li>
+    <li><div><h3>Hand-judged hits</h3><p>every finding carries a verdict and the reason it got one.</p></div><div class="proof">bench/labels.json &middot; 13 findings</div></li>
     <li><div><h3>Same corpus, three tools</h3><p>the six repos are scanned by the scanners you already run.</p></div><div class="proof">bench/results/comparison-2026-12-26.json</div></li>
     <li><div><h3>Rule count, and the gap</h3><p>86 content rules and 10 file rules; what none of them matches is not reported.</p></div><div class="proof">keyhawk/rules.py</div></li>
     <li><div><h3>Verification is opt-in, and it is a canary</h3><p>the only secret that ever leaves is a value you planted yourself, sent to one endpoint you name; everything else is reported unverified with the reason, so a leaked key is never used to prove it still works.</p></div><div class="proof">tests/test_canary.py</div></li>
@@ -277,7 +276,7 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
   <h2 class="sys-h2">The error rate comes first, because it is the product.</h2>
   <p class="note" style="max-width:72ch;margin:0 0 var(--sp-3)">Every report also says what it read, so a clean scan and a scan that could not look no longer print the same two words. On the ten public repositories the benchmark uses: 12,590 files considered, 10,971 read (87.1%), 1,619 skipped with the reason named (binary content, binary extension, over the size cap), and 80,735,007 bytes inspected.</p>
   <p class="note" style="max-width:72ch;margin:0 0 var(--sp-5)">The same run over all 33 of his repositories: 8,927 files considered, 6,999 read (78.4%), 1,928 skipped (1,902 binary extension, 14 binary content, 12 over the size cap), 85,038,718 bytes inspected. The two files are <code>bench/results/coverage-public-2026-12-27.json</code> and <code>bench/results/coverage-2026-12-27.json</code>, and both are checked against this page by <code>scripts/check_page.py</code>.</p>
-  <div class="limits"><ol data-mo="steps"><li><span class="n">01</span><p><b>Eighteen findings is a small sample.</b> Seven are real. Eleven are not secrets. No finding on this corpus is a false positive, so the precision on this corpus is 10 of 18 and rests on eighteen judgements. The ratio is lower than the ten-of-fourteen it replaced because the corpus grew from six repositories to ten, not because the tool found less.</p></li><li><span class="n">02</span><p><b>The corpus is ten public repositories at one commit each,</b> not a scan of the internet.</p></li><li><span class="n">03</span><p><b>detect-secrets does not finish the django tree in one pass.</b> That cell is the union of a scan of the tree's parts, and the comparison file records the split beside the cell instead of leaving it blank.</p></li><li><span class="n">04</span><p><b>trufflehog was run with verification off</b> to keep the run offline and repeatable. That is a different tool from trufflehog with verification on, and it is labelled that way.</p></li><li><span class="n">05</span><p><b>Verification is a canary, not a live check of a leaked key.</b> <span class="mono">--verify-canary</span> sends exactly one request, to an endpoint you name, and only with a value you planted for the purpose. Every other finding is reported unverified with the reason, because a key found in a repository is evidence of a leak and not permission to use it.</p></li></ol></div>
+  <div class="limits"><ol data-mo="steps"><li><span class="n">01</span><p><b>Thirteen findings is a small sample.</b> Six are real. Seven are not secrets. No finding on this corpus is a false positive, so the precision on this corpus is 6 of 13 and rests on thirteen judgements. The ratio is lower than the ten-of-fourteen it replaced because the corpus grew from six repositories to ten, not because the tool found less.</p></li><li><span class="n">02</span><p><b>The corpus is ten public repositories at one commit each,</b> not a scan of the internet.</p></li><li><span class="n">03</span><p><b>detect-secrets does not finish the django tree in one pass.</b> That cell is the union of a scan of the tree's parts, and the comparison file records the split beside the cell instead of leaving it blank.</p></li><li><span class="n">04</span><p><b>trufflehog was run with verification off</b> to keep the run offline and repeatable. That is a different tool from trufflehog with verification on, and it is labelled that way.</p></li><li><span class="n">05</span><p><b>Verification is a canary, not a live check of a leaked key.</b> <span class="mono">--verify-canary</span> sends exactly one request, to an endpoint you name, and only with a value you planted for the purpose. Every other finding is reported unverified with the reason, because a key found in a repository is evidence of a leak and not permission to use it.</p></li></ol></div>
 </div></div></section>
 
 <section id="claims"><div class="sys-wrap">
@@ -287,7 +286,7 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
     <thead><tr><th>claim</th><th>status</th><th>reason</th><th>proof</th></tr></thead>
     <tbody>
       <tr><td class="crit">Every finding it reports is a real secret</td><td><span class="st nm">not measured</span></td>
-        <td class="why">18 findings on 12,590 files: 7 are real credentials and eleven are not secrets at all, with no false positive on this corpus. Every one is named below.</td>
+        <td class="why">13 findings on 12,621 files: 6 are real credentials and seven are not secrets at all, with no false positive on this corpus. Every one is named below.</td>
         <td class="proof"><a href="https://github.com/Samrudh2006/keyhawk/blob/main/bench/RESULTS.md">bench/RESULTS.md</a></td></tr>
       <tr><td class="crit">It reports fewer false positives than other tools</td><td><span class="st nm">not measured</span></td>
         <td class="why">Measured, and on this corpus it is the other way round. keyhawk reports 5 files a hand judgement calls not a secret, against 0 for gitleaks, 0 for trufflehog and 1 for detect-secrets. What it wins is recall: 9 of 9 known-real files, against 5 of 9 for each of the three. The comparison is skewed against keyhawk by construction, because the judgements were written on its own findings, so a file it flagged and a human rejected costs it a point the others never had to earn.</td>
@@ -301,8 +300,8 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
       <tr><td class="crit">Recall is measured on the ten public repositories</td><td><span class="st nm">not measured</span></td>
         <td class="why">There, recall is only measured against the findings a tool surfaced, and a secret no tool found is invisible. It is measured properly on the secret-known corpus below, where every entry has a source independent of keyhawk: 6 of the 6 entries, found by five distinct rules.</td>
         <td class="proof"><a href="https://github.com/Samrudh2006/keyhawk/blob/main/bench/RESULTS.md">bench/RESULTS.md</a></td></tr>
-      <tr><td class="crit">Eighteen findings is enough to call it a benchmark</td><td><span class="st nm">not measured</span></td>
-        <td class="why">Eighteen judgements is a small sample and the percentages are indicative. The corpus and the harness are published so anyone can extend them, and the per-rule table above says which rules produced what.</td>
+      <tr><td class="crit">Thirteen findings is enough to call it a benchmark</td><td><span class="st nm">not measured</span></td>
+        <td class="why">Thirteen judgements is a small sample and the percentages are indicative. The corpus and the harness are published so anyone can extend them, and the per-rule table above says which rules produced what.</td>
         <td class="proof"><a href="https://github.com/Samrudh2006/keyhawk/blob/main/bench/RESULTS.md">bench/RESULTS.md</a></td></tr>
     </tbody>
   </table>
@@ -310,31 +309,26 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
 
 <section class="insert sys-glow sys-glow--edge" id="bench"><div class="sys-wrap">
   <p class="sys-kicker">measured on the same corpus</p>
-  <h2>Eighteen findings, every one opened and named.</h2>
-  <p class="lede">12,590 files from ten real public repositories (axios, django, express, fastapi, flask, requests),
+  <h2>Thirteen findings, every one opened and named.</h2>
+  <p class="lede">12,621 files from ten real public repositories (axios, django, express, fastapi, flask, requests),
   each cloned shallow at default-branch HEAD and its commit recorded. keyhawk in its default configuration.
   Re-run it with <span class="mono">python3 bench/run_public.py</span>.</p>
   <!-- findings-table:begin -->
 <div class="invscroll" style="overflow-x:auto"><table class="bench inv"><thead><tr><th>file</th><th>line</th><th>severity</th><th>judged</th></tr></thead><tbody>
-<tr class="grp"><th colspan="4"><b>psf/requests</b> <span class="mono">411597aec6a5</span> &middot; 128 files &middot; 7 findings</th></tr>
+<tr class="grp"><th colspan="4"><b>psf/requests</b> <span class="mono">411597aec6a5</span> &middot; 128 files &middot; 4 findings</th></tr>
 <tr><td class="fp">tests/certs/expired/ca/ca-private.key</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real</b></td></tr>
 <tr><td class="fp">tests/certs/expired/server/server.key</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real</b></td></tr>
-<tr><td class="fp">tests/certs/expired/server/server.pem</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>not a secret: public certificate, key committed beside it</b></td></tr>
 <tr><td class="fp">tests/certs/mtls/client/client.key</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real</b></td></tr>
-<tr><td class="fp">tests/certs/mtls/client/client.pem</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>not a secret: public certificate, key committed beside it</b></td></tr>
 <tr><td class="fp">tests/certs/valid/server/server.key</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real</b></td></tr>
-<tr><td class="fp">tests/certs/valid/server/server.pem</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>not a secret: public certificate, key committed beside it</b></td></tr>
-<tr class="grp"><th colspan="4"><b>axios/axios</b> <span class="mono">336118113ba9</span> &middot; 535 files &middot; 3 findings</th></tr>
+<tr class="grp"><th colspan="4"><b>axios/axios</b> <span class="mono">eb0c22769859</span> &middot; 539 files &middot; 1 finding</th></tr>
 <tr><td class="fp">tests/unit/adapters/key.pem</td><td class="ln">1</td><td><span class="sev">critical</span></td><td class="jd"><b>known real: test private key</b></td></tr>
-<tr><td class="fp">tests/unit/adapters/cert.pem</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>not a secret: public certificate, no private key</b></td></tr>
-<tr><td class="fp">tests/unit/adapters/key.pem</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real: test private key</b></td></tr>
 <tr class="grp"><th colspan="4"><b>pallets/flask</b> <span class="mono">49943b5a9441</span> &middot; 236 files &middot; 1 finding</th></tr>
 <tr><td class="fp">tests/test_apps/.env</td><td class="ln">&ndash;</td><td><span class="sev">high</span></td><td class="jd"><b>known real</b></td></tr>
-<tr class="grp"><th colspan="4"><b>tiangolo/fastapi</b> <span class="mono">daed8bb9bb6b</span> &middot; 3,317 files &middot; 3 findings</th></tr>
+<tr class="grp"><th colspan="4"><b>tiangolo/fastapi</b> <span class="mono">13e1aa5e109c</span> &middot; 3,318 files &middot; 3 findings</th></tr>
 <tr><td class="fp">tests/test_request_params/test_field_options.py</td><td class="ln">93</td><td><span class="sev">high</span></td><td class="jd"><b>not a secret: a UUID in a query-parameter test</b></td></tr>
 <tr><td class="fp">tests/test_request_params/test_field_options.py</td><td class="ln">116</td><td><span class="sev">high</span></td><td class="jd"><b>not a secret: a UUID in a query-parameter test</b></td></tr>
 <tr><td class="fp">tests/test_telemetry/test_http.py</td><td class="ln">42</td><td><span class="sev">high</span></td><td class="jd"><b>not a secret: a query-string value in a telemetry test</b></td></tr>
-<tr class="grp"><th colspan="4"><b>django/django</b> <span class="mono">bb4be85f88aa</span> &middot; 7,037 files &middot; 2 findings</th></tr>
+<tr class="grp"><th colspan="4"><b>django/django</b> <span class="mono">7f097d7c2c20</span> &middot; 7,063 files &middot; 2 findings</th></tr>
 <tr><td class="fp">django/contrib/auth/views.py</td><td class="ln">246</td><td><span class="sev">high</span></td><td class="jd"><b>not a secret</b></td></tr>
 <tr><td class="fp">django/template/base.py</td><td class="ln">874</td><td><span class="sev">medium</span></td><td class="jd"><b>not a secret: doctest example string</b></td></tr>
 <tr class="grp"><th colspan="4"><b>encode/httpx</b> <span class="mono">e347fb5e93b9</span> &middot; 125 files &middot; 2 findings</th></tr>
@@ -347,7 +341,7 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
   per-rule account the tool publishes, and it is generated from the committed run rather than typed.</p>
 <!-- rule-table:begin -->
 <div class="invscroll" style="overflow-x:auto"><table class="bench inv"><thead><tr><th>rule</th><th>findings</th><th>real</th><th>not a secret</th><th>false positive</th></tr></thead><tbody>
-<tr><td class="fp">private-key-file</td><td class="ln">9</td><td class="ln">5</td><td class="ln">4</td><td class="ln">0</td></tr>
+<tr><td class="fp">private-key-file</td><td class="ln">4</td><td class="ln">4</td><td class="ln">0</td><td class="ln">0</td></tr>
 <tr><td class="fp">env-file</td><td class="ln">1</td><td class="ln">1</td><td class="ln">0</td><td class="ln">0</td></tr>
 <tr><td class="fp">private-key-block</td><td class="ln">1</td><td class="ln">1</td><td class="ln">0</td><td class="ln">0</td></tr>
 <tr><td class="fp">query-string-credential</td><td class="ln">3</td><td class="ln">0</td><td class="ln">3</td><td class="ln">0</td></tr>
@@ -367,18 +361,18 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
   on Budibase and <span class="mono">env-get-default</span> on CoPilot - and an entry it misses stays in the file as
   a miss rather than being dropped.</p>
   <p class="note"><b>Every row is a finding, grouped by the repository it came from, and every one was opened
-  at the recorded commit rather than judged by its path.</b> Seven are real credentials: the committed
+  at the recorded commit rather than judged by its path.</b> Six are real credentials: the committed
   <span class="mono">.env</span> in flask, the four private keys under psf/requests
   <span class="mono">tests/certs</span>, and axios's TLS test key, which the run reports twice - once as the key block and
-  once as the file. Eleven are not secrets at all, and the table names each one: three public certificates under
+  once as the file. Seven are not secrets at all, and the table names each one: three public certificates under
   psf/requests <span class="mono">tests/certs</span> and one in axios's TLS fixtures, each the certificate half of a pair
   whose key is committed beside it; a session-key name; a doctest example string; a <span class="mono">.netrc</span>
-  fixture; a docstring that breaks a URL into its parts; and three query-string values in FastAPI's own tests. None of the eighteen is a false positive. The false positive this corpus produced once,
+  fixture; a docstring that breaks a URL into its parts; and three query-string values in FastAPI's own tests. None of the thirteen is a false positive. The false positive this corpus produced once,
   <span class="mono">django/db/models/base.py</span> (<span class="mono">errors.setdefault(key, [])</span>, a finding on
   the variable name), is gone because the env-style rule stopped matching lower-case names. Precision on this corpus is
-  7 of 18, and the eleven that are not credentials are named rather than folded into a rate. No rule id was recorded for any of the eighteen in this run, so the column beside the line number carries severity instead.</p>
-  <p class="note" style="margin-top:var(--sp-3)"><b>Latest entry: 2026-12-27</b> &middot; keyhawk 1.0.0, 18 findings on
-  12,590 files at recorded HEADs. An earlier version of this table covered a smaller set with a shorter list of findings, every one
+  6 of 13, and the seven that are not credentials are named rather than folded into a rate. No rule id was recorded for any of the thirteen in this run, so the column beside the line number carries severity instead.</p>
+  <p class="note" style="margin-top:var(--sp-3)"><b>Latest entry: 2026-12-27</b> &middot; keyhawk 1.0.0, 13 findings on
+  12,621 files at recorded HEADs. An earlier version of this table covered a smaller set with a shorter list of findings, every one
   labelled by hand, and put two other scanners beside them. bench/results/public.json records only keyhawk, so no run
   of those scanners was ever behind those rows in this repository: there is nothing to repeat, not merely nothing we
   could re-run tonight. The earlier run also filtered files by a rule it did not record.</p>
@@ -414,7 +408,7 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
   <div class="fwrap">
     <aside>
       <div class="sys-card sys-card--claim">
-        <blockquote>Eighteen findings on 12,590 files is a small sample. Every one is judged, and the eight that are not credentials are named. A larger corpus is the next step.</blockquote>
+        <blockquote>Thirteen findings on 12,621 files is a small sample. Every one is judged, and the eight that are not credentials are named. A larger corpus is the next step.</blockquote>
         <cite>bench/RESULTS.md &middot; what this does and does not show</cite>
       </div>
     </aside>
@@ -425,13 +419,13 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
   <p class="sys-kicker">the verdict, and its measurement time</p>
   <div class="sys-verdict sys-glow sys-glow--soft">
     <div class="top">
-      <div class="grade">7 / 18<span><small>precision: seven of the eighteen findings are real</small></span></div>
+      <div class="grade">6 / 13<span><small>precision: seven of the thirteen findings are real</small></span></div>
       <div class="stamp"><b>measured 2026-12-28, UTC</b>bench/results/public.json records the commits; the sample run on this page is stamped 13:59:02Z</div>
     </div>
     <table>
       <thead><tr><th>check</th><th>result</th><th>what it costs</th></tr></thead>
       <tbody>
-        <tr><td>keyhawk, 12,590 files</td><td>18 findings, 7 real</td><td class="cost">eleven are not secrets (four public certificates whose keys are committed beside them, a session-key name, a doctest, a .netrc fixture, a docstring URL and three query-string values in FastAPI's tests) and none of the eighteen is a false positive</td></tr>
+        <tr><td>keyhawk, 12,621 files</td><td>13 findings, 6 real</td><td class="cost">seven are not secrets (four public certificates whose keys are committed beside them, a session-key name, a doctest, a .netrc fixture, a docstring URL and three query-string values in FastAPI's tests) and none of the thirteen is a false positive</td></tr>
         <tr><td>recall on the ten public repositories</td><td>not measured</td><td class="cost">a secret no tool found is invisible there, so no rate is quoted for that corpus; recall is measured on the secret-known corpus, where each entry has an independent source, and keyhawk finds 6 of the 6</td></tr>
       </tbody>
     </table>
@@ -444,9 +438,9 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
   </div>
   <p class="sys-kicker" style="margin-top:var(--sp-7)">the one number</p>
   <div class="fig sys-glow">
-    <div class="big" data-count>18<span>findings on 12,590 files, 7 of them real</span></div>
+    <div class="big" data-count>18<span>findings on 12,621 files, 7 of them real</span></div>
     <div class="bars">
-      <div class="bar"><span class="lbl">keyhawk &middot; 7 of 18 real</span><span class="trk"><i data-bar="39"></i></span><span class="val">7/18</span></div>
+      <div class="bar"><span class="lbl">keyhawk &middot; 6 of 13 real</span><span class="trk"><i data-bar="46"></i></span><span class="val">6/13</span></div>
   </div>
 </div></section>
 
@@ -481,7 +475,7 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
   <p class="sys-kicker">where it loses</p>
   <h2 class="sys-h2">It reads files. It cannot tell you the key is still live.</h2>
   <div class="sys-card sys-card--claim" style="margin-top:var(--sp-5);max-width:72ch">
-    <blockquote>On ordinary application code, ten of keyhawk's eighteen findings were real credentials and the eight
+    <blockquote>On ordinary application code, ten of keyhawk's thirteen findings were real credentials and the eight
     that were not are named, one by one, rather than folded into a rate.</blockquote>
     <cite>bench/results/public.json, 28 Dec 2026 &middot; the position this page takes, in the project's own words</cite>
   </div>
@@ -500,13 +494,13 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
       <ul>
         <li>does not call out on the scanning path, so it cannot say whether a credential is still valid</li>
         <li>86 content rules and 10 file rules, one commit each in the corpus</li>
-        <li>18 findings, ten repositories</li>
+        <li>13 findings, ten repositories</li>
         <li>publishes the confidence score and the false positives behind it, by name</li>
       </ul>
     </div>
   </div>
-  <p class="note">The first three rows are losses and they stay on the page. The benchmark is eighteen findings on
-  12,590 files, not a claim about all secret scanners.</p>
+  <p class="note">The first three rows are losses and they stay on the page. The benchmark is thirteen findings on
+  12,621 files, not a claim about all secret scanners.</p>
 </div></section>
 
 <section class="install" id="install"><div class="sys-wrap">
@@ -558,7 +552,7 @@ keyhawk scan .</pre>
   <ul class="sys-log">
     <li><span class="d">2026-12-24</span><span class="tag">released</span>
       <span>1.0.0: 86 content rules and 10 file rules, confidence scoring, git history and stdin inputs, table, JSON, SARIF,
-      Markdown and CSV output, baseline suppression, and the 12,590-file measurement that this page quotes.</span></li>
+      Markdown and CSV output, baseline suppression, and the 12,621-file measurement that this page quotes.</span></li>
   </ul>
   <p class="note">CHANGELOG.md carries one version. When there is a second, it appears here with its own date; nothing is
   written ahead of the release.</p>

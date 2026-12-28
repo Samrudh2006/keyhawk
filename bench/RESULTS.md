@@ -23,14 +23,14 @@ each run file records its own commits rather than pointing at a branch.
 below shallow at their default-branch HEAD, records each commit, scans with keyhawk in its
 default configuration and writes every finding as a path and line.
 
-The run recorded in `bench/results/public.json`: **18 findings on 12,590 files** across the
+The run recorded in `bench/results/public.json`: **13 findings on 12,621 files** across the
 ten repositories, every one opened at the recorded commit and judged, with the judgement and
 its reason in `bench/labels.json`.
 
-**7 are real credentials**: flask's `tests/test_apps/.env`, the four private keys under
+**6 are real credentials**: flask's `tests/test_apps/.env`, the four private keys under
 psf/requests `tests/certs`, and two in axios `tests/unit/adapters` (`key.pem` twice).
 
-**11 are not secrets at all**: the three `server.pem` and `client.pem` files under psf/requests
+**7 are not secrets at all**: the three `server.pem` and `client.pem` files under psf/requests
 `tests/certs` and axios `cert.pem`, five public certificates whose keys are committed beside
 them as `.key` files - the certificate is published by design and the key is the secret - plus
 django `django/contrib/auth/views.py:246` (a session-key name, not a token),
@@ -54,7 +54,7 @@ rather than a perfect one.
 is gone rather than re-judged: the env-style rule stopped matching lower-case names, so the
 finding is no longer reported and its judgement left `bench/labels.json` with it.
 
-Precision on this corpus is therefore 7 of 18, and the eleven findings that are not secrets are
+Precision on this corpus is therefore 6 of 13, and the seven findings that are not secrets are
 named rather than folded into a rate. Three of those eleven used to be counted as real: the
 `server.pem` and `client.pem` files under psf/requests `tests/certs` were labelled as certificates
 carrying their private keys, and read at the recorded commit they are certificate chains with no
@@ -147,7 +147,7 @@ per-tool timeout, so it was scanned in the tree's parts and the union recorded.
 
 | Tool | Findings | Files | Known-real found | Recall | Noise files |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| keyhawk | 16 | 14 | 6 | 6/6 | 8 |
+| keyhawk | 16 | 14 | 6 | 6/6 | 4 |
 | gitleaks | 41 | 31 | 5 | 5/6 | 0 |
 | trufflehog | 71 | 35 | 5 | 5/6 | 0 |
 | detect-secrets | 537 | 258 | 5 | 5/6 | 1 |

@@ -39,12 +39,12 @@ class PageNumberTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_the_guard_fails_when_the_files_scanned_moves(self):
-        self.assertIn("<b data-count>12,590</b>", self.page)
-        self.assert_fails(self.page.replace("<b data-count>12,590</b>", "<b data-count>12,510</b>", 1),
-                          "12,510")
+        self.assertIn("<b data-count>12,621</b>", self.page)
+        self.assert_fails(self.page.replace("<b data-count>12,621</b>", "<b data-count>12,521</b>", 1),
+                          "12,521")
 
     def test_the_guard_fails_when_the_finding_count_moves(self):
-        self.assert_fails(self.page.replace("18 findings", "20 findings"), "'18 findings'")
+        self.assert_fails(self.page.replace("13 findings", "15 findings"), "'13 findings'")
 
     def test_the_guard_fails_when_the_measurement_date_moves(self):
         """The stamp is the run's own date, so a different date is a failure."""
@@ -54,8 +54,8 @@ class PageNumberTests(unittest.TestCase):
 
     def test_the_guard_fails_when_a_number_written_as_a_word_moves(self):
         """A number word is the same claim as its digits, so it is guarded the same way."""
-        self.assertIn("Eighteen findings is a small sample", self.page)
-        self.assert_fails(self.page.replace("Eighteen findings is a small sample",
+        self.assertIn("Thirteen findings is a small sample", self.page)
+        self.assert_fails(self.page.replace("Thirteen findings is a small sample",
                                             "Twenty findings is a small sample", 1), "small sample")
 
     def test_the_guard_fails_when_the_rule_counts_move(self):
@@ -74,9 +74,9 @@ class PageNumberTests(unittest.TestCase):
                           "where the run says")
 
     def test_the_guard_fails_when_the_bar_finding_count_moves(self):
-        self.assertIn("3 files &middot; 6 findings", self.page)
-        self.assert_fails(self.page.replace("3 files &middot; 6 findings",
-                                            "3 files &middot; 7 findings", 1), "6 findings")
+        self.assertIn("3 files &middot; 5 findings", self.page)
+        self.assert_fails(self.page.replace("3 files &middot; 5 findings",
+                                            "3 files &middot; 6 findings", 1), "5 findings")
 
     def test_the_guard_fails_when_the_block_is_called_a_real_run(self):
         """It is a synthetic tree built by a script, so the page may not call it real."""

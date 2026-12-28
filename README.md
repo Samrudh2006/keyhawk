@@ -1,12 +1,12 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/Samrudh2006/keyhawk/main/docs/img/keyhawk-header.svg" alt="keyhawk: 7 real secrets found and no false positive across 12,590 files from ten public repositories" width="940">
+  <img src="https://raw.githubusercontent.com/Samrudh2006/keyhawk/main/docs/img/keyhawk-header.svg" alt="keyhawk: 6 real secrets found and no false positive across 12,621 files from ten public repositories" width="940">
 </div>
 
 **[Live page: samrudh2006.github.io/keyhawk](https://samrudh2006.github.io/keyhawk/)** &nbsp;·&nbsp; runs in the browser, no install, no account, no key
 
 **Secret scanning that publishes its own error rate, and never sends a found secret anywhere.**
 
-Measured on the current corpus: **18 findings on 12,590 files from ten real public repositories**, seven of them real credentials, eleven that are not secrets, no false positive - every finding opened at the recorded commit and judged by hand in `bench/results/public.json` and `bench/labels.json`. The 2026-12-24 comparison is kept further down as a record, and it is not reproducible from this repository.
+Measured on the current corpus: **13 findings on 12,621 files from ten real public repositories**, six of them real credentials, seven that are not secrets, no false positive - every finding opened at the recorded commit and judged by hand in `bench/results/public.json` and `bench/labels.json`. The 2026-12-24 comparison is kept further down as a record, and it is not reproducible from this repository.
 
 
 <p align="center">
@@ -146,7 +146,7 @@ What it cannot prove, and says so: a copy taken before the rewrite, the remote, 
 ## Measured accuracy: the 2026-12-24 comparison, kept for the record
 
 This section is one measurement, dated, and it is not the corpus the page's current figures come from. That
-corpus is `bench/results/public.json` - 18 findings on 12,590 files at the recorded commits, hand-labelled in
+corpus is `bench/results/public.json` - 13 findings on 12,621 files at the recorded commits, hand-labelled in
 `bench/labels.json` - and it is the one the page states. This table is the older run: 1,500 files, 8 findings,
 four tools, no result file left in the repository and therefore not reproducible. It is here because deleting a
 measurement that turned out to be weaker is worse than showing it with its date on it.
@@ -313,7 +313,7 @@ anywhere accepted a stale one because an older copy of it was still on the page.
 
 ## Honest limits
 
-- Eight findings in the 2026-12-24 comparison is a small sample, and that comparison is not reproducible; the current corpus is 18 findings on 12,590 files, and it is the one with a committed result file.
+- Eight findings in the 2026-12-24 comparison is a small sample, and that comparison is not reproducible; the current corpus is 13 findings on 12,621 files, and it is the one with a committed result file.
 - The corpus is ten public repositories at one commit each, not a scan of the internet.
 - trufflehog was run with verification off to keep the run offline and repeatable. That is a different
   configuration from trufflehog with verification on, and the table labels it that way.

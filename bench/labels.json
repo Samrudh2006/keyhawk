@@ -6,11 +6,6 @@
   "not-a-secret": "the finding is real output but the material is not a credential: a public certificate, a documentation placeholder or an example"
  },
  "labels": {
-  "axios__axios/tests/unit/adapters/cert.pem": {
-   "label": "not-a-secret",
-   "reason": "a public certificate with no private key in the file; the key is the secret, a certificate is published by design",
-   "short": "not a secret: public certificate, no private key"
-  },
   "axios__axios/tests/unit/adapters/key.pem": {
    "label": "known-real",
    "reason": "a committed RSA private key used as a TLS test fixture: a real key, test-scoped, and the same category as the requests keys",
@@ -61,30 +56,15 @@
    "reason": "a committed private key, expired, and still a real credential",
    "short": "known real"
   },
-  "psf__requests/tests/certs/expired/server/server.pem": {
-   "label": "not-a-secret",
-   "reason": "a public certificate with no private key in the file - it is the certificate half of the pair, and the key that pairs with it is committed beside it as a .key file",
-   "short": "not a secret: public certificate, key committed beside it"
-  },
   "psf__requests/tests/certs/mtls/client/client.key": {
    "label": "known-real",
    "reason": "a committed private key for a mutual-TLS test client",
    "short": "known real"
   },
-  "psf__requests/tests/certs/mtls/client/client.pem": {
-   "label": "not-a-secret",
-   "reason": "a public certificate with no private key in the file - it is the certificate half of the pair, and the key that pairs with it is committed beside it as a .key file",
-   "short": "not a secret: public certificate, key committed beside it"
-  },
   "psf__requests/tests/certs/valid/server/server.key": {
    "label": "known-real",
    "reason": "a committed private key, still valid",
    "short": "known real"
-  },
-  "psf__requests/tests/certs/valid/server/server.pem": {
-   "label": "not-a-secret",
-   "reason": "a public certificate with no private key in the file - it is the certificate half of the pair, and the key that pairs with it is committed beside it as a .key file",
-   "short": "not a secret: public certificate, key committed beside it"
   }
  },
  "unlabelled_reason": "not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence"

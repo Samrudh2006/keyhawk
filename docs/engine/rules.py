@@ -492,9 +492,16 @@ FILE_RULES = [
          _r(r"(^|/)(?:\.env(\.[A-Za-z0-9_]+)?|env\.(?:local|prod|production|staging|dev))$"),
          HIGH, 0.8, secret_group=0,
          note="Environment files hold live values; the repository should carry .env.example."),
+    # A .pem is as often a certificate as a key, and a certificate is published by design: the
+    # secret is the key beside it. Reporting the name alone made four public certificates on the
+    # public corpus read as critical private keys, which is a false positive a reader pays for in
+    # trust. A .pem that actually holds a key is caught by private-key-block, on its contents.
     Rule("private-key-file", "Private key file",
-         _r(r"(^|/)(?:id_(?:rsa|dsa|ecdsa|ed25519)|[^/]*\.(?:pem|key|p12|pfx|jks|keystore|ppk))$"),
-         CRITICAL, 0.85, secret_group=0),
+         _r(r"(^|/)(?:id_(?:rsa|dsa|ecdsa|ed25519)|[^/]*\.(?:key|p12|pfx|jks|keystore|ppk))$"),
+         CRITICAL, 0.85, secret_group=0,
+         note="A private key is named by its file: a .key, a keystore or a PKCS#12 bundle. A .pem "
+              "is not in this list, because a .pem is as often a public certificate; a .pem holding "
+              "a key is reported by private-key-block."),
     Rule("netrc-file", ".netrc with credentials",
          _r(r"(^|/)\.netrc$"), HIGH, 0.8, secret_group=0),
     Rule("pgpass-file", ".pgpass file",
