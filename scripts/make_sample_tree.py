@@ -52,11 +52,16 @@ PEM = (
 
 def build(dest: str) -> str:
     os.makedirs(os.path.join(dest, "src"), exist_ok=True)
-    with open(os.path.join(dest, ".env"), "w", encoding="utf-8") as fh:
+    # newline="" keeps the bytes identical on every platform: written in text mode,
+    # Windows turns each \n into \r\n and the page's byte count - which is a real
+    # count of a real tree - is 577 instead of 560, so the page check fails on a page
+    # that is right. The tree is a fixture; the fixture should be the same tree
+    # wherever it is built.
+    with open(os.path.join(dest, ".env"), "w", encoding="utf-8", newline="") as fh:
         fh.write(ENV.format(aws_id=AWS_ID, secret=AWS_SECRET, password=DB_PASSWORD))
-    with open(os.path.join(dest, "src", "deploy.pem"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(dest, "src", "deploy.pem"), "w", encoding="utf-8", newline="") as fh:
         fh.write(PEM.format(body=KEY_BODY))
-    with open(os.path.join(dest, "src", "app.py"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(dest, "src", "app.py"), "w", encoding="utf-8", newline="") as fh:
         fh.write(APP)
     return dest
 
