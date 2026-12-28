@@ -250,6 +250,18 @@ def main(argv=None) -> int:
     want('rulesEl.textContent = "";' in page,
          "the console does not clear the rules line between runs")
 
+    # 8g. A rule's severity is shown where the format carries keyhawk's own severity, and not
+    # where it carries a different scale: SARIF's level is not keyhawk's severity.
+    want("function add(id, severity)" in page,
+         "the console's rules line cannot carry a severity at all")
+    want('if (severity) seen[id].severities[String(severity).toLowerCase()] = true;' in page,
+         "the console does not record each rule's severity")
+    want('add(r.ruleId, null)' in page,
+         "the console reads a severity out of a SARIF report, which carries the code-scanning level "
+         "rather than keyhawk's severity")
+    want('var tag = names.length === 1 ? " (" + names[0] + ")" : "";' in page,
+         "the console prints a severity for a rule whose findings do not share one")
+
     # 9. The landing page describes what the console now does.
     checks += 1
     if index:

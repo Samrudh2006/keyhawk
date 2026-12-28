@@ -216,21 +216,31 @@ footer{border-top:1px solid var(--line);padding:16px 0 40px;font-family:var(--mo
      able to see that where they ran it, in whichever format they asked for. */
   /* Which rules fired in this run, read from the report the visitor asked for. The tool
      publishes a per-rule account on its measured corpus; this is the same question asked of
-     the file in front of them. */
+     the file in front of them. A rule's severity is shown where the format carries keyhawk's
+     own severity, and left out where it does not rather than guessed from another scale. */
   function rulesFromReport(fmt, text) {
-    var ids = [];
+    var seen = [], order = [];
+    function add(id, severity) {
+      id = String(id || "").trim();
+      if (!id) return;
+      if (!seen[id]) { seen[id] = { count: 0, severities: {} }; order.push(id); }
+      seen[id].count += 1;
+      if (severity) seen[id].severities[String(severity).toLowerCase()] = true;
+    }
     try {
       if (fmt === "json") {
-        ids = (JSON.parse(text).findings || []).map(function (f) { return f.rule_id; });
+        (JSON.parse(text).findings || []).forEach(function (f) { add(f.rule_id, f.severity); });
       } else if (fmt === "sarif") {
-        var run = ((JSON.parse(text).runs || [])[0]) || {};
-        ids = (run.results || []).map(function (r) { return r.ruleId; });
+        /* SARIF carries the code-scanning level, not keyhawk's severity. */
+        (((JSON.parse(text).runs || [])[0] || {}).results || []).forEach(function (r) { add(r.ruleId, null); });
       } else if (fmt === "csv") {
-        var rows = text.split("\n").filter(function (line) {
+        text.split("\n").filter(function (line) {
           var t = line.trim();
           return t !== "" && t.charAt(0) !== "#";
-        }).slice(1);
-        ids = rows.map(function (line) { return (line.split(",")[2] || "").replace(/"/g, ""); });
+        }).slice(1).forEach(function (line) {
+          var cells = line.split(",");
+          add((cells[2] || "").replace(/"/g, ""), (cells[0] || "").replace(/"/g, ""));
+        });
       } else if (fmt === "markdown") {
         var lines = text.split("\n");
         for (var i = 0; i < lines.length; i++) {
@@ -238,21 +248,21 @@ footer{border-top:1px solid var(--line);padding:16px 0 40px;font-family:var(--mo
           if (line.charAt(0) !== "|" || /^\|[\s:|-]+\|$/.test(line)) continue;
           if (/\brule\b/i.test(line) && /\bseverity\b/i.test(line)) continue;
           var cells = line.split("|");
-          if (cells.length > 3) ids.push(String(cells[3]).replace(/`/g, "").trim());
+          if (cells.length > 3) {
+            add(String(cells[3]).replace(/`/g, "").trim(), String(cells[1]).replace(/`/g, "").trim());
+          }
         }
       }
     } catch (err) {
       return null;
     }
-    var counts = {}, order = [];
-    for (var j = 0; j < ids.length; j++) {
-      var id = String(ids[j] || "").trim();
-      if (!id) continue;
-      if (!counts[id]) { counts[id] = 0; order.push(id); }
-      counts[id] += 1;
-    }
     if (!order.length) return null;
-    return order.map(function (id) { return id + " \u00d7" + counts[id]; }).join(", ");
+    return order.map(function (id) {
+      var row = seen[id];
+      var names = Object.keys(row.severities);
+      var tag = names.length === 1 ? " (" + names[0] + ")" : "";
+      return id + " \u00d7" + row.count + tag;
+    }).join(", ");
   }
 
   function coverageFromReport(fmt, text) {
