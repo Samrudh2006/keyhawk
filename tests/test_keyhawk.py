@@ -279,6 +279,22 @@ class TestFalsePositiveControl(unittest.TestCase):
                      'FALLBACK_SIGNING_KEY = "abc123def456"'):
             self.assertIn("default-credential-constant", ids(text), text)
 
+    # A .env that ships with the source is where a default credential lives, and its value is
+    # often a word: Budibase shipped INTERNAL_API_KEY=budibase.
+    def test_a_shipped_env_credential_is_reported(self):
+        hits = [f for f in scan_text("INTERNAL_API_KEY=budibase", path="hosting/.env")
+                if f.rule_id == "shipped-env-credential"]
+        self.assertEqual(len(hits), 1, "the Budibase default was not reported")
+
+    def test_the_shipped_env_rule_stays_out_of_other_files(self):
+        for path in ("src/config.js", "appsettings.json", "README.md"):
+            self.assertNotIn("shipped-env-credential",
+                             ids("INTERNAL_API_KEY=budibase", path=path), path)
+
+    def test_a_shipped_env_instruction_or_reference_is_quiet(self):
+        for text in ("API_KEY=changeme", "API_KEY=your-key-here", "API_KEY=${API_KEY}"):
+            self.assertNotIn("shipped-env-credential", ids(text, path="hosting/.env"), text)
+
     def test_only_the_query_string_rule_declares_the_exemption(self):
         from keyhawk.rules import RULES
         self.assertEqual([r.id for r in RULES if r.doc_exempt], ["query-string-credential"])

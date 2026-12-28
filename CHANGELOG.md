@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- A credential in a `.env` file that ships with the source is reported. Budibase shipped
+  `INTERNAL_API_KEY=budibase` in `hosting/.env`, and every rule read that as a word: eight
+  characters, no digit, entropy 2.75 - the same entropy as "changeme", which is the instruction the
+  placeholder filter exists to keep quiet. `shipped-env-credential` reads the file instead of the
+  value's shape, is scoped to files that ship as environment files, and still keeps `changeme`,
+  `your-key-here` and `${API_KEY}` quiet. Precision on the ten-repository corpus is unchanged at 18
+  findings, and the secret-known corpus reads 5 of 5. 84 content rules, 94 in total.
 - A fifth secret-known entry, and a miss that exposes a weak test rather than a weak rule: `Budibase`
   at `v4.1.0` ships `INTERNAL_API_KEY=budibase` in `hosting/.env:14`, named by
   GHSA-5fwm-m2ww-93vv, and keyhawk reports 63 findings on that tree - one of them in that same

@@ -64,6 +64,10 @@ SOFT_CONTEXT_RE = re.compile(
 ENV_NAME_RE = re.compile(r"^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*_(?:TOKEN|KEY|SECRET|PASSWORD|PASSWD|CREDENTIAL)$")
 
 
+# A file that ships as an environment file: .env, .env.example, .env.template, env.dist.
+SHIPPED_ENV_RE = re.compile(r"(?i)(?:^|/)(?:\.env(?:\.[A-Za-z0-9_.-]+)?|env(?:\.example|\.template|\.dist|\.sample)?)$")
+
+
 LOCKFILE_RE = re.compile(
     r"(?i)(?:^|/)(?:package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|"
     r"poetry\.lock|Pipfile\.lock|Cargo\.lock|composer\.lock|go\.sum|Gemfile\.lock|"
@@ -321,6 +325,16 @@ def _rule_extra_check(rule: Rule, value: str, path: str = "") -> bool:
         if "->" in value or "=>" in value:
             return False
         return True
+    if rule.id == "shipped-env-credential":
+        # Only a file that ships as a .env: the same assignment in application code is a constant,
+        # and the rules that read constants already cover it.
+        if not SHIPPED_ENV_RE.search(path):
+            return False
+        lowered = value.lower()
+        if any(word in lowered for word in PLACEHOLDER_WORDS):
+            return False
+        # A reference is where the value comes from, not the value.
+        return not (value.startswith(("$", "{", "<", "%(")) or "${" in value)
     if rule.id == "default-credential-constant":
         lowered = value.lower()
         if any(word in lowered for word in PLACEHOLDER_WORDS):

@@ -317,6 +317,21 @@ RULES = [
              "Context decides whether it is a real value or a placeholder.",
     ),
     Rule(
+        "shipped-env-credential",
+        "Credential in a shipped .env",
+        # A .env file that ships with the source is read by every deployment that does not replace
+        # it, and its values are often words: Budibase shipped INTERNAL_API_KEY=budibase, which
+        # every length and entropy rule reads as a word rather than a key. The file is the evidence.
+        _r(r"(?m)^[ \t]*(?:export[ \t]+)?([A-Z][A-Z0-9_]*(?:API_?KEY|TOKEN|SECRET|PASSWORD|PASSWD|"
+           r"CREDENTIAL)[A-Z0-9_]*)[ \t]*=[ \t]*[\"']?([A-Za-z0-9][^\s\"'#]{5,120})[\"']?[ \t]*$"),
+        MEDIUM,
+        0.5,
+        secret_group=2,
+        entropy_min=1.8,
+        note="A credential assigned in a .env file that ships with the source. If a deployment does "
+             "not replace it, that value is the credential.",
+    ),
+    Rule(
         "default-credential-constant",
         "Shipped default credential",
         # A default that ships in the source is a credential whenever nobody overrides it, and the
@@ -493,6 +508,7 @@ PREFILTER = re.compile(
     r"|accessToken|refreshToken|apiKey|apiToken|clientSecret|privateKey|signingKey|signingSecret"
     r"|sessionSecret|encryptionKey|encryptionSecret)['\"]?\s*[:=]|"
     # any name that ends in a credential word, in any of the spellings a config uses
+    r"|[A-Z][A-Z0-9_]*(?:API_?KEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL)[A-Z0-9_]*[ \t]*=[ \t]*[^\s]"
     r"|(?:DEFAULT|FALLBACK|SHIPPED|BUILTIN)[_\- ]?(?:SECRET|PASSWORD|PASSWD|TOKEN|KEY|CREDENTIAL|SIGNING_KEY)[\"']?\s*[:=]"
     r"|[A-Za-z0-9_.\-]*(?:secret|token|apikey|api[_-]key|access[_-]?key|private[_-]?key|password|passwd|pwd|credential)[A-Za-z0-9_.\-]*['\"]?\s*[:=]|"
     r"['\"][A-Za-z0-9+/=_\-]{20,}['\"]"
