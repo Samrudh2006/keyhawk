@@ -11,16 +11,6 @@
    "reason": "a committed RSA private key used as a TLS test fixture: a real key, test-scoped, and the same category as the requests keys",
    "short": "known real: test private key"
   },
-  "django__django/django/contrib/auth/views.py": {
-   "label": "not-a-secret",
-   "reason": "a session-key name, not a token: the string is the key a reset token is stored under",
-   "short": "not a secret"
-  },
-  "django__django/django/template/base.py": {
-   "label": "not-a-secret",
-   "reason": "a doctest example string: token = 'variable|default:\"Default value\"|date:\"Y-m-d\"'",
-   "short": "not a secret: doctest example string"
-  },
   "encode__httpx/httpx/_urls.py": {
    "label": "not-a-secret",
    "reason": "a docstring example that breaks a URL into its parts; the password field literally reads a%20secret",
@@ -30,16 +20,6 @@
    "label": "not-a-secret",
    "reason": "a test fixture with example values: machine netrcexample.org, login example-username, password example-password",
    "short": "not a secret"
-  },
-  "tiangolo__fastapi/tests/test_request_params/test_field_options.py": {
-   "label": "not-a-secret",
-   "reason": "a UUID-shaped literal in a test of query-parameter parsing, not a credential",
-   "short": "not a secret: a UUID in a query-parameter test"
-  },
-  "tiangolo__fastapi/tests/test_telemetry/test_http.py": {
-   "label": "not-a-secret",
-   "reason": "a query-string value in a test that asserts a URL is forwarded, not a credential",
-   "short": "not a secret: a query-string value in a telemetry test"
   },
   "pallets__flask/tests/test_apps/.env": {
    "label": "known-real",
@@ -65,6 +45,16 @@
    "label": "known-real",
    "reason": "a committed private key, still valid",
    "short": "known real"
+  },
+  "django__django/django/contrib/auth/views.py": {
+   "label": "not-a-secret",
+   "reason": "a session-key name, not a token: the constant names the key a session is stored under",
+   "short": "not a secret: a session-key name"
+  },
+  "tiangolo__fastapi/tests/test_telemetry/test_http.py": {
+   "label": "not-a-secret",
+   "reason": "a query-string value in a test asserting a URL is forwarded, not a credential",
+   "short": "not a secret: a test's query-string value"
   }
  },
  "unlabelled_reason": "not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence"

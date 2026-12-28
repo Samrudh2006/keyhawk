@@ -44,7 +44,7 @@ class PageNumberTests(unittest.TestCase):
                           "12,521")
 
     def test_the_guard_fails_when_the_finding_count_moves(self):
-        self.assert_fails(self.page.replace("13 findings", "15 findings"), "'13 findings'")
+        self.assert_fails(self.page.replace("10 findings", "12 findings"), "'10 findings'")
 
     def test_the_guard_fails_when_the_measurement_date_moves(self):
         """The stamp is the run's own date, so a different date is a failure."""
@@ -54,8 +54,8 @@ class PageNumberTests(unittest.TestCase):
 
     def test_the_guard_fails_when_a_number_written_as_a_word_moves(self):
         """A number word is the same claim as its digits, so it is guarded the same way."""
-        self.assertIn("Thirteen findings is a small sample", self.page)
-        self.assert_fails(self.page.replace("Thirteen findings is a small sample",
+        self.assertIn("Ten findings is a small sample", self.page)
+        self.assert_fails(self.page.replace("Ten findings is a small sample",
                                             "Twenty findings is a small sample", 1), "small sample")
 
     def test_the_guard_fails_when_the_rule_counts_move(self):

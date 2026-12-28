@@ -554,7 +554,8 @@ def main(argv: list[str] | None = None) -> int:
     values.extend(judged.values())
     # The page says how many of the rules fired on this corpus. That is a count over the run's
     # own rule ids, so it is derived here rather than left to match a number by luck.
-    values.append(len({f.get("rule") for repo in run["repos"] for f in repo["findings"] if f.get("rule")}))
+    fired = len({f.get("rule") for repo in run["repos"] for f in repo["findings"] if f.get("rule")})
+    values.extend([fired, len(RULES) - fired])
     accounted = set()
     for value in values:
         accounted |= rendered(value)

@@ -1,7 +1,7 @@
 {
   "cloned_at_head": true,
   "labels_source": "bench/labels.json",
-  "measured_at": "2026-12-28T16:41:57Z",
+  "measured_at": "2026-12-28T17:49:30Z",
   "repos": [
     {
       "commit": "49943b5a94413a530761350f04e896f76e8d620e",
@@ -22,7 +22,7 @@
       "repo": "pallets/flask"
     },
     {
-      "commit": "411597aec6a58dd07c89e27edfd3c092fc5a9cb8",
+      "commit": "0829e2000fcdc6d2a9874b0d6810d597ae8aeae0",
       "files": 128,
       "finding_count": 4,
       "findings": [
@@ -95,34 +95,14 @@
       "repo": "axios/axios"
     },
     {
-      "commit": "13e1aa5e109c31341f0d2652f28c590c22ee49cb",
+      "commit": "044cfc3faf3971801c58307293f4481c146ac3de",
       "files": 3318,
-      "finding_count": 3,
+      "finding_count": 1,
       "findings": [
         {
           "confidence": 0.576,
           "judged": "not-a-secret",
-          "judged_reason": "a UUID-shaped literal in a test of query-parameter parsing, not a credential",
-          "line": 93,
-          "path": "tests/test_request_params/test_field_options.py",
-          "rule": "query-string-credential",
-          "rule_name": "Credential in a URL query string",
-          "severity": "high"
-        },
-        {
-          "confidence": 0.576,
-          "judged": "not-a-secret",
-          "judged_reason": "a UUID-shaped literal in a test of query-parameter parsing, not a credential",
-          "line": 116,
-          "path": "tests/test_request_params/test_field_options.py",
-          "rule": "query-string-credential",
-          "rule_name": "Credential in a URL query string",
-          "severity": "high"
-        },
-        {
-          "confidence": 0.576,
-          "judged": "not-a-secret",
-          "judged_reason": "a query-string value in a test that asserts a URL is forwarded, not a credential",
+          "judged_reason": "a query-string value in a test asserting a URL is forwarded, not a credential",
           "line": 42,
           "path": "tests/test_telemetry/test_http.py",
           "rule": "query-string-credential",
@@ -135,27 +115,17 @@
     {
       "commit": "7f097d7c2c20b1cd09754ee737665317f1ccb17e",
       "files": 7063,
-      "finding_count": 2,
+      "finding_count": 1,
       "findings": [
         {
           "confidence": 0.72,
           "judged": "not-a-secret",
-          "judged_reason": "a session-key name, not a token: the string is the key a reset token is stored under",
+          "judged_reason": "a session-key name, not a token: the constant names the key a session is stored under",
           "line": 246,
           "path": "django/contrib/auth/views.py",
           "rule": "env-credential-assignment",
           "rule_name": "Credential in an environment file",
           "severity": "high"
-        },
-        {
-          "confidence": 0.45,
-          "judged": "not-a-secret",
-          "judged_reason": "a doctest example string: token = 'variable|default:\"Default value\"|date:\"Y-m-d\"'",
-          "line": 874,
-          "path": "django/template/base.py",
-          "rule": "generic-secret-assignment",
-          "rule_name": "Secret-looking assignment",
-          "severity": "medium"
         }
       ],
       "repo": "django/django"
@@ -216,7 +186,7 @@
   ],
   "totals": {
     "files": 12621,
-    "findings": 13,
+    "findings": 10,
     "repos": 10
   }
 }

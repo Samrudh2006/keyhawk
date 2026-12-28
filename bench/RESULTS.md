@@ -147,7 +147,7 @@ per-tool timeout, so it was scanned in the tree's parts and the union recorded.
 
 | Tool | Findings | Files | Known-real found | Recall | Noise files |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| keyhawk | 11 | 10 | 6 | 6/6 | 4 |
+| keyhawk | 11 | 10 | 6 | 6/6 | 2 |
 | gitleaks | 41 | 31 | 5 | 5/6 | 0 |
 | trufflehog | 71 | 35 | 5 | 5/6 | 0 |
 | detect-secrets | 537 | 258 | 5 | 5/6 | 1 |

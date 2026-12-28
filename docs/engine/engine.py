@@ -48,6 +48,7 @@ PLACEHOLDER_RE = re.compile(
       | test(?:ing)?(?:[-_]?(?:key|token|secret|value|password|pass|user))? 
       | pass(?:word|wd|phrase)?|secret|token|key|value|none|null|nil|undefined
       | redacted|removed|hidden|notreal|not[-_]?a[-_]?real|invalid|missing
+      | [0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}   # a UUID is an identifier
       | todo|fixme|tbd|n/a|na|empty|default|changethis
       | (?:0{4,}|1{4,}|9{4,}|1234(?:5678)?|abc123|qwerty|letmein|admin|root)
     )$"""
@@ -175,6 +176,9 @@ def _is_placeholder(value: str) -> bool:
         return True
     return False
 
+
+# The line a doctest prints its example on, with the prompt or the continuation marker.
+DOCTEST_RE = re.compile(r"^\s*(?:>>>|\.\.\.)\s")
 
 MINIFIED_EXT_RE = re.compile(r"\.(?:m?js|css)$", re.I)
 
@@ -610,6 +614,10 @@ def scan_line(
     if not line or len(line) < 8:
         return []
     if any(marker in line for marker in ALLOW_MARKERS):
+        return []
+    # A doctest line is a printed example, by construction: ">>> token = 'variable|default:...'"
+    # is documentation of what an expression evaluates to, not a value anyone can use.
+    if DOCTEST_RE.match(line):
         return []
     if not PREFILTER.search(line):
         return []
