@@ -234,6 +234,24 @@ def _context_adjustment(value: str, line: str, path: str, rule: Rule,
         factor *= 0.05
         reasons.append("placeholder value")
 
+    # Two shapes that only look like credentials in a test, scoped to the rules that meet them
+    # there rather than applied to every rule. A value that is a lower-case identifier with no
+    # digits is a name the code stores a key under, not a key: django's
+    # INTERNAL_RESET_SESSION_TOKEN = "_password_reset_token". The digit and case requirements are
+    # load-bearing: DB_PASSWORD=Sup3rS3cretPw is a password and must stay reported. A query-string value that is lower-case words joined by hyphens is
+    # a label a test writes to see it round-trip: fastapi's sig=signature-secret. Neither shape
+    # reaches a real credential this repository has seen, and both are narrower than the
+    # all-lower-case rule that was tried and thrown away for costing Budibase and
+    # "shannon-router-key" their findings.
+    if (rule.id == "env-credential-assignment"
+            and re.fullmatch(r"[a-z_][a-z0-9_]*", value or "")
+            and not any(c.isdigit() for c in value or "")):
+        factor *= 0.05
+        reasons.append("value is a name, not a key")
+    if rule.id == "query-string-credential" and re.fullmatch(r"[a-z]+(?:-[a-z]+)+", value or ""):
+        factor *= 0.05
+        reasons.append("value is a written label")
+
     if rule.base_confidence < 0.9 and CODE_LIKE_RE.search(value):
         factor *= 0.1
         reasons.append("value is an expression, not a literal")

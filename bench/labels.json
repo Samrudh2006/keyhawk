@@ -45,16 +45,6 @@
    "label": "known-real",
    "reason": "a committed private key, still valid",
    "short": "known real"
-  },
-  "django__django/django/contrib/auth/views.py": {
-   "label": "not-a-secret",
-   "reason": "a session-key name, not a token: the constant names the key a session is stored under",
-   "short": "not a secret: a session-key name"
-  },
-  "tiangolo__fastapi/tests/test_telemetry/test_http.py": {
-   "label": "not-a-secret",
-   "reason": "a query-string value in a test asserting a URL is forwarded, not a credential",
-   "short": "not a secret: a test's query-string value"
   }
  },
  "unlabelled_reason": "not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence"

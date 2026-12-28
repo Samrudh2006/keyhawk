@@ -23,7 +23,7 @@ each run file records its own commits rather than pointing at a branch.
 below shallow at their default-branch HEAD, records each commit, scans with keyhawk in its
 default configuration and writes every finding as a path and line.
 
-The run recorded in `bench/results/public.json`: **13 findings on 12,621 files** across the
+The run recorded in `bench/results/public.json`: **8 findings on 12,623 files** across the
 ten repositories, every one opened at the recorded commit and judged, with the judgement and
 its reason in `bench/labels.json`.
 
@@ -147,10 +147,10 @@ per-tool timeout, so it was scanned in the tree's parts and the union recorded.
 
 | Tool | Findings | Files | Known-real found | Recall | Noise files |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| keyhawk | 11 | 10 | 6 | 6/6 | 2 |
+| keyhawk | 11 | 10 | 6 | 6/6 | 0 |
 | gitleaks | 41 | 31 | 5 | 5/6 | 0 |
 | trufflehog | 71 | 35 | 5 | 5/6 | 0 |
-| detect-secrets | 537 | 258 | 5 | 5/6 | 1 |
+| detect-secrets | 537 | 258 | 5 | 5/6 | 0 |
 
 Scanned in parts rather than one pass, the union recorded: detect-secrets on django/django. A tree whose single pass does not finish inside the per-tool timeout is split at its directories, and every tool here reads each file on its own, so the union is the same set of findings a finished pass would have produced.
 <!-- comparison-table:end -->

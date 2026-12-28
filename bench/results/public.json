@@ -1,7 +1,7 @@
 {
   "cloned_at_head": true,
   "labels_source": "bench/labels.json",
-  "measured_at": "2026-12-28T17:49:30Z",
+  "measured_at": "2026-12-28T19:19:02Z",
   "repos": [
     {
       "commit": "49943b5a94413a530761350f04e896f76e8d620e",
@@ -22,7 +22,7 @@
       "repo": "pallets/flask"
     },
     {
-      "commit": "0829e2000fcdc6d2a9874b0d6810d597ae8aeae0",
+      "commit": "c184a0aa7339f34552864ca8adcd1b9b5191e9ea",
       "files": 128,
       "finding_count": 4,
       "findings": [
@@ -77,8 +77,8 @@
       "repo": "expressjs/express"
     },
     {
-      "commit": "eb0c227698593c404b93f899df5f82395c5153a3",
-      "files": 539,
+      "commit": "f62b93b99eaaa19562792d22d249039ca8ec0d9a",
+      "files": 541,
       "finding_count": 1,
       "findings": [
         {
@@ -95,39 +95,17 @@
       "repo": "axios/axios"
     },
     {
-      "commit": "044cfc3faf3971801c58307293f4481c146ac3de",
+      "commit": "3c09ba28f63082a0ff1ab44ad699596d7f4d3673",
       "files": 3318,
-      "finding_count": 1,
-      "findings": [
-        {
-          "confidence": 0.576,
-          "judged": "not-a-secret",
-          "judged_reason": "a query-string value in a test asserting a URL is forwarded, not a credential",
-          "line": 42,
-          "path": "tests/test_telemetry/test_http.py",
-          "rule": "query-string-credential",
-          "rule_name": "Credential in a URL query string",
-          "severity": "high"
-        }
-      ],
+      "finding_count": 0,
+      "findings": [],
       "repo": "tiangolo/fastapi"
     },
     {
-      "commit": "7f097d7c2c20b1cd09754ee737665317f1ccb17e",
+      "commit": "5f877541b4050cec98ed613259ddf1eb9a298765",
       "files": 7063,
-      "finding_count": 1,
-      "findings": [
-        {
-          "confidence": 0.72,
-          "judged": "not-a-secret",
-          "judged_reason": "a session-key name, not a token: the constant names the key a session is stored under",
-          "line": 246,
-          "path": "django/contrib/auth/views.py",
-          "rule": "env-credential-assignment",
-          "rule_name": "Credential in an environment file",
-          "severity": "high"
-        }
-      ],
+      "finding_count": 0,
+      "findings": [],
       "repo": "django/django"
     },
     {
@@ -185,8 +163,8 @@
     "keyhawk"
   ],
   "totals": {
-    "files": 12621,
-    "findings": 10,
+    "files": 12623,
+    "findings": 8,
     "repos": 10
   }
 }
