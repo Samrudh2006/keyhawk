@@ -173,6 +173,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 40px;font-family:var(--mo
       statusEl.className = "status ready";
       runBtn.disabled = false;
       out.textContent = "ready. paste a file, choose files, or load an example into the box.";
+      autoRunFromUrl();
     } catch (err) {
       statusEl.textContent = "the engine did not load: " + (err && err.message || err);
       statusEl.className = "status failed";
@@ -492,16 +493,30 @@ footer{border-top:1px solid var(--line);padding:16px 0 40px;font-family:var(--mo
     }, 30);
   });
 
-  sel.addEventListener("change", function(){
-    var ex = exampleText(sel.value);
-    if (!ex) return;
+  function loadSample(value){
+    var ex = exampleText(value);
+    if (!ex) return false;
     nameEl.value = ex.name;
     pasteEl.value = ex.text;
     fileEl.value = "";
     out.textContent = "example loaded into the box. edit it, then scan: the report comes from what is in the box.";
     statusEl.textContent = "engine ready - keyhawk - example loaded, nothing scanned yet";
     statusEl.className = "status ready";
-  });
+    return true;
+  }
+
+  sel.addEventListener("change", function(){ loadSample(sel.value); });
+
+  /* ?run=1 opens this page with the example already scanned, so the landing page's button is one
+     click to a real report instead of two. The value names the example: ?run=env scans the .env.
+     Anything else is ignored rather than guessed at. */
+  function autoRunFromUrl(){
+    var want = new URLSearchParams(location.search).get("run");
+    if (want === null || want === "") return;
+    var which = want === "1" ? "leaky" : want;
+    if (!loadSample(which)) return;
+    runBtn.click();
+  }
 
   /* Dropping files fills the same box the file picker fills. */
   ["dragenter", "dragover"].forEach(function (ev) {

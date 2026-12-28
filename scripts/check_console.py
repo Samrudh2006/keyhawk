@@ -262,6 +262,15 @@ def main(argv=None) -> int:
     want('var tag = names.length === 1 ? " (" + names[0] + ")" : "";' in page,
          "the console prints a severity for a rule whose findings do not share one")
 
+    # 8b. One click from the landing page to a real report. The button carries ?run=1, the console
+    # reads the parameter, loads that example and runs it. Two clicks was the audit's finding.
+    want('new URLSearchParams(location.search).get("run")' in page,
+         "the console does not read the run parameter, so the landing page's button cannot land a result")
+    want("runBtn.click();" in page,
+         "the console reads the run parameter and does not run the scan it asks for")
+    want("autoRunFromUrl();" in page,
+         "the console defines the one-click path and never calls it on boot")
+
     # 9. The landing page describes what the console now does.
     checks += 1
     if index:
@@ -269,6 +278,9 @@ def main(argv=None) -> int:
             failures.append("the landing page still says Use now scans sample files")
         if "console.html" not in index:
             failures.append("the landing page does not link to the console")
+        if "console.html?run=1" not in index:
+            failures.append("the landing page's Use now button does not carry ?run=1, so it lands on "
+                            "a console that has scanned nothing")
 
     for f in failures:
         print("FAIL %s" % f)
