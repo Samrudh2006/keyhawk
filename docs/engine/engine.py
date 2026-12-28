@@ -343,6 +343,26 @@ def _database_url_has_credentials(value: str) -> bool:
     return not any(word in lowered for word in PLACEHOLDER_WORDS)
 
 
+CAPTURED_RESPONSE_RE = re.compile(r'(\\r\\n|"response"\s*:|"template-path"\s*:|"template-url"\s*:)')
+CAPTURE_FIXTURE_RE = re.compile(r"\.(jsonl|json)$", re.I)
+
+
+def _captured_response_note(rule: Rule, line: str, path: str) -> str:
+    """Say what a token inside a recorded HTTP response is, and leave the judgement to a reader.
+
+    A template fixture keeps the response body it matched on, so a cache-busting `?token=` in
+    that body is a finding the tool should not silently drop: the day a fixture holds a live
+    token, a rule that skips captured responses would hide it. The finding stays and its reason
+    says where the value sits, what most likely explains it, and what a reader should confirm.
+    """
+    if rule.id != "query-string-credential" or not CAPTURE_FIXTURE_RE.search(path):
+        return ""
+    if not CAPTURED_RESPONSE_RE.search(line):
+        return ""
+    return ("Captured response body inside a template fixture: the value sits in a recorded HTTP "
+            "response rather than in code or configuration, a cache-busting query parameter is the "
+            "likely explanation, and a reader should confirm it is not a live token.")
+
 BARE_KEY_RE = re.compile(r"""(?<![A-Za-z0-9_])["\']?(?:key|Key|KEY)["\']?\s*[:=]""")
 HEADER_NAME_RE = re.compile(r"[A-Z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)+")
 
@@ -717,6 +737,9 @@ def scan_line(
 
             taken.append((start, end))
             note = rule.note
+            captured = _captured_response_note(rule, line, path)
+            if captured:
+                note = (note + " " if note else "") + captured
             if reasons:
                 note = (note + " " if note else "") + "Scoring: " + ", ".join(reasons) + "."
             found.append(

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- A token inside a recorded HTTP response stays a finding, and its reason says what it is. A nuclei
+  template fixture keeps the response body it matched on, so `?token=` in that body is a real
+  finding the tool should not drop: the day a fixture holds a live token, a rule that skips
+  captured responses would hide it. The finding now carries the sentence "Captured response body
+  inside a template fixture: the value sits in a recorded HTTP response rather than in code or
+  configuration, a cache-busting query parameter is the likely explanation, and a reader should
+  confirm it is not a live token." A query string in code carries no such note, and both are tests.
 - The published password of a malware sample archive is not a credential. Every pcap zip on
   malware-traffic-analysis.net is published with the password `infected`, and a dataset that
   indexes those captures carries it as `"zip_password": "infected_20260810"`. `credential-named-key`

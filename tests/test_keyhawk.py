@@ -647,6 +647,25 @@ class TestCoverageInEveryFormat(unittest.TestCase):
                     self.assertIn("bytes inspected", text, fmt)
 
 
+class TestACapturedResponseSaysWhatItIs(unittest.TestCase):
+    """A token in a recorded response stays a finding, with the reason a reader needs."""
+
+    LINE = ('{"template": "http/takeovers/x.yaml", "template-url": "https://example/public/x", '
+            '"response": "HTTP/1.1 200 OK\\r\\nLocation: https://cdn.example/x?token=a911645e011396bc6cecf3e83b0704dd06c96f38-json"}' )
+
+    def test_the_finding_stays_and_says_where_the_value_sits(self):
+        found = scan_text(self.LINE, path="bench/data/nuclei-tags-positive.jsonl")
+        self.assertEqual([f.rule_id for f in found], ["query-string-credential"])
+        self.assertIn("Captured response body inside a template fixture", found[0].note)
+        self.assertIn("confirm it is not a live token", found[0].note)
+
+    def test_a_query_string_in_code_carries_no_such_note(self):
+        found = scan_text('url = "https://api.example/x?token=a911645e011396bc6cecf3e83b0704dd06c96f38-json"',
+                          path="app.py")
+        self.assertEqual([f.rule_id for f in found], ["query-string-credential"])
+        self.assertNotIn("Captured response body", found[0].note)
+
+
 class TestAMalwareSamplePassword(unittest.TestCase):
     """A published sample archive carries a fixed password so nobody runs it by accident."""
 
