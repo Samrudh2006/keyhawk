@@ -361,8 +361,11 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
   <p class="note">Precision is half of it. Recall is measured on a second corpus, chosen the other way round:
   each entry is a repository that a source independent of keyhawk - a CVE, a disclosure write-up, a bug bounty
   report - named as having carried a committed credential, pinned to the commit that carries it
-  (<code>bench/results/secret-corpus.json</code>). keyhawk finds 6 of the 6 entries, and an entry it misses
-  stays in the file as a miss rather than being dropped.</p>
+  (<code>bench/results/secret-corpus.json</code>). keyhawk finds 6 of the 6 entries - <span class="mono">query-string-credential</span>
+  on the NASA key, <span class="mono">credential-named-key</span> on the FUXA and wexflow signing secrets,
+  <span class="mono">default-credential-constant</span> on centraldogma, <span class="mono">shipped-env-credential</span>
+  on Budibase and <span class="mono">env-get-default</span> on CoPilot - and an entry it misses stays in the file as
+  a miss rather than being dropped.</p>
   <p class="note"><b>Every row is a finding, grouped by the repository it came from, and every one was opened
   at the recorded commit rather than judged by its path.</b> Ten are real credentials: the committed
   <span class="mono">.env</span> in flask, the seven keys and certs under psf/requests

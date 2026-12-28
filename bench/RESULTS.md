@@ -101,6 +101,25 @@ and rejected: building a two-character set for every line costs more than the ru
 (click 1.50 seconds against 1.36, axios 3.80 against 3.40). Every attempt and its numbers are
 in `bench/results/scanline-experiments-2026-12-28.json`.
 
+### Recall, per entry
+
+The secret-known corpus is measured the other way round: each entry is a repository a source
+independent of keyhawk named as having carried a committed credential, pinned to the commit that
+carries it. The run records which rule found each one, so recall is read per rule and not only as
+one number:
+
+| entry | commit | rule that found it |
+| --- | --- | --- |
+| nasa/podaac_tools_and_services | `a839248d6` | `query-string-credential` |
+| frangoteam/FUXA | `23abdb829` | `credential-named-key` |
+| aelassas/wexflow | `b0f0b2a35` | `credential-named-key` |
+| line/centraldogma | `0743540fa` | `default-credential-constant` |
+| Budibase/budibase | `fe306a037` | `shipped-env-credential` |
+| socfortress/CoPilot | `c2e2c6cc2` | `env-get-default` |
+
+Six of six, found by five distinct rules. `bench/run_secret_corpus.py` records `hit_rule` beside
+`hit`, and `scripts/check_page.py` fails when the page stops naming a rule that found an entry.
+
 ## The comparison, run the same way on the same day
 
 2026-12-26. Six public repositories cloned shallow at their default-branch HEAD (11,428

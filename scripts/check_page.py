@@ -241,6 +241,18 @@ def main(argv: list[str] | None = None) -> int:
         checks += 1
         if phrase not in page:
             failures.append("page does not state %s as %r" % (what, phrase))
+    # Recall is per entry, so the page has to name the rule that found each one it claims.
+    for entry in json.load(open(os.path.join(ROOT, "bench", "results", "secret-corpus.json"),
+                                encoding="utf-8"))["entries"]:
+        if not entry.get("hit"):
+            continue
+        checks += 1
+        if not entry.get("hit_rule"):
+            failures.append("the secret-corpus run does not record which rule found %s, so the page "
+                            "cannot state it" % entry["repo"])
+        elif entry["hit_rule"] not in page:
+            failures.append("the page does not name %s, the rule that found the entry in %s"
+                            % (entry["hit_rule"], entry["repo"]))
     coverage = json.load(open(COVERAGE, encoding="utf-8"))["totals"]
     public = json.load(open(COVERAGE_PUBLIC, encoding="utf-8"))["totals"]
     checks += 1

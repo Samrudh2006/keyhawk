@@ -98,12 +98,17 @@ def main() -> int:
             # The hit is the finding the source named, not just its file: a path alone would let a
             # different line in the same file count as the credential being found.
             hit = entry["expected_path"] in paths
+            hit_finding = None
             if hit and entry.get("expected_line"):
-                hit = any(f.get("path") == entry["expected_path"]
-                          and f.get("line") == entry["expected_line"] for f in findings)
+                hit_finding = next((f for f in findings
+                                    if f.get("path") == entry["expected_path"]
+                                    and f.get("line") == entry["expected_line"]), None)
+                hit = hit_finding is not None
                 if not hit:
                     print("  note: %s has findings but none on line %s" %
                           (entry["expected_path"], entry["expected_line"]), flush=True)
+            elif hit:
+                hit_finding = next((f for f in findings if f.get("path") == entry["expected_path"]), None)
             coverage = report.get("coverage") or {}
             results.append({
                 "repo": entry["repo"],
@@ -112,6 +117,10 @@ def main() -> int:
                 "expected_path": entry["expected_path"],
                 "expected_line": entry.get("expected_line"),
                 "hit": hit,
+                # Which rule found the credential the source named, so recall can be read per
+                # rule and not only as one number for the whole corpus.
+                "hit_rule": (hit_finding or {}).get("rule_id"),
+                "hit_rule_name": (hit_finding or {}).get("rule_name"),
                 "findings": len(findings),
                 "found_paths": sorted(paths),
                 "files_considered": coverage.get("files"),
