@@ -28,7 +28,6 @@ FACTS = os.path.join(ROOT, "bench", "results", "repo-facts.json")
 # Claims the recorded run does not support, in every form they took on this page.
 FORBIDDEN = ["8 of 8", "4 of 11", "15 of 16", "1,500-file", "eight findings on 1,500",
              "9 unlabelled", "nine are unlabelled", "8 known real", "8 of 17",
-             "0 false positives", "zero false positives",
              # The console block is a capture from a tree that is not committed, so the
              # page must not call it a run a reader could repeat.
              "real run",
@@ -96,6 +95,33 @@ NUMBER_WORD_RE = re.compile(
     r"(?:\s+(?:findings?|files?|rules?|repositories|judgements|removal methods|scenarios)\b"
     r"|\s+(?:are|is)\s+(?:not secrets|a false positive|real)\b"
     r"|\s+(?:real|not secrets)\b)", re.I)
+
+
+def contradicted_claims(counts: dict) -> list:
+    """The breakdown stated with the wrong number: the forbidden list, derived.
+
+    The hand-written list carried "0 false positives" from a run that had one, so the page
+    could not say what the current run says, and it said nothing about "one is a false
+    positive" once that stopped being true. Derived instead: for every count the run
+    produces, every other small number in front of the same noun is a claim it contradicts.
+    A number preceded by "the" is left alone, so "none of the eighteen is a false positive"
+    stays a statement about the run rather than a miscount of it.
+    """
+    tails = {
+        "known-real": ["are real"],
+        "not-a-secret": ["are not secrets", "that are not secrets", "not secrets"],
+        "false-positive": ["is a false positive", "false positives", "false positive"],
+    }
+    out = []
+    for key, forms in tails.items():
+        for n in range(0, 21):
+            if n == counts.get(key, 0):
+                continue
+            for word in sorted({str(n), word_of(n), word_of(n).capitalize()}):
+                for tail in forms:
+                    out.append((re.compile(r"(?<!the )\b" + re.escape(word) + r" " + re.escape(tail) + r"\b"),
+                                "%s %s" % (word, tail)))
+    return out
 
 
 def visible_text(page: str) -> str:
@@ -313,6 +339,18 @@ def main(argv: list[str] | None = None) -> int:
         checks += 1
         if text in page:
             failures.append(f"page still carries {text!r}, which the run does not support")
+
+    # The breakdown written with a number the run does not produce, in digits or in words.
+    # Meta descriptions count: a stale one is what a search result or a chat preview shows,
+    # and stripping tags to get the page's text throws exactly that away.
+    seen = visible_text(page) + " " + " ".join(re.findall(r'<meta[^>]+content="([^"]*)"', page))
+    for pattern, phrase in contradicted_claims(counts):
+        checks += 1
+        if pattern.search(seen):
+            failures.append("page states %r and the run says %d known-real, %d not-a-secret and %d "
+                            "false-positive, so that number is not the run's"
+                            % (phrase, counts.get("known-real", 0), counts.get("not-a-secret", 0),
+                               counts.get("false-positive", 0)))
 
     # A tool name may sit near a number only when the page is describing that tool's
     # own behaviour, so look at a window rather than the whole line.

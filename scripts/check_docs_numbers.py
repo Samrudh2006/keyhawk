@@ -62,6 +62,15 @@ def accounted_values() -> set:
         sys.path.insert(0, ROOT)
     from keyhawk.rules import FILE_RULES, RULES
     values.extend([len(RULES), len(FILE_RULES), len(RULES) + len(FILE_RULES)])
+    # The breakdown - ten real, eight not secrets, none a false positive - is a claim about
+    # the run file's own judged fields, so those counts are figures a committed file produces.
+    with open(os.path.join(ROOT, "bench", "results", "public.json"), encoding="utf-8") as fh:
+        run = json.load(fh)
+    judged: dict = {}
+    for repo in run["repos"]:
+        for finding in repo["findings"]:
+            judged[finding.get("judged")] = judged.get(finding.get("judged"), 0) + 1
+    values.extend(judged.values())
     out = set()
     for value in values:
         out |= check_page.rendered(value)

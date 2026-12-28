@@ -15,21 +15,24 @@ its reason in `bench/labels.json`.
 **10 are real credentials**: flask's `tests/test_apps/.env`, the seven keys and certs under
 psf/requests `tests/certs`, and two in axios `tests/unit/adapters` (`key.pem` twice).
 
-**5 are not secrets at all**: axios `cert.pem` (a public certificate with no private key in
+**8 are not secrets at all**: axios `cert.pem` (a public certificate with no private key in
 the file), django `django/contrib/auth/views.py:246` (a session-key name, not a token),
-`django/template/base.py:874` (a doctest example string), and two in encode/httpx -
+`django/template/base.py:874` (a doctest example string), two in encode/httpx -
 `tests/fixtures/.netrc` (a fixture reading `example-username` / `example-password`) and
-`httpx/_urls.py:34` (a docstring that breaks a URL into its parts).
+`httpx/_urls.py:34` (a docstring that breaks a URL into its parts) - and three in
+tiangolo/fastapi: two UUID-shaped literals in `tests/test_request_params/test_field_options.py`
+(a test of how a query parameter is parsed) and a query-string value in
+`tests/test_telemetry/test_http.py` (a test asserting a URL is forwarded).
 
-**1 is a false positive**: `django/db/models/base.py:1601` is `errors.setdefault(key, [])`
-and the finding is on the variable name.
+**No finding on this corpus is a false positive.** The false positive this corpus produced once,
+`django/db/models/base.py:1601` (`errors.setdefault(key, [])`, a finding on the variable name),
+is gone rather than re-judged: the env-style rule stopped matching lower-case names, so the
+finding is no longer reported and its judgement left `bench/labels.json` with it.
 
-Precision on this corpus is therefore 10 of 18, and the seven findings that are not secrets
-and the one false positive are named rather than folded into a rate. The ratio is lower than the
-ten of fourteen it replaced, and for two reasons that are both recorded rather than inferred:
-the corpus grew from six repositories to ten on 2026-12-28 - 4,071 more files and two more
-findings, both fixtures - and the query-string rule added two more, both a UUID-shaped literal
-in one fastapi test. Neither is the tool finding less in the same tree. The corpus is smaller than the
+Precision on this corpus is therefore 10 of 18, and the eight findings that are not secrets are
+named rather than folded into a rate. The ratio is lower than the ten of fourteen it replaced
+because the corpus grew from six repositories to ten on 2026-12-28, not because the tool found
+less in the same tree. The corpus is smaller than the
 seventeen-finding run of 2026-12-25 because two false-positive classes were removed from it,
 not because the run was cut short: `postgres:postgres@localhost` in fastapi's tutorial files
 is the documented local default, and django's `views/decorators/debug.py:22` reads

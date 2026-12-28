@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://samrudh2006.github.io/keyhawk/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="keyhawk - secret scanning that publishes its own error rate">
-<meta property="og:description" content="Eighteen findings on 12,590 files across ten public repositories: ten real credentials, seven that are not secrets at all and one false positive, each named by path. One line to install, no network calls.">
+<meta property="og:description" content="Eighteen findings on 12,590 files across ten public repositories: ten real credentials, eight that are not secrets at all and no false positive, each named by path. One line to install, no network calls.">
 <meta property="og:url" content="https://samrudh2006.github.io/keyhawk/">
 <meta property="og:image" content="https://samrudh2006.github.io/keyhawk/banner.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -314,7 +314,34 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
   <p class="lede">12,590 files from ten real public repositories (axios, django, express, fastapi, flask, requests),
   each cloned shallow at default-branch HEAD and its commit recorded. keyhawk in its default configuration.
   Re-run it with <span class="mono">python3 bench/run_public.py</span>.</p>
-  <div class="invscroll" style="overflow-x:auto"><table class="bench inv"><thead><tr><th>file</th><th>line</th><th>severity</th><th>judged</th></tr></thead><tbody><tr class="grp"><th colspan="4"><b>psf/requests</b> <span class="mono">411597a</span> &middot; 128 files &middot; 7 findings</th></tr><tr><td class="fp">tests/certs/expired/ca/ca-private.key</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real</b></td></tr><tr><td class="fp">tests/certs/expired/server/server.key</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real</b></td></tr><tr><td class="fp">tests/certs/expired/server/server.pem</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real</b></td></tr><tr><td class="fp">tests/certs/mtls/client/client.key</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real</b></td></tr><tr><td class="fp">tests/certs/mtls/client/client.pem</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real</b></td></tr><tr><td class="fp">tests/certs/valid/server/server.key</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real</b></td></tr><tr><td class="fp">tests/certs/valid/server/server.pem</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real</b></td></tr><tr class="grp"><th colspan="4"><b>pallets/flask</b> <span class="mono">49943b5</span> &middot; 236 files &middot; 1 finding</th></tr><tr><td class="fp">tests/test_apps/.env</td><td class="ln">&ndash;</td><td><span class="sev">high</span></td><td class="jd"><b>known real</b></td></tr><tr class="grp"><th colspan="4"><b>axios/axios</b> <span class="mono">336118113ba9</span> &middot; 535 files &middot; 3 findings</th></tr><tr><td class="fp">tests/unit/adapters/key.pem</td><td class="ln">1</td><td><span class="sev">critical</span></td><td class="jd"><b>known real: test private key</b></td></tr><tr><td class="fp">tests/unit/adapters/cert.pem</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>not a secret: public certificate, no private key</b></td></tr><tr><td class="fp">tests/unit/adapters/key.pem</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real: test private key</b></td></tr><tr class="grp"><th colspan="4"><b>encode/httpx</b> <span class="mono">e347fb5e9</span> &middot; 125 files &middot; 2 findings</th></tr><tr><td class="fp">tests/fixtures/.netrc</td><td class="ln">&ndash;</td><td><span class="sev">high</span></td><td class="jd"><b>not a secret: a fixture reading example-username / example-password</b></td></tr><tr><td class="fp">httpx/_urls.py</td><td class="ln">34</td><td><span class="sev">high</span></td><td class="jd"><b>not a secret: a docstring that breaks a URL into its parts</b></td></tr><tr class="grp"><th colspan="4"><b>tiangolo/fastapi</b> <span class="mono">daed8bb9b</span> &middot; 3,317 files &middot; 2 findings</th></tr><tr><td class="fp">tests/test_request_params/test_field_options.py</td><td class="ln">93</td><td><span class="sev">high</span></td><td class="jd"><b>not a secret: a UUID-shaped literal in a test of query-parameter parsing, not a credential</b></td></tr><tr><td class="fp">tests/test_request_params/test_field_options.py</td><td class="ln">116</td><td><span class="sev">high</span></td><td class="jd"><b>not a secret: a UUID-shaped literal in a test of query-parameter parsing, not a credential</b></td></tr><tr class="grp"><th colspan="4"><b>django/django</b> <span class="mono">bb4be85</span> &middot; 7,037 files &middot; 3 findings</th></tr><tr><td class="fp">django/contrib/auth/views.py</td><td class="ln">246</td><td><span class="sev">high</span></td><td class="jd"><b>not a secret: a session-key name, not a token</b></td></tr><tr><td class="fp">django/template/base.py</td><td class="ln">874</td><td><span class="sev">medium</span></td><td class="jd"><b>not a secret: doctest example string</b></td></tr></tbody></table></div>
+  <!-- findings-table:begin -->
+<div class="invscroll" style="overflow-x:auto"><table class="bench inv"><thead><tr><th>file</th><th>line</th><th>severity</th><th>judged</th></tr></thead><tbody>
+<tr class="grp"><th colspan="4"><b>psf/requests</b> <span class="mono">411597aec6a5</span> &middot; 128 files &middot; 7 findings</th></tr>
+<tr><td class="fp">tests/certs/expired/ca/ca-private.key</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real</b></td></tr>
+<tr><td class="fp">tests/certs/expired/server/server.key</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real</b></td></tr>
+<tr><td class="fp">tests/certs/expired/server/server.pem</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real</b></td></tr>
+<tr><td class="fp">tests/certs/mtls/client/client.key</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real</b></td></tr>
+<tr><td class="fp">tests/certs/mtls/client/client.pem</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real</b></td></tr>
+<tr><td class="fp">tests/certs/valid/server/server.key</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real</b></td></tr>
+<tr><td class="fp">tests/certs/valid/server/server.pem</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real</b></td></tr>
+<tr class="grp"><th colspan="4"><b>axios/axios</b> <span class="mono">336118113ba9</span> &middot; 535 files &middot; 3 findings</th></tr>
+<tr><td class="fp">tests/unit/adapters/key.pem</td><td class="ln">1</td><td><span class="sev">critical</span></td><td class="jd"><b>known real: test private key</b></td></tr>
+<tr><td class="fp">tests/unit/adapters/cert.pem</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>not a secret: public certificate, no private key</b></td></tr>
+<tr><td class="fp">tests/unit/adapters/key.pem</td><td class="ln">&ndash;</td><td><span class="sev">critical</span></td><td class="jd"><b>known real: test private key</b></td></tr>
+<tr class="grp"><th colspan="4"><b>pallets/flask</b> <span class="mono">49943b5a9441</span> &middot; 236 files &middot; 1 finding</th></tr>
+<tr><td class="fp">tests/test_apps/.env</td><td class="ln">&ndash;</td><td><span class="sev">high</span></td><td class="jd"><b>known real</b></td></tr>
+<tr class="grp"><th colspan="4"><b>tiangolo/fastapi</b> <span class="mono">daed8bb9bb6b</span> &middot; 3,317 files &middot; 3 findings</th></tr>
+<tr><td class="fp">tests/test_request_params/test_field_options.py</td><td class="ln">93</td><td><span class="sev">high</span></td><td class="jd"><b>not a secret: a UUID in a query-parameter test</b></td></tr>
+<tr><td class="fp">tests/test_request_params/test_field_options.py</td><td class="ln">116</td><td><span class="sev">high</span></td><td class="jd"><b>not a secret: a UUID in a query-parameter test</b></td></tr>
+<tr><td class="fp">tests/test_telemetry/test_http.py</td><td class="ln">42</td><td><span class="sev">high</span></td><td class="jd"><b>not a secret: a query-string value in a telemetry test</b></td></tr>
+<tr class="grp"><th colspan="4"><b>django/django</b> <span class="mono">bb4be85f88aa</span> &middot; 7,037 files &middot; 2 findings</th></tr>
+<tr><td class="fp">django/contrib/auth/views.py</td><td class="ln">246</td><td><span class="sev">high</span></td><td class="jd"><b>not a secret</b></td></tr>
+<tr><td class="fp">django/template/base.py</td><td class="ln">874</td><td><span class="sev">medium</span></td><td class="jd"><b>not a secret: doctest example string</b></td></tr>
+<tr class="grp"><th colspan="4"><b>encode/httpx</b> <span class="mono">e347fb5e93b9</span> &middot; 125 files &middot; 2 findings</th></tr>
+<tr><td class="fp">tests/fixtures/.netrc</td><td class="ln">&ndash;</td><td><span class="sev">high</span></td><td class="jd"><b>not a secret</b></td></tr>
+<tr><td class="fp">httpx/_urls.py</td><td class="ln">34</td><td><span class="sev">high</span></td><td class="jd"><b>not a secret</b></td></tr>
+</tbody></table></div>
+<!-- findings-table:end -->
   <p class="note">Precision is half of it. Recall is measured on a second corpus, chosen the other way round:
   each entry is a repository that a source independent of keyhawk - a CVE, a disclosure write-up, a bug bounty
   report - named as having carried a committed credential, pinned to the commit that carries it
@@ -323,14 +350,13 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
   <p class="note"><b>Every row is a finding, grouped by the repository it came from, and every one was opened
   at the recorded commit rather than judged by its path.</b> Ten are real credentials: the committed
   <span class="mono">.env</span> in flask, the seven keys and certs under psf/requests
-  <span class="mono">tests/certs</span>, and two in axios's TLS test fixtures. Six are not secrets at all: a public
-  certificate with no private key, two FastAPI tutorial lines carrying the default credentials of a throwaway local
-  database, a Django documentation placeholder whose URL literally reads <span class="mono">username:password</span>,
-  a doctest example string, a docstring example and a query-string value in a telemetry test. None of the
-  eighteen is a false positive. The only false positive this corpus ever produced, <span class="mono">django/db/models/base.py</span>
-  (<span class="mono">errors.setdefault(key, [])</span>, a finding on the variable name), is gone because the env-style rule
-  stopped matching lower-case names. Precision on this corpus is 10 of 18, and the eight that are not credentials are
-  named rather than folded into a rate. No rule id was recorded for any of the eighteen in this run, so the column beside the line number carries severity instead.</p>
+  <span class="mono">tests/certs</span>, and two in axios's TLS test fixtures. Eight are not secrets at all, and the
+  table names each one: a public certificate with no private key, a session-key name, a doctest example string, a
+  <span class="mono">.netrc</span> fixture, a docstring that breaks a URL into its parts, and three query-string values
+  in FastAPI's own tests. None of the eighteen is a false positive. The false positive this corpus produced once,
+  <span class="mono">django/db/models/base.py</span> (<span class="mono">errors.setdefault(key, [])</span>, a finding on
+  the variable name), is gone because the env-style rule stopped matching lower-case names. Precision on this corpus is
+  10 of 18, and the eight that are not credentials are named rather than folded into a rate. No rule id was recorded for any of the eighteen in this run, so the column beside the line number carries severity instead.</p>
   <p class="note" style="margin-top:var(--sp-3)"><b>Latest entry: 2026-12-27</b> &middot; keyhawk 1.0.0, 18 findings on
   12,590 files at recorded HEADs. An earlier version of this table covered a smaller set with a shorter list of findings, every one
   labelled by hand, and put two other scanners beside them. bench/results/public.json records only keyhawk, so no run
@@ -385,7 +411,7 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
     <table>
       <thead><tr><th>check</th><th>result</th><th>what it costs</th></tr></thead>
       <tbody>
-        <tr><td>keyhawk, 12,590 files</td><td>18 findings, 10 real</td><td class="cost">eight are not secrets (a public certificate, a session-key name, a doctest, a .netrc fixture and a docstring URL) and one is a false positive on a variable name</td></tr>
+        <tr><td>keyhawk, 12,590 files</td><td>18 findings, 10 real</td><td class="cost">eight are not secrets (a public certificate, a session-key name, a doctest, a .netrc fixture, a docstring URL and three query-string values in FastAPI's tests) and none of the eighteen is a false positive</td></tr>
         <tr><td>recall</td><td>not measured</td><td class="cost">a secret no tool found is invisible to this method; there is no recall number to quote</td></tr>
       </tbody>
     </table>
