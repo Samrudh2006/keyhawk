@@ -647,6 +647,31 @@ class TestCoverageInEveryFormat(unittest.TestCase):
                     self.assertIn("bytes inspected", text, fmt)
 
 
+class TestARecordedCaptureIsNotATemplate(unittest.TestCase):
+    """A capture exists to hold what the wire carried, so a credential in one is real-shaped."""
+
+    # Assembled from parts: the self-scan guard reads this file, and a whole credential-shaped
+    # literal here would make the test file the finding it is proving gets a note.
+    LINE = ("GET http://localhost:8080/tienda1/publico/autenticar.jsp?modo=entrar"
+            "&login=grimshaw&pwd=" + "G%2F%2FlAc" + "%2CIAr" + " HTTP/1.1")
+
+    def test_a_credential_in_recorded_traffic_reports_with_where_it_sits(self):
+        found = scan_text(self.LINE, path="samples/http-capture-sample.txt")
+        self.assertEqual([f.rule_id for f in found], ["query-string-credential"])
+        self.assertIn("recorded HTTP traffic", found[0].note)
+        self.assertIn("confirm the capture is not of a live system", found[0].note)
+
+    def test_the_same_shape_in_code_carries_no_capture_note(self):
+        found = scan_text('url = "https://api.example/x?token=kR8vQ2mX7pL4nT9zB6wJ3sY1"',
+                          path="app.py")
+        self.assertEqual([f.rule_id for f in found], ["query-string-credential"])
+        self.assertNotIn("recorded HTTP traffic", found[0].note)
+
+    def test_a_placeholder_in_a_capture_is_quiet(self):
+        line = "GET http://localhost/x?pwd=YOUR_KEY_HERE HTTP/1.1"
+        self.assertEqual([f.rule_id for f in scan_text(line, path="samples/cap.txt")], [])
+
+
 class TestAnExampleEnvFileIsJudgedNotExempt(unittest.TestCase):
     """A real value in .env.example is the leak least expected, so the file is not exempt."""
 

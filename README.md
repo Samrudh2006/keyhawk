@@ -12,7 +12,7 @@ Measured on the current corpus: **6 findings on 12,623 files from ten real publi
 <p align="center">
   <a href="https://github.com/Samrudh2006/keyhawk/actions/workflows/ci.yml"><img src="https://github.com/Samrudh2006/keyhawk/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
   <img src="https://img.shields.io/badge/python-3.8%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="python 3.8+">
-  <img src="https://img.shields.io/badge/tests-163%20passing-2ea043?style=flat-square" alt="163 tests">
+  <img src="https://img.shields.io/badge/tests-166%20passing-2ea043?style=flat-square" alt="166 tests">
   <img src="https://img.shields.io/badge/precision-8%2F8%20on%20real%20findings-E2542B?style=flat-square" alt="precision 8/8">
   <img src="https://img.shields.io/badge/network%20calls-0-EFE9DD?style=flat-square&labelColor=101114" alt="no network">
   <img src="https://img.shields.io/badge/license-MIT-6e7681?style=flat-square" alt="MIT">
@@ -285,7 +285,7 @@ as a pre-commit hook or a CI gate.
 ## Tests and CI
 
 ```bash
-python3 -m unittest discover -s tests -v     # 163 tests
+python3 -m unittest discover -s tests -v     # 166 tests
 ```
 
 CI runs the unit tests on **ubuntu-latest, windows-latest and macos-latest** across **Python 3.8, 3.11 and
@@ -310,6 +310,12 @@ searching the page passed while a wrong date sat beside the right one; a console
 because the same numbers appear in its error strings; the commit-identity guard read the last 50 commits and
 would have missed the first ones a misconfigured identity wrote; and a page check that looked for a figure
 anywhere accepted a stale one because an older copy of it was still on the page.
+
+**A test that changes the thing under test is the test that reports success wrongly.** The self-scan guard
+failed inside the runner and passed on its own, because its own test planted a credential in this repository
+while the guard was reading it: the guard read a tree with a finding and then a tree without one. The plant now
+happens in a temporary tree. It is the same family as a guard whose own invocation is never tested, and a shell
+pipeline that returns the status of `tail` instead of the status of the check.
 
 ## Honest limits
 

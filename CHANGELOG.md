@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- A recorded HTTP capture is not a template class, and it is not exempt. A template is a file whose whole
+  purpose is to hold placeholders; a capture's whole purpose is to hold what the wire actually carried, so a
+  credential-shaped value in one is the thing a scanner exists to find. loghawk's six query-string findings in
+  `samples/http-capture-sample.txt` now carry a note saying the value sits in recorded traffic rather than in
+  code or configuration, that the capture may well be of a lab target, and that a reader should confirm it is
+  not of a live system; a continuation line of a wrapped query string gets the same note, because the value is
+  the same. A placeholder in a capture stays quiet under the rule that already covers placeholders. The seventh
+  finding, in loghawk's own `tests/fixtures/rule_samples.json`, keeps reporting with no traffic note: that file
+  is a fixture holding sample lines for its rule suite, which is the template case. The day someone pastes a
+  capture of their own production app into a repository, that capture is where the leaked key lives. Findings on
+  his own repositories stay at 36; the corpus and the secret corpus are untouched by a note.
 - A guard on the exit codes, because the exit code is the whole product when keyhawk gates a build.
   A scanner that prints findings and exits zero is the failure that reports success: the pipeline
   goes green and the leak ships. Six cases, each built at run time: a CRITICAL finding at

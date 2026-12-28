@@ -347,6 +347,34 @@ CAPTURED_RESPONSE_RE = re.compile(r'(\\r\\n|"response"\s*:|"template-path"\s*:|"
 CAPTURE_FIXTURE_RE = re.compile(r"\.(jsonl|json)$", re.I)
 
 
+RECORDED_TRAFFIC_RE = re.compile(r"\b(?:GET|POST|PUT|HEAD|DELETE|OPTIONS|PATCH)\s+\S+\s+HTTP/1\.[01]\b")
+HTTP_HEADER_RE = re.compile(r"(?i)\b(?:HTTP/1\.[01] \d{3}|Cookie:|Set-Cookie:|Host:|Authorization:)")
+
+
+CAPTURE_PATH_RE = re.compile(r"(?i)(capture|\.pcap|(^|/)samples/)")
+
+
+def _recorded_traffic_note(rule: Rule, line: str, path: str = "") -> str:
+    """A credential in a recorded capture is real-shaped: the capture exists to hold what the wire carried.
+
+    A template is a file whose purpose is placeholders. A capture is the opposite - its purpose is
+    the traffic - so a credential-shaped value in one is reported, and the note says where it sits.
+    The day someone pastes a capture of their own production app into a repository, that capture is
+    where the leaked key lives, and a rule that had learned to skip captures would be blind there.
+    """
+    if rule.id != "query-string-credential":
+        return ""
+    # A capture wraps a long query string over several lines, so a continuation line carries the
+    # same value without the request line in front of it. The path says the file is a capture; the
+    # shape says the line is a query string.
+    continued = bool(CAPTURE_PATH_RE.search(path)) and "=" in line and "&" in line
+    if not (RECORDED_TRAFFIC_RE.search(line) or HTTP_HEADER_RE.search(line) or continued):
+        return ""
+    return ("This value sits in recorded HTTP traffic rather than in code or configuration: the "
+            "finding is real-shaped, the capture may well be of a lab target, and a reader should "
+            "confirm the capture is not of a live system.")
+
+
 def _captured_response_note(rule: Rule, line: str, path: str) -> str:
     """Say what a token inside a recorded HTTP response is, and leave the judgement to a reader.
 
@@ -788,7 +816,9 @@ def scan_line(
 
             taken.append((start, end))
             note = rule.note
-            captured = _captured_response_note(rule, line, path) or _example_env_note(path, value)
+            captured = (_captured_response_note(rule, line, path)
+                        or _recorded_traffic_note(rule, line, path)
+                        or _example_env_note(path, value))
             if captured:
                 note = (note + " " if note else "") + captured
             if reasons:
