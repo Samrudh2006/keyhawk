@@ -113,7 +113,22 @@ def _tree_state() -> str:
         return ""
 
 
-def run_all(verbose: bool = True) -> int:
+def run_suite(verbose: bool = True) -> int:
+    tests = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-q"],
+                           cwd=ROOT, capture_output=True, text=True)
+    if tests.returncode != 0:
+        print("FAIL the test suite", file=sys.stderr)
+        for line in (tests.stderr or tests.stdout).strip().splitlines()[-8:]:
+            print("     " + line, file=sys.stderr)
+        return 1
+    if verbose:
+        ran = re.search(r"Ran (\d+) test", tests.stderr or "")
+        print("ok   the test suite  %s tests (unittest, the runner ci.yml uses)"
+              % (ran.group(1) if ran else ""))
+    return 0
+
+
+def run_all(verbose: bool = True, suite: bool = True) -> int:
     failures = 0
     before = _tree_state()
     for path, extra in guards():
@@ -141,17 +156,8 @@ def run_all(verbose: bool = True) -> int:
         elif verbose:
             tail = (result.stdout or result.stderr).strip().splitlines()
             print("ok   %s%s" % (name, ("  " + tail[-1]) if tail else ""))
-    tests = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-q"],
-                           cwd=ROOT, capture_output=True, text=True)
-    if tests.returncode != 0:
-        failures += 1
-        print("FAIL the test suite", file=sys.stderr)
-        for line in (tests.stderr or tests.stdout).strip().splitlines()[-8:]:
-            print("     " + line, file=sys.stderr)
-    elif verbose:
-        ran = re.search(r"Ran (\d+) test", tests.stderr or "")
-        print("ok   the test suite  %s tests (unittest, the runner ci.yml uses)"
-              % (ran.group(1) if ran else ""))
+    if suite:
+        failures += run_suite(verbose)
     for name, reason in sorted(_not_run().items()):
         print("skip %s  %s" % (name, reason))
     after = _tree_state()
@@ -282,9 +288,27 @@ def main(argv=None) -> int:
     parser.add_argument("--self-test", action="store_true",
                         help="prove every page guard fails when a number is broken")
     parser.add_argument("--quiet", action="store_true")
+    parser.add_argument("--guards", action="store_true",
+                        help="run the guards only, and say that the suite is the other half")
+    parser.add_argument("--suite", action="store_true",
+                        help="run the test suite only, and say that the guards are the other half")
+    parser.add_argument("--list", action="store_true", help="print every guard the sweep runs")
     args = parser.parse_args(argv)
     if args.self_test:
         return self_test()
+    if args.list:
+        for path, extra in guards():
+            print(os.path.relpath(path, ROOT) + (" " + " ".join(extra) if extra else ""))
+        print("%d guard(s), floor %d, and the test suite" % (len(guards()), _guard_floor()))
+        return 0
+    if args.suite:
+        code = run_suite(not args.quiet)
+        print("half 2 of 2: the guards are the other half, python3 scripts/check_all.py --guards")
+        return code
+    if args.guards:
+        code = run_all(verbose=not args.quiet, suite=False)
+        print("half 1 of 2: the test suite is the other half, python3 scripts/check_all.py --suite")
+        return code
     return run_all(verbose=not args.quiet)
 
 
