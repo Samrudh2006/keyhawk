@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" data-build="2026-12-27e"><head>
 <meta charset="utf-8">
-<meta name="build" content="ee2bbf0c6cfca360"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="build" content="97cac080ec8b5980"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>keyhawk - secret scanning that publishes its own error rate</title>
 <meta name="description" content="keyhawk finds leaked credentials in a repository, a directory or a paste, gives every finding a confidence score, and publishes how often that score was wrong on real code.">
 <meta name="theme-color" content="var(--paper)">
@@ -65,6 +65,7 @@ h1 em{font-style:normal;color:var(--accent-ink)}
 .limits{border-top:2px solid var(--accent);margin-top:var(--sp-5);max-width:74ch;margin-inline:auto}
 .limits ol{list-style:none;margin:0;padding:0}
 .limits li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:var(--sp-5);padding:var(--sp-4) 0;border-bottom:1px solid var(--line)}
+#compare a,#bench a{color:var(--accent-ink);text-decoration:underline;text-underline-offset:2px}
 .limits .n{font-family:var(--mono);font-size:14px;color:var(--accent-ink);padding-top:4px}
 .limits p{margin:0;color:var(--soft)}
 .limits b{color:var(--ink)}
@@ -302,7 +303,7 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
     </div>
     <figcaption class="note" style="margin-top:var(--sp-2)">Of 12,590 files considered on the ten public repositories: 10,971 read, 1,619 skipped with the reason named. Drawn from <code>bench/results/coverage-public-2026-12-27.json</code>, the same file the paragraph above is checked against.</figcaption>
   </figure>
-  <div class="limits"><ol data-mo="steps"><li><span class="n">01</span><p><b>Six findings is a small sample.</b> 6 are real, 0 are not secrets. No finding on this corpus is a false positive, so the precision on this corpus is 6 of 6 and rests on six judgements. Two findings that used to sit here are gone from the run rather than relabelled: a client library's .netrc fixture with example values, and a docstring that breaks a URL into its parts, both quiet now because the engine reads what a file holds instead of what its name suggests.</p></li><li><span class="n">02</span><p><b>The corpus is ten public repositories at one commit each,</b> not a scan of the internet.</p></li><li><span class="n">03</span><p><b>detect-secrets does not finish the django tree in one pass.</b> That cell is the union of a scan of the tree's parts, and the comparison file records the split beside the cell instead of leaving it blank.</p></li><li><span class="n">04</span><p><b>trufflehog was run with verification off</b> to keep the run offline and repeatable. That is a different tool from trufflehog with verification on, and it is labelled that way.</p></li><li><span class="n">05</span><p><b>Verification is a canary, not a live check of a leaked key.</b> <span class="mono">--verify-canary</span> sends exactly one request, to an endpoint you name, and only with a value you planted for the purpose. Every other finding is reported unverified with the reason, because a key found in a repository is evidence of a leak and not permission to use it.</p></li></ol></div>
+  <div class="limits"><ol data-mo="steps"><li><span class="n">01</span><p><b>Six findings is a small sample.</b> 6 are real, 0 are not secrets. No finding on this corpus is a false positive, so the precision on this corpus is 6 of 6 and rests on six judgements. Two findings that used to sit here are gone from the run rather than relabelled: a client library's .netrc fixture with example values, and a docstring that breaks a URL into its parts, both quiet now because the engine reads what a file holds instead of what its name suggests.</p></li><li><span class="n">02</span><p><b>The corpus is ten public repositories at one commit each,</b> not a scan of the internet.</p></li><li><span class="n">03</span><p><b><a href="https://github.com/Yelp/detect-secrets">detect-secrets</a> does not finish the django tree in one pass.</b> That cell is the union of a scan of the tree's parts, and the comparison file records the split beside the cell instead of leaving it blank.</p></li><li><span class="n">04</span><p><b>trufflehog was run with verification off</b> to keep the run offline and repeatable. That is a different tool from trufflehog with verification on, and it is labelled that way.</p></li><li><span class="n">05</span><p><b>Verification is a canary, not a live check of a leaked key.</b> <span class="mono">--verify-canary</span> sends exactly one request, to an endpoint you name, and only with a value you planted for the purpose. Every other finding is reported unverified with the reason, because a key found in a repository is evidence of a leak and not permission to use it.</p></li></ol></div>
 </div></div></section>
 
 <section id="claims"><div class="sys-wrap">
@@ -498,8 +499,8 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
     <div class="col them">
       <p class="head">the tool that does it better</p>
       <ul>
-        <li>trufflehog verifies a credential against the provider, so it can say the key is live</li>
-        <li>gitleaks ships a wider rule set and the entropy heuristics that go with it</li>
+        <li><a href="https://github.com/trufflesecurity/trufflehog">trufflehog</a> verifies a credential against the provider, so it can say the key is live</li>
+        <li><a href="https://github.com/gitleaks/gitleaks">gitleaks</a> ships a wider rule set and the entropy heuristics that go with it</li>
         <li>a larger corpus would settle the number; this one is indicative</li>
         <li>a pass/fail finding with no error rate attached</li>
       </ul>
