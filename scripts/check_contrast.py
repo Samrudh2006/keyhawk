@@ -85,12 +85,31 @@ def ratio(a: str, b: str) -> float:
 
 
 def rules(text: str):
-    """(selector, declarations) for every rule in a stylesheet or a <style> block."""
-    for match in DECL.finditer(text):
-        selector = match.group(1).strip().split("\n")[-1].strip()
-        if selector.startswith("@") or not selector:
-            continue
-        yield selector, match.group(2)
+    """(selector, declarations) for every rule in a stylesheet or a <style> block.
+
+    Walked once, character by character, rather than matched with the pattern
+    `([^{}]+)\{([^{}]*)\}`, which took 24.7 seconds on this repository's pages. That pattern is
+    quadratic on a page: at every position inside a stretch with no brace in it, the engine
+    consumes the whole stretch and then backtracks to look for a `{` that is not there, so the
+    HTML body between two style blocks is scanned again for every offset in it. A contrast check
+    that costs more than the test suite it runs beside is one people stop running, and it was the
+    reason the whole sweep could not finish inside one command on this machine.
+
+    The order of yields is the order the rules appear, nested rules included.
+    """
+    stack = []
+    start = 0
+    for index, char in enumerate(text):
+        if char == "{":
+            selector = text[start:index].strip().split("\n")[-1].strip()
+            stack.append(("" if selector.startswith("@") else selector, index + 1))
+            start = index + 1
+        elif char == "}":
+            if stack:
+                selector, body_start = stack.pop()
+                if selector:
+                    yield selector, text[body_start:index]
+            start = index + 1
 
 
 def background_for(selector: str, table: dict) -> str | None:
@@ -104,8 +123,24 @@ def background_for(selector: str, table: dict) -> str | None:
     return None
 
 
+STYLE_BLOCK = re.compile(r"<style\b[^>]*>(.*?)</style>", re.S | re.I)
+
+
+def css_of(path: str, text: str) -> str:
+    """The CSS a page holds, and nothing else.
+
+    Both this check and the pattern it replaced walked the whole page, so a JavaScript function
+    body between two <style> blocks was read as a rule with a selector named
+    `["dragenter", "dragover"].forEach(function (ev)` and its body measured for contrast. Only a
+    <style> block is CSS; a .css file is all CSS.
+    """
+    if path.endswith(".html"):
+        return "\n".join(STYLE_BLOCK.findall(text))
+    return text
+
+
 def check(path: str, pal: dict) -> tuple[list, int, int]:
-    text = open(path, encoding="utf-8").read()
+    text = css_of(path, open(path, encoding="utf-8").read())
     style_text = "\n".join(open(p, encoding="utf-8").read() for p in STYLES)
     table = {}
     for selector, body in rules(style_text + "\n" + text):
