@@ -811,21 +811,30 @@ def _literal_gate(rule: Rule) -> Optional[Tuple[str, bool]]:
 _RULE_LITERAL: List[Optional[Tuple[str, bool]]] = [_literal_gate(rule) for rule in RULES]
 
 
+# One integer per character, with a bit set for every rule whose match can start with it.
+# A line's candidate set is then the union of the integers its distinct characters name,
+# and the union is an int OR: 22.1 million dict lookups and set insertions over a profiled
+# fastapi scan become 419 thousand ORs of already-built masks.
+_RULE_MASK: Dict[str, int] = {char: sum(1 << i for i in indexes)
+                              for char, indexes in _BY_FIRST.items()}
+_ALWAYS_MASK = sum(1 << i for i in _ALWAYS)
+
+
 def _candidates(line: str) -> List[int]:
     """The rules that can match this line, in rule order."""
-    if not _BY_FIRST:
+    if not _RULE_MASK:
         return list(range(len(RULES)))
-    indexes = list(_ALWAYS)
-    seen = set(indexes)
-    for char in line:
-        bucket = _BY_FIRST.get(char)
-        if bucket is None:
-            continue
-        for index in bucket:
-            if index not in seen:
-                seen.add(index)
-                indexes.append(index)
-    indexes.sort()
+    mask = _ALWAYS_MASK
+    get = _RULE_MASK.get
+    for char in set(line):
+        found = get(char)
+        if found is not None:
+            mask |= found
+    indexes = []
+    while mask:
+        low = mask & -mask
+        indexes.append(low.bit_length() - 1)
+        mask ^= low
     return indexes
 
 

@@ -51,6 +51,8 @@ RESULT_FILES = ["bench/results/public.json", "bench/results/perf-2026-12-28.json
                 "bench/results/perf-2026-12-29-ab-search-not-finditer-baseline.json",
                 "bench/results/perf-2026-12-29-ab-literal-gate.json",
                 "bench/results/perf-2026-12-29-ab-literal-gate-baseline.json",
+                "bench/results/perf-2026-12-29-ab-candidate-mask.json",
+                "bench/results/perf-2026-12-29-ab-candidate-mask-baseline.json",
                 "bench/results/perf-2026-12-29-contended.json",
                 "bench/results/coverage-2026-12-27.json",
                 "bench/results/coverage-public-2026-12-27.json", "bench/results/coverage-public-2026-12-28.json",
