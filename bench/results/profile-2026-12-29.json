@@ -14,6 +14,20 @@
   "total_seconds": "55.3"
  },
  "caveat": "a profiled number is not a throughput number: cProfile charges each Python call far more than it costs when the program runs, which is why the candidate-index change below moved the profile and not the clock",
+ "line_gate": {
+  "conclusion": "slower with the gate: the extra regex per line costs more than the lines it saves, so it was not landed",
+  "files": 7165,
+  "idea": "skip a line that has no 10-character credential-shaped run, no '=', no ':' and no quote",
+  "lines_skipped_percent": "52.6",
+  "runs": [
+   "bench/results/perf-2026-12-29-ab-line-gate.json",
+   "bench/results/perf-2026-12-29-ab-line-gate-baseline.json"
+  ],
+  "with_gate_files_per_second": "189.5",
+  "with_gate_seconds": "37.81",
+  "without_gate_files_per_second": "193.6",
+  "without_gate_seconds": "37.01"
+ },
  "measurement": "profile",
  "method": "cProfile around keyhawk.engine.scan_path, sorted by cumulative time",
  "tool": "keyhawk",

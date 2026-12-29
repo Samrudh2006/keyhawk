@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- A second performance attempt, measured and not landed. Skipping a line with no ten-character
+  credential-shaped run, no assignment, no separator and no quote describes 52.6 percent of the
+  fastapi tree's lines, and on the clock it is slower: 189.5 files/s against 193.6, 37.81 against
+  37.01 seconds on requests and django back to back. One extra regex per line costs more than the
+  lines it removes, because the lines it removes are the cheap ones. Together with the rejected
+  candidate-index memoisation, that says the time is in the regex work itself, not in choosing what
+  to run.
 - A positive canary, because every guard here checked that the tool does not say something false and
   none checked that it still says the true thing. `canary/plain.py` holds a credential-shaped value
   that `credential-named-key` must catch on every pass; `canary/escaped.json` holds one inside a JSON

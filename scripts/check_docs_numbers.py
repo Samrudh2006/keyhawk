@@ -45,6 +45,8 @@ RESULT_FILES = ["bench/results/public.json", "bench/results/perf-2026-12-28.json
                 "bench/results/perf-2026-12-29-ab-candidate-cache.json",
                 "bench/results/perf-2026-12-29-ab-candidate-cache-baseline.json",
                 "bench/results/profile-2026-12-29.json",
+                "bench/results/perf-2026-12-29-ab-line-gate.json",
+                "bench/results/perf-2026-12-29-ab-line-gate-baseline.json",
                 "bench/results/coverage-2026-12-27.json",
                 "bench/results/coverage-public-2026-12-27.json", "bench/results/coverage-public-2026-12-28.json",
                 "bench/results/removal-2026-12-27.json",

@@ -121,6 +121,23 @@ What that leaves: the time is in the 11.0 million regex calls themselves, not in
 to make. The next attempt has to reduce the number of lines that reach the loop, or the number of rules
 per line by a gate that survives contact with real code.
 
+### The line gate, measured and not landed (2026-12-29)
+
+The next attempt after that was to skip a line outright when it carries no ten-character
+credential-shaped run and no `=`, `:`, quote or apostrophe - a line with none of those has nothing a
+content rule can match. On the fastapi tree that describes 52.6 percent of 419,279 lines, so it looked
+like the right lever.
+
+On the clock it is slower: 189.5 files/s with the gate against 193.6 without, 37.81 against 37.01
+seconds on requests and django run back to back, 7,165 files. One extra regular expression per line
+costs more than the 52.6 percent of lines it removes, because the lines it removes were the cheap ones.
+Not landed. The two runs are `bench/results/perf-2026-12-29-ab-line-gate.json` and
+`bench/results/perf-2026-12-29-ab-line-gate-baseline.json`.
+
+Two attempts, two rejections, both measured: choosing which lines and which rules to run is not where
+the time is. It is in the regex work itself, and the honest next step is to reduce that - fewer
+patterns, or a compiled matcher - rather than to add another gate in front of it.
+
 ### The scan-line loop, measured and not improved (2026-12-28)
 
 The profile's hotspot is `scan_line`: 38.33 of 44.46 seconds under the profiler on the

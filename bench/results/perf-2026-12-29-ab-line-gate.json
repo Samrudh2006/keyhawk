@@ -1,0 +1,43 @@
+{
+  "corpus": "/tmp/corpus10",
+  "machine": {
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "cpus": 1,
+    "platform": "Linux-7.3.4-x86_64-with-glibc2.35",
+    "python": "3.10.12"
+  },
+  "measured_at": "2026-12-29T00:23:13Z",
+  "note": "one pass per tree in the scanner's default configuration, timed with time.perf_counter around scan_tree; the rate is for the machine below, not a claim about another one",
+  "passes_per_tree": 1,
+  "totals": {
+    "bytes": 49752859,
+    "files": 7165,
+    "files_per_second": 189.5,
+    "findings": 4,
+    "mib_per_second": 1.25,
+    "seconds": 37.81,
+    "trees": 2
+  },
+  "trees": [
+    {
+      "bytes": 45300679,
+      "files": 7037,
+      "files_per_second": 198.4,
+      "findings": 0,
+      "mib_per_second": 1.22,
+      "passes": 1,
+      "seconds": 35.469,
+      "tree": "django"
+    },
+    {
+      "bytes": 4452180,
+      "files": 128,
+      "files_per_second": 54.7,
+      "findings": 4,
+      "mib_per_second": 1.81,
+      "passes": 1,
+      "seconds": 2.341,
+      "tree": "requests"
+    }
+  ]
+}
