@@ -1,0 +1,90 @@
+"""The shared guards catch the trap they were written for, in a temporary tree.
+
+A guard nobody has seen fail is a number, not a guard. Each of these is shown failing on the
+defect it exists for, planted outside this repository so the run cannot race the sweep that
+is checking this repository at the same time.
+"""
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+STAGED = os.path.join(ROOT, "scripts", "check_staged.py")
+SVG = os.path.join(ROOT, "scripts", "check_svg_claims.py")
+
+
+def run(*args, cwd=None):
+    return subprocess.run([sys.executable] + list(args), capture_output=True, text=True,
+                          cwd=cwd or ROOT)
+
+
+class TestCheckStaged(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.repo = os.path.join(self.tmp, "repo")
+        os.makedirs(self.repo)
+        git = lambda *a: subprocess.run(["git", "-C", self.repo] + list(a),
+                                        capture_output=True, text=True)
+        git("init", "-q")
+        git("config", "user.email", "test@example.invalid")
+        git("config", "user.name", "test")
+        self.path = os.path.join(self.repo, "note.txt")
+        with open(self.path, "w", encoding="utf-8") as fh:
+            fh.write("aaaa\n")
+        git("add", "note.txt")
+        git("commit", "-qm", "first")
+
+    def test_a_same_size_edit_that_git_add_skipped_is_caught(self):
+        with open(self.path, "w", encoding="utf-8") as fh:
+            fh.write("bbbb\n")
+        # Make the stat cache lie the way a restored sandbox does: same size, older mtime.
+        os.utime(self.path, (0, 0))
+        result = run(STAGED, "--intends-all", "--root", self.repo)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("not staged", result.stdout + result.stderr)
+
+    def test_a_staged_edit_passes(self):
+        with open(self.path, "w", encoding="utf-8") as fh:
+            fh.write("bbbb\n")
+        subprocess.run(["git", "-C", self.repo, "add", "note.txt"], check=True)
+        result = run(STAGED, "--intends-all", "--root", self.repo)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+
+class TestCheckSvgClaims(unittest.TestCase):
+    def test_a_claim_the_picture_does_not_draw_is_stale(self):
+        tmp = tempfile.mkdtemp()
+        os.makedirs(os.path.join(tmp, "docs", "img"))
+        os.makedirs(os.path.join(tmp, "results"))
+        with open(os.path.join(tmp, "results", "figures.json"), "w", encoding="utf-8") as fh:
+            json.dump({"figures": [{"name": "Findings", "value": "6", "file": "x.json"}]}, fh)
+        with open(os.path.join(tmp, "docs", "img", "a.svg"), "w", encoding="utf-8") as fh:
+            fh.write("<svg><text>6</text></svg>")
+        with open(os.path.join(tmp, "docs", "svg-claims.json"), "w", encoding="utf-8") as fh:
+            json.dump({"docs/img/a.svg": ["Findings"]}, fh)
+        # The guard reads the figures a repository publishes at origin/main, so the temporary
+        # tree has to have one: the same tree, committed and pinned, is what a real checkout has.
+        for args in (("init", "-q"), ("config", "user.email", "t@example.invalid"),
+                     ("config", "user.name", "t"), ("add", "-A"), ("commit", "-qm", "one")):
+            subprocess.run(["git", "-C", tmp] + list(args), check=True, capture_output=True)
+        subprocess.run(["git", "-C", tmp, "update-ref", "refs/remotes/origin/main", "HEAD"],
+                       check=True, capture_output=True)
+        passing = run(SVG, "--repo", tmp)
+        self.assertEqual(passing.returncode, 0, passing.stdout + passing.stderr)
+        with open(os.path.join(tmp, "docs", "img", "a.svg"), "w", encoding="utf-8") as fh:
+            fh.write("<svg><text>7</text></svg>")
+        # The guard reads the picture a repository publishes, not an uncommitted edit of it.
+        for args in (("add", "-A"), ("commit", "-qm", "two"),
+                     ("update-ref", "refs/remotes/origin/main", "HEAD")):
+            subprocess.run(["git", "-C", tmp] + list(args), check=True, capture_output=True)
+        failing = run(SVG, "--repo", tmp)
+        self.assertNotEqual(failing.returncode, 0, failing.stdout + failing.stderr)
+        self.assertIn("STALE", failing.stdout + failing.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

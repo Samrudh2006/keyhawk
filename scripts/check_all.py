@@ -108,6 +108,15 @@ def run_all(verbose: bool = True) -> int:
             # blind; say so instead of pretending it passed or failed
             print("skip %s  needs arguments of its own" % name)
             continue
+        # A guard that examined nothing, or one that says in its own line that it is only
+        # advising, is neither a pass nor a failure: it is a skip, and it says why.
+        text = (result.stdout or "") + (result.stderr or "")
+        nothing = ("EXAMINED NOTHING", "ADVISORY ", "no files named as intended")
+        if result.returncode == 0 and any(marker in text for marker in nothing):
+            reason = next((line.strip() for line in text.splitlines()
+                           if any(marker in line for marker in nothing)), "")
+            print("skip %s  %s" % (name, reason))
+            continue
         if result.returncode != 0:
             failures += 1
             print("FAIL %s" % name, file=sys.stderr)
