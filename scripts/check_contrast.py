@@ -42,6 +42,11 @@ WEIGHT = re.compile(r"font-weight\s*:\s*(\d{3})")
 BODY_MIN = 4.5
 LARGE_MIN = 3.0
 
+# An element that paints a background and holds no text cannot have a contrast problem, so a rule
+# whose selector ends in one of these is not measured: the picture, the bar fill and the HUD
+# segment are shapes, not sentences.
+SHAPES = {"img", "svg", "canvas", "video", "input", "hr", "br", "i", "iframe", "path"}
+
 
 def palette() -> dict:
     text = open(PALETTE, encoding="utf-8").read()
@@ -113,7 +118,34 @@ def check(path: str, pal: dict) -> tuple[list, int, int]:
         if selector.strip() == "body":
             found = BACKGROUND.findall(body)
             page_ground = found[0] if found else None
+    # A rule that paints a background and sets no colour inherits the page's text colour, and
+    # that pair is the one nobody wrote down: the terminal panel painted --ink over a page whose
+    # text is --ink, so every child without its own colour was the same colour as the panel. The
+    # page's own colour declarations cannot see that pair, so it is measured here.
+    page_text = None
+    for selector, body in rules(text):
+        if selector.strip() == "body":
+            found = COLOR.findall(body)
+            page_text = found[0] if found else None
     problems, checked, undecided = [], 0, 0
+    if page_text:
+        for selector, body in rules(text):
+            for ground in BACKGROUND.findall(body):
+                if COLOR.search(body) or ground not in pal or page_text not in pal:
+                    continue
+                last = selector.split(",")[-1].split()[-1] if selector.split() else ""
+                tag = re.match(r"[a-zA-Z][\w-]*", last)
+                if tag and tag.group(0).lower() in SHAPES:
+                    continue
+                ground_drawn = over(pal[ground], pal["paper"])
+                drawn = over(pal[page_text], ground_drawn)
+                value = ratio(drawn, ground_drawn)
+                checked += 1
+                if value < BODY_MIN:
+                    problems.append("%s: %s paints %s and sets no colour, so the page's %s is "
+                                    "inherited on it = %s:1, under the %s:1 floor"
+                                    % (os.path.relpath(path, ROOT), selector, ground, page_text,
+                                       value, BODY_MIN))
     for selector, body in rules(text):
         for name in COLOR.findall(body):
             ground = background_for(selector, table) or page_ground
