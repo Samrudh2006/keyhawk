@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Write the build a page is into the page, so a measurement can say what it measured.
+
+GitHub Pages serves HTML with max-age=600, so a check run inside ten minutes of a deploy reads the
+previous page, and there is no way to tell from the outside which build answered. That cost several
+lanes an hour of arguing about faults that were already fixed. This stamps the commit and a hash of
+the page's own bytes into a meta tag and into docs/build.json; the served page then names its own
+build, and a guard can fail when the stamp is stale.
+
+This repository deploys Pages from the branch, not from a workflow, so there is no CI step to hook:
+the stamp is written and committed with the change it describes.
+
+    python3 scripts/stamp_build.py            # stamp the current checkout
+    python3 scripts/stamp_build.py --check    # fail when the stamp does not match the tree
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PAGE = os.path.join(ROOT, "docs", "index.html")
+OUT = os.path.join(ROOT, "docs", "build.json")
+STAMP = re.compile(r'<meta name="build" content="([^"]*)">')
+
+
+def digest(path: str) -> str:
+    return hashlib.sha256(open(path, "rb").read()).hexdigest()[:16]
+
+
+def page_digest() -> str:
+    """The page's hash with the stamp itself blanked, so writing the stamp cannot change it."""
+    text = STAMP.sub('<meta name="build" content="">', open(PAGE, encoding="utf-8").read(), count=1)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
+def head() -> str:
+    result = subprocess.run(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"],
+                            capture_output=True, text=True)
+    return result.stdout.strip() if result.returncode == 0 else "unknown"
+
+
+def wanted() -> dict:
+    return {"commit": head(), "page_sha256": page_digest(),
+            "css_sha256": digest(os.path.join(ROOT, "docs", "system.css")),
+            "theme_sha256": digest(os.path.join(ROOT, "docs", "theme.css"))}
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true")
+    args = ap.parse_args(argv)
+    want = wanted()
+    page = open(PAGE, encoding="utf-8").read()
+    found = STAMP.search(page)
+    have = json.load(open(OUT, encoding="utf-8")) if os.path.isfile(OUT) else {}
+    if args.check:
+        problems = []
+        if not found:
+            problems.append("docs/index.html carries no build meta tag")
+        # The commit a stamp records is the commit that carried it, so it is stale by exactly one
+        # commit the moment the stamp is committed. The hashes are the identity; the commit is
+        # what a reader wants to see, not a thing to compare.
+        compared = {k: v for k, v in want.items() if k != "commit"}
+        if {k: v for k, v in have.items() if k != "commit"} != compared:
+            problems.append("docs/build.json says %r and the tree is %r"
+                            % ({k: v for k, v in have.items() if k != "commit"}, compared))
+        elif found and found.group(1) != want["page_sha256"]:
+            problems.append("the page's build meta says %r and the page hashes to %r"
+                            % (found.group(1), want["page_sha256"]))
+        for problem in problems:
+            print("FAIL " + problem)
+        if problems:
+            print("FAIL the build stamp is stale, so a measurement cannot name what it measured")
+            return 1
+        print("build stamp: commit %s, page %s, css %s, theme %s - the page names its own build"
+              % (want["commit"], want["page_sha256"], want["css_sha256"], want["theme_sha256"]))
+        return 0
+    open(PAGE, "w", encoding="utf-8").write(
+        STAMP.sub('<meta name="build" content="%s">' % want["page_sha256"], page, count=1))
+    json.dump(want, open(OUT, "w", encoding="utf-8"), indent=2, sort_keys=True)
+    open(OUT, "a", encoding="utf-8").write("\n")
+    print("stamped build %s into docs/index.html and docs/build.json" % want["page_sha256"])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
