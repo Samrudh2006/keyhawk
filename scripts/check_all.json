@@ -1,6 +1,6 @@
 {
   "ci_parity_exceptions": {},
-  "guard_floor": 28,
+  "guard_floor": 29,
   "note": "self_test_floor: the number of broken figures the self-test proves today; guard_floor: the number of guards that must run, kept equal to the number that runs so deleting one is a red build rather than a quiet slide to the floor. Raising either is welcome, lowering either is a red build. No declarations today: every check CI runs is already run by the runner, and this block exists so the next check added cannot be invisible. An entry here means a check CI runs that this runner cannot, and it has to carry the reason.",
   "self_test_floor": 5
 }

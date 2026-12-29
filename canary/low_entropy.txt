@@ -1,0 +1,2 @@
+# A canary: a credential name followed by a value with no entropy, which must not report.
+SERVICE_TOKEN=aaaaaaaaaaaaaaaaaaaaaaaa

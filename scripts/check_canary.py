@@ -43,6 +43,14 @@ CANARIES = [
 ]
 
 
+# A negative canary: a value that must NOT report. The entropy floor is a mechanism that stops a
+# finding, so the only way to demonstrate it is a value it correctly refuses.
+NEGATIVE = [
+    ("canary/low_entropy.txt",
+     "a value with no entropy after a credential name must not report: that is the entropy floor"),
+]
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--canary-dir", default=os.path.join(ROOT, "canary"),
@@ -64,13 +72,30 @@ def main(argv: list[str] | None = None) -> int:
                 "shape, or the file changed. This guard cannot tell which."
                 % (rel, rule_id, ", ".join(sorted(set(found))) or "nothing"))
 
+    for rel, why in NEGATIVE:
+        path = os.path.join(args.canary_dir, os.path.basename(rel))
+        if not os.path.exists(path):
+            problems.append("%s is missing: %s has no canary" % (rel, why))
+            continue
+        with open(path, encoding="utf-8") as handle:
+            text = handle.read()
+        found = sorted({f.rule_id for f in scan_text(text, path=rel)})
+        if found:
+            problems.append(
+                "%s reported %s and must report nothing (%s): either a rule started matching this "
+                "shape, or the file changed. This guard cannot tell which."
+                % (rel, ", ".join(found), why))
+
     if problems:
         for problem in problems:
             print("canary: " + problem, file=sys.stderr)
         return 1
     for rel, rule_id, why in CANARIES:
-        print("canary: %-22s %-24s %s" % (rel, rule_id, why))
-    print("canary: %d of %d mechanisms still detect their value" % (len(CANARIES), len(CANARIES)))
+        print("canary: %-26s %-26s %s" % (rel, rule_id, why))
+    for rel, why in NEGATIVE:
+        print("canary: %-26s %-26s %s" % (rel, "must report nothing", why))
+    print("canary: %d of %d mechanisms still detect their value, %d still refuse theirs"
+          % (len(CANARIES), len(CANARIES), len(NEGATIVE)))
     return 0
 
 

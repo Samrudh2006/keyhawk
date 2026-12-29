@@ -41,6 +41,11 @@ FIGURES = [
      "every finding carries a hand verdict in bench/labels.json", "Real credentials among them"),
     ("Findings that are not secrets", "0", "bench/labels.json", ["labels#count:not-a-secret"],
      "a finding kept in the run and judged not to be a credential", "Findings that are not secrets"),
+    # A ratio is published as a ratio, computed from the two figures it is made of rather than typed:
+    # a number that repeats its parts can drift from both while still looking checkable.
+    ("Precision on this corpus", "6 of 6", "bench/results/public.json", ["totals.findings"],
+     "real credentials over findings, both published here", "Precision on this corpus",
+     {"file": "bench/labels.json", "keys": ["labels#count:known-real"]}),
     ("Secret-known corpus hits", "6", "bench/results/secret-corpus.json", ["totals.hit"],
      "of six entries, each named by a source independent of this tool"),
     ("Secret-known corpus entries", "6", "bench/results/secret-corpus.json", ["totals.entries"],
@@ -59,8 +64,8 @@ FIGURES = [
 SUPERSEDED = [
     ("Findings on the ten-repository corpus before the fixture and docstring predicates", "8",
      "CHANGELOG.md",
-     "superseded: two findings that were not secrets left the run on 2026-12-29 rather than being "
-     "relabelled, so the corpus reads six findings and a precision of 6 of 6"),
+     "superseded: 8 findings was the state from 2026-12-28 until the .netrc and docstring predicates "
+     "landed on 2026-12-29; both findings left the run rather than being relabelled"),
 ]
 
 
@@ -92,7 +97,8 @@ def build() -> dict:
     figures = []
     for entry in FIGURES:
         name, value, rel, keys, note = entry[:5]
-        hub_name = entry[5] if len(entry) > 5 else None
+        hub_name = entry[5] if len(entry) > 5 and isinstance(entry[5], str) else None
+        ratio = entry[6] if len(entry) > 6 else None
         document = read_json(rel)
         computed = [resolve(document, key) for key in keys]
         figures.append({
@@ -106,6 +112,10 @@ def build() -> dict:
         })
         if hub_name:
             figures[-1]["hub_name"] = hub_name
+        if ratio:
+            figures[-1]["ratio"] = ratio
+            numerator = resolve(read_json(ratio["file"]), ratio["keys"][0])
+            figures[-1]["computed"] = "%d of %d" % (numerator, figures[-1]["computed"])
     for name, value, rel, note in SUPERSEDED:
         figures.append({
             "name": name,
@@ -150,6 +160,8 @@ def check() -> int:
                             % (figure["name"], match["value"], figure["file"], figure["value"]))
         if figure["derivable"]:
             text = formatted(figure["computed"])
+            if "ratio" in figure:
+                text = figure["computed"]
             if text != figure["value"]:
                 problems.append("%r publishes %s; %s now computes %s"
                                 % (figure["name"], figure["value"], figure["file"], text))

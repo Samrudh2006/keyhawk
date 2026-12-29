@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- A guard that every mechanism named on the page is demonstrated. The entropy claim stood for months
+  because every guard here checks numbers, files and verdicts, and none checked the sentences that
+  describe what the tool does. Each mechanism now has to be demonstrated one of two ways, written
+  down in `scripts/check_mechanisms.py`: a canary that `check_canary.py` runs and names the rule
+  beside, or a proof - a committed file that implements it plus the guard or test that exercises it.
+  A mechanism with neither fails, a canary the guard does not run fails, a proof file that does not
+  exist fails, and so does a mechanism with no reason written down. Proved failing by renaming a
+  heading to "Neural pass": `'Neural pass' is on the page with no demonstration`.
+- A negative canary, because the entropy floor is a mechanism that stops a finding and the only way to
+  demonstrate it is a value it correctly refuses: `canary/low_entropy.txt` holds a credential name
+  followed by twenty-four identical characters and must report nothing. The canary guard now prints
+  both halves: "5 of 5 mechanisms still detect their value, 1 still refuse theirs".
 - The page claimed a mechanism the tool does not have, and a canary attempt found it. "Entropy pass: a
   high-entropy string is reported even when no rule matches it", with `--no-entropy turns it off`, sat
   in the mechanisms list. There is no such rule: entropy is a floor a rule applies to the value it

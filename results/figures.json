@@ -49,6 +49,24 @@
    "value": "0"
   },
   {
+   "computed": "6 of 6",
+   "derivable": true,
+   "file": "bench/results/public.json",
+   "hub_name": "Precision on this corpus",
+   "keys": [
+    "totals.findings"
+   ],
+   "name": "Precision on this corpus",
+   "note": "real credentials over findings, both published here",
+   "ratio": {
+    "file": "bench/labels.json",
+    "keys": [
+     "labels#count:known-real"
+    ]
+   },
+   "value": "6 of 6"
+  },
+  {
    "computed": 6,
    "derivable": true,
    "file": "bench/results/secret-corpus.json",
@@ -120,10 +138,10 @@
    "file": "CHANGELOG.md",
    "keys": [],
    "name": "Findings on the ten-repository corpus before the fixture and docstring predicates",
-   "note": "superseded: two findings that were not secrets left the run on 2026-12-29 rather than being relabelled, so the corpus reads six findings and a precision of 6 of 6",
+   "note": "superseded: 8 findings was the state from 2026-12-28 until the .netrc and docstring predicates landed on 2026-12-29; both findings left the run rather than being relabelled",
    "value": "8"
   }
  ],
- "measurement_generated": "2026-12-28T21:55:47Z",
+ "measurement_generated": "2026-12-28T23:50:24Z",
  "tool": "keyhawk"
 }
