@@ -426,6 +426,11 @@ def _rule_extra_check(rule: Rule, value: str, path: str = "", line: str = "") ->
     # "<your-key>" - and no credential carries three dots in the middle of itself.
     if "..." in value or "\u2026" in value:
         return False
+    if rule.id == "bearer-token":
+        # A header that names where the token comes from is not a token.
+        if _is_placeholder(value) or any(w in value.lower() for w in PLACEHOLDER_WORDS):
+            return False
+        return not (value.startswith(("$", "{", "<", "%(")) or "${" in value)
     if rule.id == "airtable-key":
         # The rule is "key" plus fourteen characters, which every identifier that begins with
         # "key" satisfies: keystoreEnsureKey and keystoreDeleteKey were three of this rule's

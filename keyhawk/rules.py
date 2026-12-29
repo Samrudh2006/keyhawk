@@ -145,6 +145,11 @@ RULES = [
     ),
 
     # --- Source hosts ------------------------------------------------------
+    Rule("bearer-token", "Bearer token in an authorization header",
+         _r(r"(?i)authorization\s*:\s*bearer\s+([A-Za-z0-9\-._~+/]{20,}=*)"), HIGH, 0.85,
+         note="A bearer token is a credential wherever it is written: an Authorization header in a "
+              "log, a curl example in a README, or a captured request. The value is the token, not "
+              "the header."),
     Rule("github-pat-classic", "GitHub personal access token",
          _r(r"\b(ghp_[A-Za-z0-9]{36})\b"), CRITICAL, 0.95),
     Rule("github-oauth-token", "GitHub OAuth token",

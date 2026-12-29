@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- A positive canary, because every guard here checked that the tool does not say something false and
+  none checked that it still says the true thing. `canary/plain.py` holds a credential-shaped value
+  that `credential-named-key` must catch on every pass; `canary/escaped.json` holds one inside a JSON
+  string with an escaped quote - the shape a regex change breaks first and silently - that
+  `bearer-token` must catch. `scripts/check_canary.py` names the mechanism beside each verdict, and a
+  failure names both possible causes and claims neither: the rule stopped matching, or the file
+  changed. Demonstrated failing by pointing it at a directory of clean files.
+- The canary found a real gap on its first run: no rule matched `Authorization: Bearer <token>` at all,
+  escaped or not, which is how a leaked token appears in a captured curl command or a README. The
+  `bearer-token` rule reports it now, and placeholders - `YOUR_TOKEN_HERE`, `${TOKEN}`, `<your-token>` -
+  stay quiet. Ten-repository corpus unchanged at 6 findings, all six real; secret-known corpus 6 of 6;
+  his own repositories 36 findings, unchanged. 97 rules, 87 content.
 - A performance change measured, not landed. Memoising the candidate index on the set of first
   characters a line contains cut `_candidates` from 9.0 to 2.4 seconds of a profiled fastapi scan and
   the profiled scan from 55.3 to 49.0 seconds, and changed the clock by nothing: 194.4 files/s against

@@ -74,8 +74,13 @@ class PageNumberTests(unittest.TestCase):
 
     def test_the_guard_fails_when_the_rule_counts_move(self):
         """The counts are imported from the package, so a typed one cannot pass."""
-        self.assertIn("86 content rules", self.page)
-        self.assert_fails(self.page.replace("86 content rules", "77 content rules"), "86 content rules")
+        # Read from the package, so adding a rule does not leave this test asserting an old count.
+        from keyhawk.rules import FILE_RULES, RULES
+        content = len(RULES)
+        claim = "%d content rules" % content
+        self.assertIn(claim, self.page)
+        self.assert_fails(self.page.replace(claim, "%d content rules" % (content - 9)), claim)
+        self.assertTrue(FILE_RULES)
 
     def test_the_guard_fails_on_a_number_no_committed_file_produces(self):
         self.assert_fails(self.page.replace("the one number", "the one number 412", 1), "412")

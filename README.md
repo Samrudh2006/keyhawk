@@ -12,7 +12,7 @@ Measured on the current corpus: **6 findings on 12,623 files from ten real publi
 <p align="center">
   <a href="https://github.com/Samrudh2006/keyhawk/actions/workflows/ci.yml"><img src="https://github.com/Samrudh2006/keyhawk/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
   <img src="https://img.shields.io/badge/python-3.8%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="python 3.8+">
-  <img src="https://img.shields.io/badge/tests-169%20passing-2ea043?style=flat-square" alt="169 tests">
+  <img src="https://img.shields.io/badge/tests-171%20passing-2ea043?style=flat-square" alt="171 tests">
   <img src="https://img.shields.io/badge/precision-8%2F8%20on%20real%20findings-E2542B?style=flat-square" alt="precision 8/8">
   <img src="https://img.shields.io/badge/network%20calls-0-EFE9DD?style=flat-square&labelColor=101114" alt="no network">
   <img src="https://img.shields.io/badge/license-MIT-6e7681?style=flat-square" alt="MIT">
@@ -241,7 +241,7 @@ suppression works with the markers other tools already use: `keyhawk:allow`, `gi
 | **Files that should never be committed** | `.env`, `.aws/credentials`, `.git-credentials`, `.netrc`, `.pgpass`, `.htpasswd`, `terraform.tfstate` |
 | **High-entropy strings** | only when the shape and the surrounding words agree |
 
-`keyhawk rules` lists every rule: **86 content rules and 10 file rules**. Adding one is a single `Rule(...)`
+`keyhawk rules` lists every rule: **87 content rules and 10 file rules**. Adding one is a single `Rule(...)`
 entry in [`keyhawk/rules.py`](keyhawk/rules.py) with its pattern, severity, base confidence and, if it needs one,
 an entropy floor.
 
@@ -285,7 +285,7 @@ as a pre-commit hook or a CI gate.
 ## Tests and CI
 
 ```bash
-python3 -m unittest discover -s tests -v     # 169 tests
+python3 -m unittest discover -s tests -v     # 171 tests
 ```
 
 CI runs the unit tests on **ubuntu-latest, windows-latest and macos-latest** across **Python 3.8, 3.11 and
@@ -332,7 +332,7 @@ pipeline that returns the status of `tail` instead of the status of the check.
 - [ ] Publish to PyPI so the install line becomes `pip install keyhawk`
 - [ ] An allowlist file format that survives across runs without `--baseline`
 - [ ] A packaged pre-commit hook entry
-- [ ] Provider rules for the services people ask about most (currently 86 content rules)
+- [ ] Provider rules for the services people ask about most (currently 87 content rules)
 - [ ] Editor integration that runs the same engine on save
 
 ## Licence

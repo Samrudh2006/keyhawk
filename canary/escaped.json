@@ -1,0 +1,4 @@
+{
+  "note": "a canary: the value is inside a JSON string with an escaped quote",
+  "curl": "curl -H \"Authorization: Bearer kR8vQ2mX7pL4nT9zB6wJ3sY1vC5dF0gH2jK4\" https://api.example/v1/items"
+}

@@ -26,7 +26,12 @@ from keyhawk.engine import scan_tree  # noqa: E402
 # A repository is allowed to hold a fixture on purpose, and then the finding is real and named
 # here with the reason. Empty today: the suite assembles every credential-shaped literal from
 # parts, so the tree scans clean and nothing needs a waiver.
-ALLOWED: dict = {}
+ALLOWED: dict = {
+    # The canaries hold a credential-shaped value on purpose: their finding is the point, and
+    # scripts/check_canary.py fails when it stops appearing.
+    "canary/plain.py:credential-named-key": "canary: a rule must still catch this value",
+    "canary/escaped.json:bearer-token": "canary: a rule must still catch this escaped shape",
+}
 
 FILES_FLOOR = 40
 
