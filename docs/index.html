@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" data-build="2026-12-27e"><head>
 <meta charset="utf-8">
-<meta name="build" content="be36589d05095b0d"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="build" content="fc53a65ca8d31f30"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>keyhawk - secret scanning that publishes its own error rate</title>
 <meta name="description" content="keyhawk finds leaked credentials in a repository, a directory or a paste, gives every finding a confidence score, and publishes how often that score was wrong on real code.">
 <meta name="theme-color" content="var(--paper)">
@@ -491,7 +491,7 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
     are not are named one by one rather than folded into a rate.</blockquote>
     <cite>bench/results/public.json, 28 Dec 2026 &middot; the position this page takes, in the project's own words</cite>
   </div>
-  <div class="cannot" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-5);margin-top:var(--sp-6);border-top:2px solid var(--ink);padding-top:var(--sp-5)">
+  <div class="cannot">
     <div><p class="sys-kicker" style="margin:0 0 var(--sp-2)">is the key live?</p><p class="note" style="margin:0">No. Nothing on the scanning path calls out, so a key that was rotated a year ago and a key that is live right now read the same.</p></div>
     <div><p class="sys-kicker" style="margin:0 0 var(--sp-2)">did it ever leak?</p><p class="note" style="margin:0">Not from a working tree. A tree is one commit; <code>--git</code> reads the history, and neither can tell you what left the machine.</p></div>
     <div><p class="sys-kicker" style="margin:0 0 var(--sp-2)">who can read the repo?</p><p class="note" style="margin:0">Not answerable from a local clone. Permissions, forks and remotes live on the host, and this tool never asks one.</p></div>

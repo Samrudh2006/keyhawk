@@ -244,6 +244,14 @@ html:not(.js) .sys-chips{ display:none; }
    ========================================================================== */
 
 .sys-claims{ width:100%; border-collapse:collapse; font-size:var(--fs-2); }
+
+/* The three things this tool cannot answer, side by side. The layout lived in an inline style on
+   the element until a phone measured it: an inline grid-template-columns beats every media query,
+   so the three columns held at 390 and the section read as three squeezed slivers. A class can be
+   overridden; an inline style cannot. */
+.cannot{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--sp-5);
+  margin-top:var(--sp-6); border-top:2px solid var(--ink); padding-top:var(--sp-5); }
+@media (max-width:900px){ .cannot{ grid-template-columns:1fr; } }
 .sys-claims th{ text-align:left; font-family:var(--mono); font-size:14px; letter-spacing:.1em;
   text-transform:uppercase; color:var(--muted); padding:0 var(--sp-4) var(--sp-2) 0;
   border-bottom:1px solid var(--line2); font-weight:400; }
@@ -260,6 +268,16 @@ html:not(.js) .sys-chips{ display:none; }
 .sys-claims .st.met{ color:var(--ok); }
 .sys-claims .st.unmet{ color:var(--bad); }
 .sys-claims .st.nm{ color:var(--muted); }
+
+/* At 390 the claims table measured 559px wide inside a 375px column, so the page scrolled
+   sideways by 99px. The width came from unbreakable mono paths in the proof column, not from the
+   column widths, so the fix is to let those paths break and to fix the table's layout. */
+@media (max-width:640px){
+  .sys-claims{ table-layout:fixed; }
+  .sys-claims th, .sys-claims td{ padding-right:var(--sp-2); }
+  .sys-claims td.proof a{ overflow-wrap:anywhere; }
+  .sys-claims .st{ white-space:normal; }
+}
 /* verdict pills in the prove table: the word is text, the dot carries the verdict,
    so the pill stays readable in both themes where the pastel fills would not. */
 .bench .st{ font-family:var(--mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase;
