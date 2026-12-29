@@ -1,6 +1,6 @@
 {
   "ci_parity_exceptions": {},
-  "guard_floor": 36,
+  "guard_floor": 37,
   "not_run": {
     "scripts/check_readme_row_numbers.py": "no README row names the file its number came from, so it examines nothing here and says so; the README's figures are guarded against the same committed files by scripts/check_docs_numbers.py, which reads every section of README and bench/RESULTS.md"
   },
