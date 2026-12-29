@@ -1,0 +1,34 @@
+{
+  "attempts": [
+    {
+      "baseline_seconds": 1.6,
+      "change": "join every rule into one alternation and search each line once, dispatching on the group that matched",
+      "commit_compared": "04ade59",
+      "kept": false,
+      "seconds": 5.49,
+      "why": "a backtracking alternation is tried at every position, so a union of 87 patterns costs more than the 49 searches it replaces; this repeats the 2026-12-28 finding in bench/results/scanline-experiments-2026-12-28.json (click 1.74s to 8.04s, starlette 1.77s to 8.01s) at the matcher level"
+    },
+    {
+      "baseline_seconds": 1.234,
+      "baseline_seconds_second_run": 1.252,
+      "change": "gate a rule on every required literal instead of only the longest, so authorization-and-bearer needs both",
+      "commit_compared": "d3811a3",
+      "kept": false,
+      "rules_gated_on_more_than_one_literal": 16,
+      "seconds": 1.334,
+      "seconds_second_run": 1.295,
+      "why": "the extra literals are short and common - session, token, aws, https - so they almost never reject a line, and every one of them costs a substring test; five percent slower"
+    }
+  ],
+  "measured_at": "2026-12-29T03:00:00Z",
+  "method": "the same 60,000 lines collected from /tmp/corpus10/django, keyhawk.engine.scan_line called once per line, timed with time.perf_counter; each variant run back to back against the code it was compared with, twice per variant",
+  "next_lead": {
+    "distinct": 825382,
+    "duplicate_share": 0.419,
+    "lines_in_rule_loop": 1420486,
+    "measurement": "lines that reach the rule loop over django, requests and fastapi",
+    "why_it_matters": "41.9 percent of the lines the rule loop sees are exact repeats of a line already seen, so a per-line result cache is the largest remaining lead - and it is not a safe one to land in a hurry, because the confidence adjustment reads the path as well as the line"
+  },
+  "note": "the throughput figures in this file are the matcher harness, not a scan of a corpus; no full-corpus rate is claimed here",
+  "question": "which cheaper way past the rule loop is actually cheaper, and what does the corpus say about the next one"
+}
