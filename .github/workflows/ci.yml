@@ -37,7 +37,11 @@ jobs:
       - name: SARIF output is valid JSON
         run: keyhawk scan . --format sarif --fail-on never --output report.sarif
       - name: Self-scan must be clean at the default threshold
-        run: keyhawk scan . --fail-on high
+        # The guard, not the raw command: the canaries hold a credential-shaped value on purpose,
+        # and scripts/check_self_scan.py carries that waiver by path and rule id with the reason,
+        # plus a file-count floor so a scan that read nothing cannot pass. The raw command fails on
+        # the canary it exists to prove.
+        run: python3 scripts/check_self_scan.py
 
   guards:
     runs-on: ubuntu-latest

@@ -23,9 +23,9 @@ sys.path.insert(0, ROOT)
 
 from keyhawk.engine import scan_tree  # noqa: E402
 
-# A repository is allowed to hold a fixture on purpose, and then the finding is real and named
-# here with the reason. Empty today: the suite assembles every credential-shaped literal from
-# parts, so the tree scans clean and nothing needs a waiver.
+# A repository is allowed to hold a fixture on purpose, and then the finding is real and named here
+# with the reason. The suite assembles every other credential-shaped literal from parts, so the tree
+# scans clean apart from the canaries, which hold a value because their finding is the point.
 ALLOWED: dict = {
     # The canaries hold a credential-shaped value on purpose: their finding is the point, and
     # scripts/check_canary.py fails when it stops appearing.
