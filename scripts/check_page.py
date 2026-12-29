@@ -174,6 +174,25 @@ def rendered(value) -> set[str]:
     return forms
 
 
+_CLI_HELP = None
+
+
+def cli_help() -> str:
+    """`keyhawk scan --help`, asked once per process.
+
+    The page's mechanisms strip and its list of report formats are both checked against the real
+    CLI help, and this file asked for that help twice in one run - two interpreter starts to read
+    one string that cannot change between them. The help is read once and held; a guard that
+    checked a different copy of the help for each claim could also disagree with itself.
+    """
+    global _CLI_HELP
+    if _CLI_HELP is None:
+        import subprocess
+        _CLI_HELP = subprocess.run([sys.executable, "-m", "keyhawk", "scan", "--help"],
+                                   capture_output=True, text=True).stdout
+    return _CLI_HELP
+
+
 def _sample_run():
     """The terminal block the page must carry, produced the way the page says to."""
     import subprocess
@@ -390,9 +409,7 @@ def main(argv: list[str] | None = None) -> int:
     if not mechanisms:
         failures.append("the page has no mechanisms strip")
     else:
-        import subprocess
-        help_text = subprocess.run([sys.executable, "-m", "keyhawk", "scan", "--help"],
-                                   capture_output=True, text=True).stdout
+        help_text = cli_help()
         items = re.findall(r'<li><div><h3>(.*?)</h3><p>(.*?)</p></div><div class="proof">(.*?)</div></li>',
                            mechanisms.group(0), re.S)
         checks += 1
@@ -442,9 +459,7 @@ def main(argv: list[str] | None = None) -> int:
         failures.append("the page no longer says what the console does")
     else:
         note_text = html.unescape(re.sub(r"<[^>]+>", " ", note.group(0)))
-        import subprocess
-        help_text = subprocess.run([sys.executable, "-m", "keyhawk", "scan", "--help"],
-                                   capture_output=True, text=True).stdout
+        help_text = cli_help()
         choices = re.search(r"--format\s*\{([a-z,\-]+)\}", help_text)
         checks += 1
         if not choices:
