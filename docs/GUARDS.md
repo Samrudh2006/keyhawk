@@ -8,7 +8,10 @@ does, or if fewer guards ran than the floor in `scripts/check_all.json`.
 ## The sweep takes about two minutes
 
 On one core of the machine this repository is written on, measured on 2026-12-29: 101 seconds for
-the guards, 22 for the suite, 124 for the sweep. Those are timings, not figures the repository
+the guards, 22 for the suite, 124 for the sweep; the same tree took about 100 seconds later the
+same day, which is the argument for the two-command form in one number - anything built on "it fits
+inside a command cap" would fail intermittently and read as a flaky guard rather than as a limit.
+Those are timings, not figures the repository
 commits, because they are a property of the machine rather than of the code - a faster box finishes
 sooner and nothing about the checks changes. The shape is what matters: the sweep is one command
 anywhere commands are not capped - a person's terminal, and CI - and that is the form to use when
@@ -39,7 +42,13 @@ copying the list.
 - **Honest about examining nothing.** A guard that has nothing to read prints `EXAMINED NOTHING` or
   is declared under `not_run` in `scripts/check_all.json` with the reason, and a declared guard is
   printed as a skip rather than counted as a pass.
-- **Non-zero when it reports a problem**, with a pass line that says how many things it examined.
+- **Able to say what it examined.** Not "PASS" but the count and the subject: "417 rules, 39
+  classes with a layout display, 0 conflicts", "236 tracked files, each identical to its index
+  blob". A guard that passes because it looked at nothing is indistinguishable from a guard that
+  passes because everything is fine, unless it prints what it saw - and a guard that examined
+  nothing must say that in words the sweep can recognise, so it is counted as a skip rather than a
+  pass.
+- **Non-zero when it reports a problem**, with that same pass line on the way out.
 - **Planted in a temporary tree.** A guard that plants its trap in the tree it is reading reports
   success wrongly; that mistake is recorded in the README and cost this repository a red build.
 
