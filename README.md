@@ -143,6 +143,27 @@ The verdict is one of four: `present` (still in HEAD), `in history` (deleted, st
 
 What it cannot prove, and says so: a copy taken before the rewrite, the remote, and forks are outside what a local repository can answer.
 
+## The figures this repository stands behind
+
+Every number below is read from a committed result file, and the file and the key are named in the
+row, so a reader can open it at HEAD and check the value without asking anyone.
+
+<!-- readme-figures:begin -->
+| Figure | Value | Read from |
+| --- | ---: | --- |
+| Findings on the ten-repository corpus | 6 | `bench/results/public.json` -> `totals.findings` |
+| Files scanned | 12,625 | `bench/results/public.json` -> `totals.files` |
+| Findings judged real | 6 | `bench/labels.json` -> `labels#count:known-real` |
+| Findings that are not secrets | 0 | `bench/labels.json` -> `labels#count:not-a-secret` |
+| Precision on this corpus | 6 of 6 | `bench/results/public.json` -> `totals.findings` |
+| Secret-known corpus hits | 6 | `bench/results/secret-corpus.json` -> `totals.hit` |
+| Secret-known corpus entries | 6 | `bench/results/secret-corpus.json` -> `totals.entries` |
+| Throughput | 169.3 | `bench/results/perf-2026-12-29.json` -> `totals.files_per_second` |
+| His own repositories measured | 31 | `bench/results/own-repos-2026-12-29.json` -> `totals.repos` |
+| Findings on his own repositories | 36 | `bench/results/own-repos-2026-12-29.json` -> `totals.findings` |
+| Findings on his own repositories, files | 4,449 | `bench/results/own-repos-2026-12-29.json` -> `totals.files` |
+<!-- readme-figures:end -->
+
 ## Measured accuracy: the 2026-12-24 comparison, kept for the record
 
 This section is one measurement, dated, and it is not the corpus the page's current figures come from. That
