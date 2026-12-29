@@ -12,6 +12,9 @@ an interrupted run leaves the repository as it was.
 
 from __future__ import annotations
 
+import contextlib
+import importlib.util
+import io
 import os
 import re
 import shutil
@@ -58,6 +61,48 @@ def mutations(text: str, limit: int = 60):
         yield text[:match.start(1)] + changed + text[match.end(1):], "%s -> %s" % (digits, changed)
 
 
+_OWNERS = {}
+
+
+def _owner(script: str):
+    """The owning check's main(), loaded once and called in this process.
+
+    This loop ran the owner as a subprocess for every mutation it tried - 78 runs in one sweep -
+    and 78 interpreter starts were 42 of the 125 seconds the whole guard sweep took, most of it
+    paid before a guard read its first file. The owner is a Python module in this repository with
+    a main() that returns its exit code, so it can be loaded once and called directly. A module
+    that fails to load or has no main() falls back to the subprocess, so the check still runs
+    either way; only the wall clock changes.
+    """
+    if script in _OWNERS:
+        return _OWNERS[script]
+    path = os.path.join(ROOT, script)
+    try:
+        spec = importlib.util.spec_from_file_location("meta_owner_%d" % len(_OWNERS), path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        function = getattr(module, "main", None)
+        _OWNERS[script] = function
+        return function
+    except Exception:
+        _OWNERS[script] = None
+        return None
+
+
+def _run_owner(script: str) -> int:
+    function = _owner(script)
+    if function is None:
+        return subprocess.run([sys.executable, os.path.join(ROOT, script)], cwd=ROOT,
+                              capture_output=True, text=True).returncode
+    out = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            code = function()
+        return 0 if code is None else int(code)
+    except SystemExit as stop:
+        return int(stop.code or 0)
+
+
 def main() -> int:
     failures = []
     checked = 0
@@ -75,8 +120,7 @@ def main() -> int:
                 tried += 1
                 with open(path, "w", encoding="utf-8") as fh:
                     fh.write(broken)
-                result = subprocess.run([sys.executable] + check, cwd=ROOT, capture_output=True, text=True)
-                if result.returncode != 0:
+                if _run_owner(check[0]) != 0:
                     caught = what
                     break
         finally:
