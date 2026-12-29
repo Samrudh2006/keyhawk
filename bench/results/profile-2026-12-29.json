@@ -30,6 +30,19 @@
  },
  "measurement": "profile",
  "method": "cProfile around keyhawk.engine.scan_path, sorted by cumulative time",
+ "search_not_finditer": {
+  "change": "search once per rule instead of building a finditer iterator for a first match",
+  "conclusion": "landed",
+  "improvement_percent": "12.7",
+  "runs": [
+   "bench/results/perf-2026-12-29-ab-search-not-finditer.json",
+   "bench/results/perf-2026-12-29-ab-search-not-finditer-baseline.json"
+  ],
+  "with_files_per_second": "218.4",
+  "with_seconds": "32.81",
+  "without_files_per_second": "193.7",
+  "without_seconds": "36.98"
+ },
  "tool": "keyhawk",
  "tree": "/tmp/corpus10/fastapi",
  "tree_files": 3126,

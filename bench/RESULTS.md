@@ -23,7 +23,7 @@ each run file records its own commits rather than pointing at a branch.
 below shallow at their default-branch HEAD, records each commit, scans with keyhawk in its
 default configuration and writes every finding as a path and line.
 
-The run recorded in `bench/results/public.json`: **6 findings on 12,623 files** across the
+The run recorded in `bench/results/public.json`: **6 findings on 12,625 files** across the
 ten repositories, every one opened at the recorded commit and judged, with the judgement and
 its reason in `bench/labels.json`.
 
@@ -137,6 +137,24 @@ Not landed. The two runs are `bench/results/perf-2026-12-29-ab-line-gate.json` a
 Two attempts, two rejections, both measured: choosing which lines and which rules to run is not where
 the time is. It is in the regex work itself, and the honest next step is to reduce that - fewer
 patterns, or a compiled matcher - rather than to add another gate in front of it.
+
+### One match, not an iterator: 12.7 percent (2026-12-29)
+
+The loop took every match a rule could make on a line and then broke after the first finding, so
+11.0 million `finditer` calls over the fastapi tree built 11.0 million iterators for a first match that
+is usually absent. `search` once, then iterate a one-element tuple, is the same behaviour without the
+object: requests and django together, 7,165 files, run back to back in the same minute, 218.4 files/s
+against 193.7, 32.81 seconds against 36.98.
+
+Landed. The corpora are unchanged - 6 findings on 12,625 files, all six real; the secret-known corpus 6
+of 6; his own repositories 36 - and the canary still detects all five mechanisms and still refuses its
+negative. The two runs are `bench/results/perf-2026-12-29-ab-search-not-finditer.json` and
+`bench/results/perf-2026-12-29-ab-search-not-finditer-baseline.json`.
+
+The full-corpus rate above is left at its last quiet-host measurement rather than re-taken on a busy
+one: a full-corpus run while three other corpora were scanning came back at 136.9 files/s, which says
+more about the host than about the change. The delta is the claim, and the delta is measured back to
+back.
 
 ### The scan-line loop, measured and not improved (2026-12-28)
 

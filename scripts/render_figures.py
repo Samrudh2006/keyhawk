@@ -35,7 +35,7 @@ FIGURES = [
     ("Findings on the ten-repository corpus", "6", "bench/results/public.json",
      ["totals.findings"], "ten public repositories at recorded HEADs",
      "Findings on public application code"),
-    ("Files scanned", "12,623", "bench/results/public.json", ["totals.files"],
+    ("Files scanned", "12,625", "bench/results/public.json", ["totals.files"],
      "the same ten repositories"),
     ("Findings judged real", "6", "bench/labels.json", ["labels#count:known-real"],
      "every finding carries a hand verdict in bench/labels.json", "Real credentials among them"),

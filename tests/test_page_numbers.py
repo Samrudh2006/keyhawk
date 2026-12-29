@@ -46,9 +46,14 @@ class PageNumberTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_the_guard_fails_when_the_files_scanned_moves(self):
-        self.assertIn("<b data-count>12,623</b>", self.page)
-        self.assert_fails(self.page.replace("<b data-count>12,623</b>", "<b data-count>12,523</b>", 1),
-                          "12,523")
+        # Read from the committed run, so a corpus that moves a file does not leave this test
+        # asserting yesterday's count.
+        files = "%d" % json.load(open(os.path.join(self.root, "bench", "results", "public.json"),
+                                      encoding="utf-8"))["totals"]["files"]
+        formatted = "{:,}".format(int(files))
+        self.assertIn("<b data-count>%s</b>" % formatted, self.page)
+        self.assert_fails(self.page.replace("<b data-count>%s</b>" % formatted,
+                                            "<b data-count>12,523</b>", 1), "12,523")
 
     def test_the_guard_fails_when_the_finding_count_moves(self):
         claim = "%d findings" % self.findings
@@ -60,7 +65,9 @@ class PageNumberTests(unittest.TestCase):
     def test_the_guard_fails_when_the_measurement_date_moves(self):
         """The stamp is the run's own date, so a different date is a failure."""
         stamp = re.search(r"measured \d{4}-\d{2}-\d{2}, UTC", self.page).group(0)
-        self.assertIn("measured 2026-12-28, UTC", self.page)
+        measured = json.load(open(os.path.join(self.root, "bench", "results", "public.json"),
+                                  encoding="utf-8"))["measured_at"][:10]
+        self.assertIn("measured %s, UTC" % measured, self.page)
         self.assert_fails(self.page.replace(stamp, "measured 2026-12-24, UTC", 1), "measured")
 
     def test_the_guard_fails_when_a_number_written_as_a_word_moves(self):

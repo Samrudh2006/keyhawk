@@ -1,7 +1,7 @@
 {
   "cloned_at_head": true,
   "labels_source": "bench/labels.json",
-  "measured_at": "2026-12-28T23:50:24Z",
+  "measured_at": "2026-12-29T01:49:45Z",
   "repos": [
     {
       "commit": "49943b5a94413a530761350f04e896f76e8d620e",
@@ -70,8 +70,8 @@
       "repo": "psf/requests"
     },
     {
-      "commit": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
-      "files": 216,
+      "commit": "df1d3f5ff2cc0496689fa393beaefd8ae6ba0afe",
+      "files": 218,
       "finding_count": 0,
       "findings": [],
       "repo": "expressjs/express"
@@ -142,7 +142,7 @@
     "keyhawk"
   ],
   "totals": {
-    "files": 12623,
+    "files": 12625,
     "findings": 6,
     "repos": 10
   }

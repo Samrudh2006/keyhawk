@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- 12.7 percent of the scan time, from one line. The loop took every match a rule could make on a line
+  and broke after the first finding, so 11.0 million `finditer` calls over the fastapi tree built 11.0
+  million iterators for a first match that is usually absent; `search` once and iterate a one-element
+  tuple is the same behaviour without the object. Requests and django run back to back in the same
+  minute: 218.4 files/s against 193.7, 32.81 seconds against 36.98. Corpora unchanged at 6 findings on
+  12,625 files (express moved two files at HEAD), secret-known corpus 6 of 6, his own repositories 36,
+  and the canary still detects all five mechanisms and refuses its negative.
 - A guard that every mechanism named on the page is demonstrated. The entropy claim stood for months
   because every guard here checks numbers, files and verdicts, and none checked the sentences that
   describe what the tool does. Each mechanism now has to be demonstrated one of two ways, written

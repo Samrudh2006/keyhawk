@@ -1,0 +1,123 @@
+{
+ "corpus": "/tmp/corpus10",
+ "machine": {
+  "cpu": "Intel(R) Xeon(R) 6975P-C",
+  "cpus": 1,
+  "platform": "Linux-7.3.4-x86_64-with-glibc2.35",
+  "python": "3.10.12"
+ },
+ "measured_at": "2026-12-29T01:57:35Z",
+ "note": "taken while three other corpora were scanning on the same host: a load measurement, not the change's",
+ "passes_per_tree": 1,
+ "totals": {
+  "bytes": 109370840,
+  "files": 12590,
+  "files_per_second": 136.9,
+  "findings": 6,
+  "mib_per_second": 1.13,
+  "seconds": 91.952,
+  "trees": 10
+ },
+ "trees": [
+  {
+   "bytes": 5193753,
+   "files": 535,
+   "files_per_second": 128.9,
+   "findings": 1,
+   "mib_per_second": 1.19,
+   "passes": 1,
+   "seconds": 4.151,
+   "tree": "axios"
+  },
+  {
+   "bytes": 6619788,
+   "files": 608,
+   "files_per_second": 141.1,
+   "findings": 0,
+   "mib_per_second": 1.47,
+   "passes": 1,
+   "seconds": 4.308,
+   "tree": "black"
+  },
+  {
+   "bytes": 1675919,
+   "files": 234,
+   "files_per_second": 144.2,
+   "findings": 0,
+   "mib_per_second": 0.99,
+   "passes": 1,
+   "seconds": 1.622,
+   "tree": "click"
+  },
+  {
+   "bytes": 45300679,
+   "files": 7037,
+   "files_per_second": 239.3,
+   "findings": 0,
+   "mib_per_second": 1.47,
+   "passes": 1,
+   "seconds": 29.411,
+   "tree": "django"
+  },
+  {
+   "bytes": 726782,
+   "files": 216,
+   "files_per_second": 349.1,
+   "findings": 0,
+   "mib_per_second": 1.12,
+   "passes": 1,
+   "seconds": 0.619,
+   "tree": "express"
+  },
+  {
+   "bytes": 36176010,
+   "files": 3317,
+   "files_per_second": 73.2,
+   "findings": 0,
+   "mib_per_second": 0.76,
+   "passes": 1,
+   "seconds": 45.342,
+   "tree": "fastapi"
+  },
+  {
+   "bytes": 1787493,
+   "files": 236,
+   "files_per_second": 142.9,
+   "findings": 1,
+   "mib_per_second": 1.03,
+   "passes": 1,
+   "seconds": 1.651,
+   "tree": "flask"
+  },
+  {
+   "bytes": 3321118,
+   "files": 125,
+   "files_per_second": 157.7,
+   "findings": 0,
+   "mib_per_second": 4.0,
+   "passes": 1,
+   "seconds": 0.793,
+   "tree": "httpx"
+  },
+  {
+   "bytes": 4452180,
+   "files": 128,
+   "files_per_second": 57.2,
+   "findings": 4,
+   "mib_per_second": 1.9,
+   "passes": 1,
+   "seconds": 2.238,
+   "tree": "requests"
+  },
+  {
+   "bytes": 4117118,
+   "files": 154,
+   "files_per_second": 84.8,
+   "findings": 0,
+   "mib_per_second": 2.16,
+   "passes": 1,
+   "seconds": 1.817,
+   "tree": "starlette"
+  }
+ ]
+}

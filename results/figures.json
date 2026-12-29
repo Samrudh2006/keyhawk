@@ -14,7 +14,7 @@
    "value": "6"
   },
   {
-   "computed": 12623,
+   "computed": 12625,
    "derivable": true,
    "file": "bench/results/public.json",
    "keys": [
@@ -22,7 +22,7 @@
    ],
    "name": "Files scanned",
    "note": "the same ten repositories",
-   "value": "12,623"
+   "value": "12,625"
   },
   {
    "computed": 6,
@@ -142,6 +142,6 @@
    "value": "8"
   }
  ],
- "measurement_generated": "2026-12-28T23:50:24Z",
+ "measurement_generated": "2026-12-29T01:49:45Z",
  "tool": "keyhawk"
 }
