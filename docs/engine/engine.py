@@ -17,6 +17,11 @@ import re
 from dataclasses import dataclass, field, asdict
 from typing import Dict, Iterable, List, Optional, Tuple
 
+try:  # Python 3.11 and later
+    from re import _parser as _re_parser
+except ImportError:  # 3.8 to 3.10, where the parser still lives under its old name
+    import sre_parse as _re_parser
+
 from .entropy import charset_class, redact, shannon_entropy
 from .rules import BY_ID, FILE_RULES, PREFILTER, RULES, SEVERITY_ORDER, Rule
 
@@ -739,6 +744,73 @@ for _index, (_rule, _first) in enumerate(_RULE_FIRST):
             _BY_FIRST.setdefault(_char, []).append(_index)
 
 
+def _required_literal(pattern) -> Optional[str]:
+    """The longest literal run every match of this pattern must contain, or None.
+
+    Read from the parsed pattern rather than its source. A literal inside a group, or
+    inside a repeat that runs at least once, is required exactly as a bare one is, and
+    reading the source alone saw 8 rules where reading the parse sees 79. Nothing is
+    taken from an alternation, an optional group, a character class or a lookaround,
+    because a match can go around those and gating on such a literal would drop a
+    finding, which is the one trade this scanner does not make.
+    """
+    best = [""]
+
+    def note(run: List[str]) -> None:
+        if len(run) > len(best[0]):
+            best[0] = "".join(run)
+
+    def walk(items) -> None:
+        run: List[str] = []
+        for op, arg in items:
+            if op is _re_parser.LITERAL:
+                run.append(chr(arg))
+                continue
+            if run:
+                note(run)
+                run = []
+            if op is _re_parser.SUBPATTERN:
+                walk(arg[-1])
+            elif op in _REPEATS:
+                if arg[0] >= 1:
+                    walk(arg[2])
+        if run:
+            note(run)
+
+    walk(_re_parser.parse(pattern.pattern, pattern.flags).data)
+    return best[0] or None
+
+
+_REPEATS = tuple(op for op in (
+    getattr(_re_parser, "MAX_REPEAT", None),
+    getattr(_re_parser, "MIN_REPEAT", None),
+    getattr(_re_parser, "POSSESSIVE_REPEAT", None),
+) if op is not None)
+
+# An inline scoped flag such as (?i:...) changes case sensitivity for part of a pattern
+# without showing in its flags, so a rule carrying one is not gated on a literal.
+_SCOPED_FLAGS = re.compile(r"\(\?[aiLmsux-]+:")
+
+# A literal shorter than this is present on too many lines to be worth the test.
+_LITERAL_GATE_MIN = 3
+
+
+def _literal_gate(rule: Rule) -> Optional[Tuple[str, bool]]:
+    """The literal this rule can be skipped on, and whether it is compared lowercased."""
+    if _SCOPED_FLAGS.search(rule.pattern.pattern):
+        return None
+    literal = _required_literal(rule.pattern)
+    if literal is None or len(literal) < _LITERAL_GATE_MIN or not literal.isascii():
+        return None
+    ignore_case = bool(rule.pattern.flags & re.IGNORECASE)
+    # A pattern parsed with IGNORECASE carries its literals already lowercased, so the
+    # comparison is against a lowercased line; otherwise it is against the line itself.
+    return (literal.lower() if ignore_case else literal), ignore_case
+
+
+_RULE_LITERAL: List[Optional[Tuple[str, bool]]] = [_literal_gate(rule) for rule in RULES]
+
+
 def _candidates(line: str) -> List[int]:
     """The rules that can match this line, in rule order."""
     if not _BY_FIRST:
@@ -781,9 +853,23 @@ def scan_line(
 
     found: List[Finding] = []
     taken: List[Tuple[int, int]] = []  # spans already attributed to a stronger rule
+    lowered: Optional[str] = None
 
     for index in _candidates(line):
         rule = RULES[index]
+        # The first-character index says the line holds a character a match could start
+        # with, which every line of English does. A literal the match cannot go around is
+        # the sharper question, and it is a substring test: no pattern is called for a rule
+        # whose literal is absent, and the answer to whether it could have matched is no.
+        gate = _RULE_LITERAL[index]
+        if gate is not None:
+            if gate[1]:
+                if lowered is None:
+                    lowered = line.lower()
+                if gate[0] not in lowered:
+                    continue
+            elif gate[0] not in line:
+                continue
         # One match per rule per line is enough to act on (the loop below breaks after a finding),
         # so search once instead of building an iterator: 11.0 million finditer calls over the
         # fastapi tree were 11.0 million iterator objects for a first match that is usually absent.
