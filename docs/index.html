@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" data-build="2026-12-27e"><head>
 <meta charset="utf-8">
-<meta name="build" content="fc53a65ca8d31f30"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="build" content="e6b8d46567c01370"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>keyhawk - secret scanning that publishes its own error rate</title>
 <meta name="description" content="keyhawk finds leaked credentials in a repository, a directory or a paste, gives every finding a confidence score, and publishes how often that score was wrong on real code.">
 <meta name="theme-color" content="var(--paper)">
@@ -240,7 +240,7 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
   </div>
   <p class="note" style="margin:10px 0 0;font-size:12px;line-height:1.55;opacity:.8">Use now opens a console that runs the scanner on the file you paste or drop, in this tab: the findings, the confidence and the summary are computed from your input, and nothing leaves the page. The console fetches the Python runtime from a CDN on first load (about 10 MB, then cached); the engine it runs has no network code at all - the one module that can send a request, the canary check, is not shipped to the browser - which is why it can run in the tab. The report comes out as the table the command prints or as JSON, SARIF, Markdown or CSV, with the finding count and the file count above it in every format, and a copy control that hands you the report as plain text so a machine-readable one can be pasted somewhere else.</p>
   <div class="term sys-glow sys-glow--edge">
-    <div class="bar"><span>keyhawk scan ./sample &middot; a run you can repeat</span><span>3 files &middot; 5 findings</span>
+    <div class="bar"><span>keyhawk scan ./sample &middot; a run you can repeat</span><span>3 files &middot; 5 findings</span></div>
   <p class="caveat"><b>A tree of three files, built by a script in this repository.</b> A committed <code>.env</code> and a
     key under <code>src/</code>, written by <code>scripts/make_sample_tree.py</code>, so the two commands above reproduce the
     block character for character on a clean checkout; <code>scripts/check_page.py</code> re-runs them and fails the build if
@@ -249,7 +249,6 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
     comes from <code>bench/results/public.json</code>: 12,625 files across ten repositories at recorded HEADs, six
     findings judged one by one, which is a small sample. Values are redacted in the output itself, so the report can be pasted
     without leaking what it found.</p>
-</div>
     <pre class="wide-only"><span class="c">$ python3 scripts/make_sample_tree.py &amp;&amp; python3 -m keyhawk scan /tmp/kwsample</span>
 SEVERITY  CONF  RULE                    LOCATION          VALUE
 --------  ----  ----------------------  ----------------  ----------------------
