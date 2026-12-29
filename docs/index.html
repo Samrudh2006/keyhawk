@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" data-build="2026-12-27e"><head>
 <meta charset="utf-8">
-<meta name="build" content="98e6ce00cd52c033"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="build" content="d71b1a9c19be1394"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>keyhawk - secret scanning that publishes its own error rate</title>
 <meta name="description" content="keyhawk finds leaked credentials in a repository, a directory or a paste, gives every finding a confidence score, and publishes how often that score was wrong on real code.">
 <meta name="theme-color" content="var(--paper)">
@@ -241,29 +241,11 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
     <div><b data-count>0</b><span>network calls</span></div>
     <div><b data-count>3.8+</b><span>python, no build</span></div>
   </div>
-  <div class="term sys-glow sys-glow--edge">
-    <div class="bar"><span>keyhawk scan ./sample &middot; a run you can repeat</span><span>3 files &middot; 5 findings</span></div>
-    <pre class="wide-only"><span class="c">$ python3 scripts/make_sample_tree.py &amp;&amp; python3 -m keyhawk scan /tmp/kwsample</span>
-SEVERITY  CONF  RULE                    LOCATION          VALUE
---------  ----  ----------------------  ----------------  ----------------------
-CRITICAL  0.97  private-key-block       src/deploy.pem:1  ----...---- (31 chars)
-CRITICAL  0.93  aws-access-key-id       .env:2            AKIA...ZAM2 (20 chars)
-CRITICAL  0.85  database-url            .env:4            post.../app (49 chars)
-HIGH      0.80  env-file                .env              .***
-MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
+    <figure class="hero-shot" style="grid-column:2;grid-row:1 / span 5;margin-top:var(--sp-7);border:1px solid var(--line2);background:var(--card);padding:var(--sp-3)">
+    <img src="art/stdout-band.png" alt="keyhawk's terminal output on a three-file test tree: a table of severity, confidence, rule, location and value, with the private-key-block and aws-access-key-id rows underneath and every secret redacted." width="1000" height="300" style="display:block;width:100%;height:auto">
+    <figcaption class="note" style="margin:var(--sp-3) 0 0">The scan this page is about, captured from the command in the next section: five findings in two files, every secret redacted. The run is reproducible with <code>scripts/make_sample_tree.py</code>.</figcaption>
+  </figure>
 
-5 findings in 2 files (3 critical, 1 high, 1 medium)
-3 files considered, 3 read, 0 skipped, 560 bytes inspected.
-    </pre>
-    <p class="caveat"><b>A tree of three files, built by a script in this repository.</b> A committed <code>.env</code> and a
-    key under <code>src/</code>, written by <code>scripts/make_sample_tree.py</code>, so the two commands above reproduce the
-    block character for character on a clean checkout; <code>scripts/check_page.py</code> re-runs them and fails the build if
-    the block drifts. It is a small synthetic tree, not a real repository, and the values are assembled from parts in the
-    script so the checkout carries no credential-shaped literal of its own. Every figure this page measures about real code
-    comes from <code>bench/results/public.json</code>: 12,625 files across ten repositories at recorded HEADs, six
-    findings judged one by one, which is a small sample. Values are redacted in the output itself, so the report can be pasted
-    without leaking what it found.</p>
-  </div>
 </div></section>
 
 <section id="mechanisms"><div class="sys-wrap">
@@ -291,6 +273,13 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
   <h2 class="sys-h2">The error rate comes first, because it is the product.</h2>
   <p class="note" style="max-width:72ch;margin:0 0 var(--sp-3)">Every report also says what it read, so a clean scan and a scan that could not look no longer print the same two words. On the ten public repositories the benchmark uses: 12,590 files considered, 10,971 read (87.1%), 1,619 skipped with the reason named (binary content, binary extension, over the size cap), and 80,735,007 bytes inspected.</p>
   <p class="note" style="max-width:72ch;margin:0 0 var(--sp-5)">The same run over all 33 of his repositories: 8,927 files considered, 6,999 read (78.4%), 1,928 skipped (1,902 binary extension, 14 binary content, 12 over the size cap), 85,038,718 bytes inspected. The two files are <code>bench/results/coverage-public-2026-12-27.json</code> and <code>bench/results/coverage-2026-12-27.json</code>, and both are checked against this page by <code>scripts/check_page.py</code>.</p>
+  <figure class="chart" style="margin:var(--sp-5) 0 var(--sp-5);max-width:72ch">
+    <div class="bars">
+      <div class="bar"><span class="lbl">files read</span><span class="trk"><i data-bar="87"></i></span><span class="val">10,971</span></div>
+      <div class="bar"><span class="lbl">skipped, reason named</span><span class="trk"><i data-bar="13"></i></span><span class="val">1,619</span></div>
+    </div>
+    <figcaption class="note" style="margin-top:var(--sp-2)">Of 12,590 files considered on the ten public repositories: 10,971 read, 1,619 skipped with the reason named. Drawn from <code>bench/results/coverage-public-2026-12-27.json</code>, the same file the paragraph above is checked against.</figcaption>
+  </figure>
   <div class="limits"><ol data-mo="steps"><li><span class="n">01</span><p><b>Six findings is a small sample.</b> 6 are real, 0 are not secrets. No finding on this corpus is a false positive, so the precision on this corpus is 6 of 6 and rests on six judgements. Two findings that used to sit here are gone from the run rather than relabelled: a client library's .netrc fixture with example values, and a docstring that breaks a URL into its parts, both quiet now because the engine reads what a file holds instead of what its name suggests.</p></li><li><span class="n">02</span><p><b>The corpus is ten public repositories at one commit each,</b> not a scan of the internet.</p></li><li><span class="n">03</span><p><b>detect-secrets does not finish the django tree in one pass.</b> That cell is the union of a scan of the tree's parts, and the comparison file records the split beside the cell instead of leaving it blank.</p></li><li><span class="n">04</span><p><b>trufflehog was run with verification off</b> to keep the run offline and repeatable. That is a different tool from trufflehog with verification on, and it is labelled that way.</p></li><li><span class="n">05</span><p><b>Verification is a canary, not a live check of a leaked key.</b> <span class="mono">--verify-canary</span> sends exactly one request, to an endpoint you name, and only with a value you planted for the purpose. Every other finding is reported unverified with the reason, because a key found in a repository is evidence of a leak and not permission to use it.</p></li></ol></div>
 </div></div></section>
 
@@ -478,6 +467,11 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
     are not are named one by one rather than folded into a rate.</blockquote>
     <cite>bench/results/public.json, 28 Dec 2026 &middot; the position this page takes, in the project's own words</cite>
   </div>
+  <div class="cannot" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-5);margin-top:var(--sp-6);border-top:2px solid var(--ink);padding-top:var(--sp-5)">
+    <div><p class="sys-kicker" style="margin:0 0 var(--sp-2)">is the key live?</p><p class="note" style="margin:0">No. Nothing on the scanning path calls out, so a key that was rotated a year ago and a key that is live right now read the same.</p></div>
+    <div><p class="sys-kicker" style="margin:0 0 var(--sp-2)">did it ever leak?</p><p class="note" style="margin:0">Not from a working tree. A tree is one commit; <code>--git</code> reads the history, and neither can tell you what left the machine.</p></div>
+    <div><p class="sys-kicker" style="margin:0 0 var(--sp-2)">who can read the repo?</p><p class="note" style="margin:0">Not answerable from a local clone. Permissions, forks and remotes live on the host, and this tool never asks one.</p></div>
+  </div>
   <div class="face">
     <div class="col them">
       <p class="head">the tool that does it better</p>
@@ -543,7 +537,31 @@ keyhawk scan .</pre>
     <a class="sys-btn" href="https://github.com/Samrudh2006/keyhawk">Read the source</a>
     <a class="sys-btn sys-btn--secondary" href="https://github.com/Samrudh2006/keyhawk/blob/main/bench/RESULTS.md">Open the benchmark</a>
   </div>
-</div></section>
+</div>
+<div class="term sys-glow sys-glow--edge">
+    <div class="bar"><span>keyhawk scan ./sample &middot; a run you can repeat</span><span>3 files &middot; 5 findings</span></div>
+    <pre class="wide-only"><span class="c">$ python3 scripts/make_sample_tree.py &amp;&amp; python3 -m keyhawk scan /tmp/kwsample</span>
+SEVERITY  CONF  RULE                    LOCATION          VALUE
+--------  ----  ----------------------  ----------------  ----------------------
+CRITICAL  0.97  private-key-block       src/deploy.pem:1  ----...---- (31 chars)
+CRITICAL  0.93  aws-access-key-id       .env:2            AKIA...ZAM2 (20 chars)
+CRITICAL  0.85  database-url            .env:4            post.../app (49 chars)
+HIGH      0.80  env-file                .env              .***
+MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
+
+5 findings in 2 files (3 critical, 1 high, 1 medium)
+3 files considered, 3 read, 0 skipped, 560 bytes inspected.
+    </pre>
+    <p class="caveat"><b>A tree of three files, built by a script in this repository.</b> A committed <code>.env</code> and a
+    key under <code>src/</code>, written by <code>scripts/make_sample_tree.py</code>, so the two commands above reproduce the
+    block character for character on a clean checkout; <code>scripts/check_page.py</code> re-runs them and fails the build if
+    the block drifts. It is a small synthetic tree, not a real repository, and the values are assembled from parts in the
+    script so the checkout carries no credential-shaped literal of its own. Every figure this page measures about real code
+    comes from <code>bench/results/public.json</code>: 12,625 files across ten repositories at recorded HEADs, six
+    findings judged one by one, which is a small sample. Values are redacted in the output itself, so the report can be pasted
+    without leaking what it found.</p>
+  </div>
+</section>
 </main>
 <section id="log"><div class="sys-wrap">
   <p class="sys-kicker">what changed, and when</p>

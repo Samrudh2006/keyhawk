@@ -109,7 +109,10 @@ class PageNumberTests(unittest.TestCase):
         self.assert_fails(self.page.replace("a run you can repeat", "a real run", 1), "real run")
 
     def test_the_guard_fails_when_a_terminal_line_is_dropped(self):
-        self.assert_fails(self.page.replace("shipped-env-credential", "shipped-env-rule", 1),
+        # The rule name appears in prose too, so the mutation names the terminal row it means:
+        # a replacement that lands in a paragraph proves nothing about the block.
+        self.assert_fails(self.page.replace("MEDIUM    0.54  shipped-env-credential",
+                                            "MEDIUM    0.54  shipped-env-rule", 1),
                           "where the run says")
 
 if __name__ == "__main__":
