@@ -47,6 +47,26 @@ class TestCheckStaged(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("not staged", result.stdout + result.stderr)
 
+    def test_a_staged_deletion_passes_and_is_named(self):
+        os.remove(os.path.join(self.repo, "note.txt"))
+        subprocess.run(["git", "-C", self.repo, "rm", "-q", "note.txt"], check=True)
+        result = run(STAGED, "--intends-all", "--root", self.repo)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("1 staged deletion(s)", result.stdout)
+
+    def test_a_content_edit_behind_a_staged_chmod_is_still_caught(self):
+        # A chmod keeps the blob identical, so a path can appear in the staged diff for its mode
+        # alone while its content edit is unstaged. Asking the diff would call that staged.
+        subprocess.run(["git", "-C", self.repo, "config", "core.fileMode", "true"], check=True)
+        os.chmod(self.path, 0o755)
+        subprocess.run(["git", "-C", self.repo, "add", "note.txt"], check=True)
+        with open(self.path, "w", encoding="utf-8") as fh:
+            fh.write("bbbb\n")
+        os.utime(self.path, (0, 0))
+        result = run(STAGED, "--intends-all", "--root", self.repo)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("not staged", result.stdout + result.stderr)
+
     def test_a_staged_edit_passes(self):
         with open(self.path, "w", encoding="utf-8") as fh:
             fh.write("bbbb\n")

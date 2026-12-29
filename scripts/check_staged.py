@@ -16,6 +16,22 @@ different blob or it is not, and `git hash-object` reads the working tree rather
 
 Run it before `git commit`, not after. `touch` the files first if it reports a skip - the touch
 is what makes git look at them again.
+
+Fixes in this copy, each one found in a real repository after the previous copy shipped:
+
+1. A staged deletion failed. A path HEAD has, the index has dropped and the working tree no
+   longer carries is a normal commit deleting a file; the old code reported "does not exist in
+   the working tree" and made every deletion impossible to commit through the hook.
+2. Bare mode raised IndexError on a path staged for deletion, because `git ls-files -s -- <path>`
+   prints nothing for it and `.split()[1]` was unguarded. It is now reported, not crashed on.
+3. git quotes non-ASCII paths by default, so a name with an accent came back quoted, never
+   matched the index, and the sweep failed on it forever looking like a real finding. Every git
+   call here reads with core.quotePath=false.
+4. Bare mode called `git hash-object` on a path deleted from the working tree but not staged,
+   which raises. That state is now named.
+
+The pass line counts what it examined and names any deletion, so a deletion is visible rather
+than silent.
 """
 
 from __future__ import annotations
@@ -30,7 +46,8 @@ REPO = ROOT
 
 
 def git(*args: str) -> str:
-    result = subprocess.run(["git", "-C", REPO] + list(args), capture_output=True, text=True)
+    result = subprocess.run(["git", "-C", REPO, "-c", "core.quotePath=false"] + list(args),
+                            capture_output=True, text=True)
     if result.returncode != 0:
         raise SystemExit("git %s failed: %s" % (" ".join(args), result.stderr.strip()))
     return result.stdout.strip()
@@ -41,8 +58,9 @@ def blob(path: str) -> str:
 
 
 def at_head(path: str) -> str | None:
-    result = subprocess.run(["git", "-C", REPO, "rev-parse", "--verify", "--quiet",
-                             "HEAD:%s" % path], capture_output=True, text=True)
+    result = subprocess.run(["git", "-C", REPO, "-c", "core.quotePath=false",
+                             "rev-parse", "--verify", "--quiet", "HEAD:%s" % path],
+                            capture_output=True, text=True)
     return result.stdout.strip() if result.returncode == 0 else None
 
 
@@ -50,6 +68,46 @@ def staged(path: str) -> bool:
     """Is this path's index entry different from HEAD's?"""
     listed = git("diff", "--cached", "--name-only")
     return path in listed.splitlines()
+
+
+def in_index(path: str, content: str | None = None) -> bool:
+    """Is this path's index entry present, and holding ``content`` when it is given?"""
+    """Does the index hold an entry for this path at all?
+
+    A path staged for deletion has no index entry, so `git ls-files -s -- <path>` prints nothing
+    and the naive `.split()[1]` raises IndexError instead of reporting a verdict.
+    """
+    listed = git("ls-files", "-s", "--", path).split()
+    if len(listed) < 2:
+        return False
+    if content is not None and listed[1] != content:
+        return False
+    return True
+
+
+def mode_at_head(path: str) -> str | None:
+    out = git("ls-tree", "HEAD", "--", path).split()
+    return out[0] if len(out) >= 1 and out[0] in ("100644", "100755", "120000") else None
+
+
+def mode_in_index(path: str) -> str | None:
+    out = git("ls-files", "-s", "--", path).split()
+    return out[0] if len(out) >= 1 and out[0] in ("100644", "100755", "120000") else None
+
+
+def mode_worktree(path: str) -> str:
+    full = os.path.join(REPO, path)
+    return "100755" if os.access(full, os.X_OK) else "100644"
+
+
+def staged_deletion(path: str) -> bool:
+    """A file HEAD has, the index has dropped, and the working tree no longer carries.
+
+    That is a commit deleting a file, which is a normal commit. Failing it made every
+    deletion impossible to commit through the hook.
+    """
+    return at_head(path) is not None and not in_index(path) and not os.path.exists(
+        os.path.join(REPO, path))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -68,21 +126,55 @@ def main(argv: list[str] | None = None) -> int:
         # Everything a commit would carry, staged or not. `git diff --name-only` is the wrong
         # base: once the work is staged it is empty, so a pre-commit hook built on it compares
         # nothing and passes. That bug was in the shipped version of this file.
-        changed = git("diff", "HEAD", "--name-only").splitlines()
+        # Enumerated by hashing, not by `git diff HEAD`: the diff reads the same stat cache
+        # whose silence this check exists to distrust, so the file git has decided is unchanged
+        # does not appear in it. keyhawk lost README.md to exactly that - a test count edited
+        # from 188 to 191 is the same byte length, `git add -A` skipped it, and both `git status`
+        # and `git diff` showed nothing.
+        changed = [p for p in git("ls-files").splitlines() if p and blob(p) != at_head(p)]
+        changed.extend(p for p in git("ls-files", "--others", "--exclude-standard").splitlines() if p)
+        # A deletion is a change the commit carries and the working tree no longer holds, so it
+        # cannot be found by hashing files that exist: it is read from the index instead.
+        changed.extend(p for p in git("diff", "--cached", "--name-only", "--diff-filter=D").splitlines() if p)
         intended.extend(p for p in changed if p not in intended)
     if not intended and not args.intends_all:
         # Bare invocation happens in the repo-wide check sweep, where there is no commit to
         # check. Rather than reporting nothing to do (the "0 checks, ok" failure mode), compare
         # every tracked file against its index blob, which is never zero files of work.
-        tracked = git("ls-files").splitlines()
+        tracked = [p for p in git("ls-files").splitlines() if p]
         if not tracked:
             print("STAGING: examined no files at all - this is not a pass", file=sys.stderr)
             return 1
         skipped = []
+        unreadable = []
+        missing = []
         for path in tracked:
-            staged_blob = git("ls-files", "-s", "--", path).split()[1]
-            if blob(path) != staged_blob:
+            entry = git("ls-files", "-s", "--", path).split()
+            if len(entry) < 2:
+                # No index entry for a path ls-files just named: report it, never crash on it.
+                unreadable.append(path)
+                continue
+            if not os.path.exists(os.path.join(REPO, path)):
+                # In the index but gone from the working tree and not staged as a deletion:
+                # hashing it would raise, so name the state instead of crashing on it.
+                missing.append(path)
+                continue
+            if blob(path) != entry[1]:
                 skipped.append(path)
+        for path in unreadable[:20]:
+            print("STAGING: %s is tracked but has no readable index entry" % path,
+                  file=sys.stderr)
+        if unreadable:
+            print("STAGING: %d of %d tracked file(s) have no index entry"
+                  % (len(unreadable), len(tracked)), file=sys.stderr)
+            return 1
+        for path in missing[:20]:
+            print("STAGING: %s is deleted from the working tree and not staged as a deletion"
+                  % path, file=sys.stderr)
+        if missing:
+            print("STAGING: %d of %d tracked file(s) deleted and not staged"
+                  % (len(missing), len(tracked)), file=sys.stderr)
+            return 1
         for path in skipped[:20]:
             print("STAGING: %s differs from the index; a commit now would not include it" % path,
                   file=sys.stderr)
@@ -115,9 +207,13 @@ def main(argv: list[str] | None = None) -> int:
               "never the status output" % (stat_check or "unset (git's default)"))
 
     problems = []
+    deletions = []
     for path in intended:
         full = os.path.join(REPO, path)
         if not os.path.exists(full):
+            if staged_deletion(path):
+                deletions.append(path)
+                continue
             problems.append("%s does not exist in the working tree" % path)
             continue
         head = at_head(path)
@@ -128,18 +224,36 @@ def main(argv: list[str] | None = None) -> int:
                 problems.append("%s is new and not staged" % path)
             continue
         elif working == head:
+            # A chmod keeps the blob identical, so a mode-only change is invisible to a hash
+            # comparison. Compare the mode too, or the guard blocks a commit that only sets a
+            # file executable - which is exactly how a hook arrives non-executable.
+            head_mode = mode_at_head(path)
+            work_mode = mode_worktree(path)
+            if head_mode and work_mode != head_mode:
+                if mode_in_index(path) != work_mode:
+                    problems.append(
+                        "%s changed mode only (%s -> %s) and that mode is not staged"
+                        % (path, head_mode, work_mode))
+                continue
             problems.append(
                 "%s is byte-identical to HEAD, so the commit cannot change it - if you edited "
                 "it, git's stat cache skipped it: run touch %s and stage it again" % (path, path))
             continue
-        if not staged(path):
+        # Asked against the index blob, not against `git diff --cached --name-only`: a path can
+        # appear in that diff for a staged chmod while its content edit sits unstaged, and then
+        # a mode change hides a content change from the check that exists to find it.
+        if not in_index(path, working):
             problems.append("%s differs from HEAD but is not staged" % path)
 
     if problems:
         for problem in problems:
             print("STAGING: " + problem, file=sys.stderr)
         return 1
-    print("%d file(s) intended, each staged with a different blob than HEAD" % len(intended))
+    note = ""
+    if deletions:
+        note = ", %d staged deletion(s): %s" % (len(deletions), ", ".join(deletions[:5]))
+    print("%d file(s) intended, each staged with a different blob or mode than HEAD%s"
+          % (len(intended), note))
     return 0
 
 
