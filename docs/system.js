@@ -38,6 +38,13 @@
 
   var root = document.documentElement;
   root.classList.add('mo-armed');
+  /* The net goes up before anything is armed, not after the animations are built: arming hides
+     content, and a line that throws between here and the old registration site left every
+     section at opacity 0 with nothing to reveal it. A page that depends on JavaScript finishing
+     to show its text is a page that shows no text when the script does not finish. */
+  var net = function () { try { finishAll(); } catch (e) { root.classList.add('mo-done'); } };
+  setTimeout(net, 450);
+  window.addEventListener('error', net);
 
   var EASE = 'cubic-bezier(.2,.6,.2,1)';
   var armed = [];        /* elements that hide until revealed */
@@ -215,8 +222,7 @@
 
 
   /* the safety net: whatever has not been revealed, is */
-  setTimeout(finishAll, 450);
-  window.addEventListener('load', function () { setTimeout(finishAll, 450); });
+  window.addEventListener('load', function () { setTimeout(net, 450); });
 })();
 
 /* ---------------------------------------------------------------------------

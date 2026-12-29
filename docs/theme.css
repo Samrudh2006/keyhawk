@@ -14,6 +14,7 @@
   --accent:#0E7C86;     /* teal: a finding, a firing check, a verdict */
   --accent-ink:#0A5A62; /* the same teal, dark enough to be read as text */
   --state:#A2570C;      /* the one state colour: something needs a person */
+  --on-dark-muted:#9FB4B7; /* labels on the dark panels: 6.96:1 on --ink, so they are read */
   --ok:#0E7C86;         /* a check that passed reads as the accent, not a second green */
   --bad:#A2570C;        /* a failure is the state colour */
   /* the same colours at the few opacities the pages need, so no page builds a colour itself */
