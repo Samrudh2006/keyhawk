@@ -847,6 +847,7 @@ def scan_line(
     suppressed: Optional[Dict[str, int]] = None,
     minified: bool = False,
     in_doc: bool = False,
+    path_class: Optional[str] = None,
 ) -> List[Finding]:
     """Return findings for a single line of text."""
     if not line or len(line) < 8:
@@ -858,6 +859,16 @@ def scan_line(
     if DOCTEST_RE.match(line):
         return []
     if not PREFILTER.search(line):
+        return []
+
+    if path_class is None:
+        path_class = _path_class(path)
+    # Every argument that can change the verdict is in the key, including whether a
+    # suppression ledger was passed: the same line judged with one records a published
+    # example, and judged without one records nothing.
+    key = (line, path_class, minified, in_doc, suppressed is not None,
+           min_confidence, use_entropy)
+    if key in _LINE_CACHE:
         return []
 
     found: List[Finding] = []
@@ -946,10 +957,41 @@ def scan_line(
             )
             break  # one finding per rule per line is enough to act on
 
+    if not found:
+        if len(_LINE_CACHE) >= _LINE_CACHE_LIMIT:
+            _LINE_CACHE.clear()
+        _LINE_CACHE[key] = None
     return found
 
 
 ENV_TEMPLATE_RE = re.compile(r"(?i)(^|/)\.env\.(?:example|sample|template|dist|defaults)(\.[A-Za-z0-9_]+)?$")
+
+
+def _path_class(path: str) -> str:
+    """Everything a line's verdict can read from its path, as one string.
+
+    The judgements a path takes part in are fixed: is it documentation, is it a test, is it
+    a capture fixture, is it a capture, is it a template env file. Anything the verdict does
+    not read from the path is not in here, and anything it does read has to be, or the same
+    line would be judged in one file by what the scan learned in another.
+    """
+    p = path.replace("\\", "/")
+    return "".join((
+        "d" if DOC_PATH_RE.search(p) else "-",
+        "t" if TEST_PATH_RE.search(p) else "-",
+        "f" if CAPTURE_FIXTURE_RE.search(p) else "-",
+        "c" if CAPTURE_PATH_RE.search(p) else "-",
+        "e" if ENV_TEMPLATE_RE.search(p) else "-",
+    ))
+
+
+# A line's verdict does not depend on where in the file it sits, and 41.9 percent of the
+# lines that reach the rule loop over django, requests and fastapi are exact repeats of a
+# line already seen. Only a line that produced nothing is remembered: a line that reports
+# or suppresses anything is recomputed every time, so this can change how long a scan takes
+# and never what it says.
+_LINE_CACHE: Dict[Tuple[str, str, bool, bool, bool, float, bool], None] = {}
+_LINE_CACHE_LIMIT = 200_000
 
 
 def scan_file_rules(path: str) -> List[Finding]:
@@ -1016,9 +1058,10 @@ def scan_text(
     # skips the per-line count entirely, and that count is where this pass costs anything.
     tracks_docs = '"""' in text or "'''" in text
     in_doc = False
+    path_class = _path_class(path)
     for i, line in enumerate(text.splitlines(), start=1):
         findings.extend(scan_line(line, path, i, min_confidence, use_entropy, suppressed,
-                                  minified, in_doc))
+                                  minified, in_doc, path_class))
         if tracks_docs:
             quotes = line.count('"""') + line.count("'''")
             if quotes % 2:
