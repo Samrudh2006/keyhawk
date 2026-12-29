@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" data-build="2026-12-27e"><head>
 <meta charset="utf-8">
-<meta name="build" content="d82e81c94a920974"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="build" content="bfac8820881bc01b"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>keyhawk - secret scanning that publishes its own error rate</title>
 <meta name="description" content="keyhawk finds leaked credentials in a repository, a directory or a paste, gives every finding a confidence score, and publishes how often that score was wrong on real code.">
 <meta name="theme-color" content="var(--paper)">
@@ -41,7 +41,7 @@ nav a:hover{color:var(--ink)}
   .hero .hero-shot{grid-column:2;grid-row:1 / span 5;margin-top:var(--sp-7);min-width:0;max-width:100%}
   .hero .term pre{white-space:pre-wrap;word-break:break-word;overflow-x:hidden}
   .hero .term .bar span{white-space:normal}
-  .hero .rail2{grid-column:1 / -1}
+  .hero .rail2{grid-column:1}
 }
 h1{font-family:var(--display);font-weight:700;font-size:clamp(44px,6.6vw,60px);line-height:.98;letter-spacing:-.04em;margin:0;max-width:19ch}
 h1 em{font-style:normal;color:var(--accent-ink)}
@@ -240,7 +240,16 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
   </div>
   <p class="note" style="margin:10px 0 0;font-size:12px;line-height:1.55;opacity:.8">Use now opens a console that runs the scanner on the file you paste or drop, in this tab: the findings, the confidence and the summary are computed from your input, and nothing leaves the page. The console fetches the Python runtime from a CDN on first load (about 10 MB, then cached); the engine it runs has no network code at all - the one module that can send a request, the canary check, is not shipped to the browser - which is why it can run in the tab. The report comes out as the table the command prints or as JSON, SARIF, Markdown or CSV, with the finding count and the file count above it in every format, and a copy control that hands you the report as plain text so a machine-readable one can be pasted somewhere else.</p>
   <div class="term sys-glow sys-glow--edge">
-    <div class="bar"><span>keyhawk scan ./sample &middot; a run you can repeat</span><span>3 files &middot; 5 findings</span></div>
+    <div class="bar"><span>keyhawk scan ./sample &middot; a run you can repeat</span><span>3 files &middot; 5 findings</span>
+  <p class="caveat"><b>A tree of three files, built by a script in this repository.</b> A committed <code>.env</code> and a
+    key under <code>src/</code>, written by <code>scripts/make_sample_tree.py</code>, so the two commands above reproduce the
+    block character for character on a clean checkout; <code>scripts/check_page.py</code> re-runs them and fails the build if
+    the block drifts. It is a small synthetic tree, not a real repository, and the values are assembled from parts in the
+    script so the checkout carries no credential-shaped literal of its own. Every figure this page measures about real code
+    comes from <code>bench/results/public.json</code>: 12,625 files across ten repositories at recorded HEADs, six
+    findings judged one by one, which is a small sample. Values are redacted in the output itself, so the report can be pasted
+    without leaking what it found.</p>
+</div>
     <pre class="wide-only"><span class="c">$ python3 scripts/make_sample_tree.py &amp;&amp; python3 -m keyhawk scan /tmp/kwsample</span>
 SEVERITY  CONF  RULE                    LOCATION          VALUE
 --------  ----  ----------------------  ----------------  ----------------------
@@ -253,14 +262,6 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
 5 findings in 2 files (3 critical, 1 high, 1 medium)
 3 files considered, 3 read, 0 skipped, 560 bytes inspected.
     </pre>
-    <p class="caveat"><b>A tree of three files, built by a script in this repository.</b> A committed <code>.env</code> and a
-    key under <code>src/</code>, written by <code>scripts/make_sample_tree.py</code>, so the two commands above reproduce the
-    block character for character on a clean checkout; <code>scripts/check_page.py</code> re-runs them and fails the build if
-    the block drifts. It is a small synthetic tree, not a real repository, and the values are assembled from parts in the
-    script so the checkout carries no credential-shaped literal of its own. Every figure this page measures about real code
-    comes from <code>bench/results/public.json</code>: 12,625 files across ten repositories at recorded HEADs, six
-    findings judged one by one, which is a small sample. Values are redacted in the output itself, so the report can be pasted
-    without leaking what it found.</p>
   </div>
   <div class="rail2">
     <div><b data-count>12,625</b><span>files scanned</span></div>
@@ -388,7 +389,7 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
   of those scanners was ever behind those rows in this repository: there is nothing to repeat, not merely nothing we
   could re-run tonight. The earlier run also filtered files by a rule it did not record.</p>
   <figure class="shotband">
-    <img src="art/stdout-band.png" alt="Screenshot of keyhawk's terminal output on a three-file test tree: a table headed severity, confidence, rule, location and value, with the private-key-block and aws-access-key-id rows underneath and every secret redacted." width="1000" height="300">
+    <picture><source media="(max-width:900px)" srcset="art/stdout-band-390.png"><img src="art/stdout-band.png" alt="Screenshot of keyhawk's terminal output on a three-file test tree: a table headed severity, confidence, rule, location and value, with the private-key-block and aws-access-key-id rows underneath and every secret redacted." width="1000" height="300"></picture>
     <div class="cap">
       <div class="artcell">
         <img class="art" src="art/scanlines-band.svg" alt="Generated artwork, not a screenshot: clay-coloured scan lines of uneven length across a dark ground, with rule marks along the bottom edge." width="1200" height="104">

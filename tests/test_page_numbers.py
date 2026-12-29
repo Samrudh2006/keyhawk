@@ -99,10 +99,12 @@ class PageNumberTests(unittest.TestCase):
         self.assert_fails(self.page.replace("0.93  aws-access-key-id", "0.94  aws-access-key-id", 1),
                           "where the run says")
 
-    def test_the_guard_fails_when_the_bar_finding_count_moves(self):
-        self.assertIn("3 files &middot; 5 findings", self.page)
-        self.assert_fails(self.page.replace("3 files &middot; 5 findings",
-                                            "3 files &middot; 6 findings", 1), "5 findings")
+    def test_the_guard_fails_when_the_summary_line_moves(self):
+        # The block moved to #install; the line check_page compares is the run's own summary,
+        # so that is the line the mutation has to break.
+        self.assertIn("5 findings in 2 files", self.page)
+        self.assert_fails(self.page.replace("5 findings in 2 files", "5 findings in 3 files", 1),
+                          "5 findings")
 
     def test_the_guard_fails_when_the_block_is_called_a_real_run(self):
         """It is a synthetic tree built by a script, so the page may not call it real."""
