@@ -36,8 +36,8 @@ nav a:hover{color:var(--ink)}
    object this section is about, and the rail of four figures runs under both. */
 @media (min-width:900px){
   .hero .sys-wrap{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);column-gap:var(--sp-7);align-items:start}
-  .hero .sys-kicker,.hero h1,.hero .lede,.hero .cta,.hero .note{grid-column:1}
-  .hero .term{grid-column:2;grid-row:1 / span 5;margin-top:var(--sp-7);min-width:0;max-width:100%}
+  .hero .hero-copy{grid-column:1;grid-row:1;min-width:0}
+  .hero .term{grid-column:2;grid-row:1;margin-top:var(--sp-7);min-width:0;max-width:100%;margin-left:0;padding-left:var(--sp-4);border-left:1px solid var(--line2)}
   .hero .hero-shot{grid-column:2;grid-row:1 / span 5;margin-top:var(--sp-7);min-width:0;max-width:100%}
   .hero .term pre{white-space:pre-wrap;word-break:break-word;overflow-x:hidden}
   .hero .term .bar span{white-space:normal}
@@ -229,6 +229,7 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
 <a class="sys-skip" href="#main">Skip to content</a>
 <main id="main">
 <section class="hero"><div class="sys-wrap">
+  <div class="hero-copy">
   <p class="sys-kicker">secret scanning &middot; 87 content rules &middot; 10 file rules &middot; no network</p>
   <h1>Find the leak. <em>Publish the error rate.</em></h1>
   <p class="sys-lede lede">Point it at a repository, a directory or a paste. keyhawk reports leaked credentials with a
@@ -239,6 +240,7 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
     <a class="sys-btn sys-btn--secondary" href="https://github.com/Samrudh2006/keyhawk">Read the source</a>
   </div>
   <p class="note" style="margin:10px 0 0;font-size:12px;line-height:1.55;opacity:.8">Use now opens a console that runs the scanner on the file you paste or drop, in this tab: the findings, the confidence and the summary are computed from your input, and nothing leaves the page. The console fetches the Python runtime from a CDN on first load (about 10 MB, then cached); the engine it runs has no network code at all - the one module that can send a request, the canary check, is not shipped to the browser - which is why it can run in the tab. The report comes out as the table the command prints or as JSON, SARIF, Markdown or CSV, with the finding count and the file count above it in every format, and a copy control that hands you the report as plain text so a machine-readable one can be pasted somewhere else.</p>
+  </div>
   <div class="term sys-glow sys-glow--edge">
     <div class="bar"><span>keyhawk scan ./sample &middot; a run you can repeat</span><span>3 files &middot; 5 findings</span></div>
   <p class="caveat"><b>A tree of three files, built by a script in this repository.</b> A committed <code>.env</code> and a
