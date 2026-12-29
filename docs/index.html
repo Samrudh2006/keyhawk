@@ -30,6 +30,15 @@ nav a:hover{color:var(--ink)}
 
 /* 1. hero: full-width headline, terminal strip beneath, ledger as a rail */
 .hero{padding:64px 0 0}
+/* The hero's right third was empty: the copy stops at 56-60 characters and the terminal panel sat
+   below the fold of the fold. On a laptop the panel now sits beside the copy, which is the real
+   object this section is about, and the rail of four figures runs under both. */
+@media (min-width:900px){
+  .hero .sys-wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:var(--sp-7);align-items:start}
+  .hero .sys-kicker,.hero h1,.hero .lede,.hero .cta,.hero .note{grid-column:1}
+  .hero .term{grid-column:2;grid-row:1 / span 5;margin-top:var(--sp-7)}
+  .hero .rail2{grid-column:1 / -1}
+}
 h1{font-family:var(--display);font-weight:700;font-size:clamp(44px,6.6vw,86px);line-height:.98;letter-spacing:-.04em;margin:0;max-width:19ch}
 h1 em{font-style:normal;color:var(--accent-ink)}
 .hero .lede{max-width:56ch;margin-top:var(--sp-5)}
@@ -38,18 +47,18 @@ h1 em{font-style:normal;color:var(--accent-ink)}
 .rail2 div{padding:var(--sp-4) 0;border-right:1px solid var(--line)}
 .rail2 div:last-child{border-right:0}
 .rail2 b{display:block;font-family:var(--mono);font-size:var(--fs-5)}
-.rail2 span{display:block;margin-top:4px;font-family:var(--mono);font-size:13.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.rail2 span{display:block;margin-top:4px;font-family:var(--mono);font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .term{margin-top:var(--sp-6);border:1px solid var(--line2);border-left:0;background:var(--ink);
   margin-left:calc(-1 * (100vw - var(--container)) / 2 - var(--gutter));padding-left:calc((100vw - var(--container)) / 2 + var(--gutter))}
-.term .bar{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:13.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--on-dark-muted)}
-.term pre{margin:0;padding:var(--sp-4) 0;font-family:var(--mono);font-size:13.5px;line-height:1.75;color:var(--paper);white-space:pre;overflow-x:auto}
+.term .bar{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--on-dark-muted)}
+.term pre{margin:0;padding:var(--sp-4) 0;font-family:var(--mono);font-size:14px;line-height:1.75;color:var(--paper);white-space:pre;overflow-x:auto}
 .term .cap{padding:10px 0;border-top:1px solid var(--line);font-size:var(--fs-2);color:var(--on-dark-muted)}
 
 /* 2. limits: wide numbered rows, not an inset card */
 .limits{border-top:2px solid var(--accent);margin-top:var(--sp-5);max-width:74ch;margin-inline:auto}
 .limits ol{list-style:none;margin:0;padding:0}
 .limits li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:var(--sp-5);padding:var(--sp-4) 0;border-bottom:1px solid var(--line)}
-.limits .n{font-family:var(--mono);font-size:13.5px;color:var(--accent-ink);padding-top:4px}
+.limits .n{font-family:var(--mono);font-size:14px;color:var(--accent-ink);padding-top:4px}
 .limits p{margin:0;color:var(--soft)}
 .limits b{color:var(--ink)}
 
@@ -59,14 +68,14 @@ h1 em{font-style:normal;color:var(--accent-ink)}
 .insert h2{font-family:var(--display);font-weight:700;font-size:var(--fs-8);letter-spacing:-.03em;margin:0 0 var(--sp-4);color:var(--ink)}
 .insert .lede{color:var(--muted);max-width:60ch;margin:0}
 .bench{width:100%;border-collapse:collapse;margin-top:var(--sp-5);font-size:var(--fs-2);table-layout:fixed}
-.bench th{text-align:left;font-family:var(--mono);font-size:13.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:10px 12px 10px 0;border-bottom:1px solid var(--line2)}
+.bench th{text-align:left;font-family:var(--mono);font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:10px 12px 10px 0;border-bottom:1px solid var(--line2)}
 .bench td{padding:13px 12px 13px 0;border-bottom:1px solid var(--line2);vertical-align:top}
 .bench th:nth-child(1),.bench td:nth-child(1){width:34%}
 .bench th:nth-child(2),.bench td:nth-child(2){width:17%}
 .bench th:nth-child(3),.bench td:nth-child(3){width:19%}
 .bench th:nth-child(4),.bench td:nth-child(4){width:15%}
 .bench th:nth-child(5),.bench td:nth-child(5){width:15%}
-.bench .n{font-family:var(--mono);font-size:13.5px;text-align:right}
+.bench .n{font-family:var(--mono);font-size:14px;text-align:right}
 .bench .win{color:var(--accent);font-weight:600}
 .bench tr.us td{background:var(--accent-07)}
 .insert .note{color:var(--muted)}
@@ -80,7 +89,7 @@ h1 em{font-style:normal;color:var(--accent-ink)}
 .shotband .cap{ display:grid; grid-template-columns:300px 1fr; gap:var(--sp-4); align-items:center;
   padding:4px 0; border-top:var(--bw) solid var(--line); }
 .shotband .cap .art{ display:block; width:100%; height:32px; object-fit:cover; }
-.shotband figcaption{ font-size:13.5px; line-height:1.6; color:var(--muted); margin:0; }
+.shotband figcaption{ font-size:14px; line-height:1.6; color:var(--muted); margin:0; }
 @media (max-width:640px){ .shotband .cap{ grid-template-columns:1fr; gap:var(--sp-3); } }
 @media (max-width:640px){
   .shotband{ overflow-x:auto; }
@@ -89,47 +98,47 @@ h1 em{font-style:normal;color:var(--accent-ink)}
 
 .insert .shotband .cap{border-top-color:var(--line2)}
 .insert .shotband figcaption{color:var(--muted)}
-.shotband .artcell span{display:block;margin-top:6px;font-family:var(--mono);font-size:13.5px;letter-spacing:.04em;color:var(--muted)}
+.shotband .artcell span{display:block;margin-top:6px;font-family:var(--mono);font-size:14px;letter-spacing:.04em;color:var(--muted)}
 
 /* 4. measured: one giant figure and full-width bars */
 .fig{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:var(--sp-6);align-items:end;margin-top:var(--sp-5)}
 .fig .big{font-family:var(--display);font-weight:700;font-size:clamp(72px,11vw,150px);line-height:.86;letter-spacing:-.05em}
-.fig .big span{display:block;font-family:var(--mono);font-size:13.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:var(--sp-3)}
+.fig .big span{display:block;font-family:var(--mono);font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:var(--sp-3)}
 .bars .bar{display:grid;grid-template-columns:190px 1fr 84px;gap:var(--sp-4);align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
-.bars .lbl{font-family:var(--mono);font-size:13.5px;color:var(--soft)}
+.bars .lbl{font-family:var(--mono);font-size:14px;color:var(--soft)}
 .bars .trk{height:16px;background:var(--ink-10)}
 .bars .trk i{display:block;height:100%;background:var(--accent)}
 .bars .dim .trk i{background:var(--soft)}
-.bars .val{text-align:right;font-family:var(--mono);font-size:13.5px}
+.bars .val{text-align:right;font-family:var(--mono);font-size:14px}
 
 /* 5. comparison: a face-off, rival demoted */
 .face{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--ink);margin-top:var(--sp-5)}
 .face .col{padding:var(--sp-4) 0}
 .face .them{padding-right:var(--sp-5);color:var(--muted)}
 .face .us{border-left:1px solid var(--line);padding-left:var(--sp-5)}
-.face .head{font-family:var(--mono);font-size:13.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 var(--sp-3)}
+.face .head{font-family:var(--mono);font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 var(--sp-3)}
 .face ul{list-style:none;margin:0;padding:0}
 .face li{padding:var(--sp-3) 0;border-bottom:1px solid var(--line);font-size:var(--fs-2)}
-.face .them li{font-size:13.5px;opacity:.7}
+.face .them li{font-size:14px;opacity:.7}
 .face .us li{color:var(--ink)}
 
 /* 6. install: terminal bleeding off the right edge */
 .install{padding:56px 0 64px;overflow:hidden}
 .bleed{margin-right:calc(-1 * (100vw - var(--container)) / 2 - var(--gutter))}
 .t2{border:1px solid var(--line2);border-right:0;background:var(--ink)}
-.t2 .bar{display:flex;justify-content:space-between;padding:10px var(--sp-4);border-bottom:1px solid var(--line);font-family:var(--mono);font-size:13.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--on-dark-muted)}
-.t2 pre{margin:0;padding:var(--sp-4);font-family:var(--mono);font-size:13.5px;line-height:1.8;color:var(--paper)}
+.t2 .bar{display:flex;justify-content:space-between;padding:10px var(--sp-4);border-bottom:1px solid var(--line);font-family:var(--mono);font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--on-dark-muted)}
+.t2 pre{margin:0;padding:var(--sp-4);font-family:var(--mono);font-size:14px;line-height:1.8;color:var(--paper)}
 .note{color:var(--muted);font-size:var(--fs-2);margin-top:var(--sp-4);max-width:76ch}
 /* 7. findings: a filtered carousel of what a run reports, plus the chart */
 .find{border:1px solid var(--line2);background:var(--card);padding:var(--sp-4) var(--sp-4) var(--sp-4);
  display:flex;flex-direction:column;min-height:214px}
 .find .fh{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-4)}
-.find .sev{font-family:var(--mono);font-size:13.5px;letter-spacing:.1em;text-transform:uppercase;
+.find .sev{font-family:var(--mono);font-size:14px;letter-spacing:.1em;text-transform:uppercase;
  padding:4px 7px;border:1px solid currentColor}
 .find .s-critical{color:var(--state)} .find .s-high{color:var(--accent-ink)} .find .s-medium{color:var(--muted)}
-.find .cf{font-family:var(--mono);font-size:13.5px;color:var(--ink)}
-.find h3{font-family:var(--mono);font-size:13.5px;font-weight:500;margin:0 0 6px;letter-spacing:.01em}
-.find .loc{font-family:var(--mono);font-size:13.5px;color:var(--muted);margin:0}
+.find .cf{font-family:var(--mono);font-size:14px;color:var(--ink)}
+.find h3{font-family:var(--mono);font-size:14px;font-weight:500;margin:0 0 6px;letter-spacing:.01em}
+.find .loc{font-family:var(--mono);font-size:14px;color:var(--muted);margin:0}
 .find .sys-more{margin-top:auto}
 .fwrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--sp-6);align-items:start;margin-top:var(--sp-5)}
 .fwrap .sys-chart{margin:0}
@@ -139,10 +148,10 @@ h1 em{font-style:normal;color:var(--accent-ink)}
 .stripwrap{margin-top:var(--sp-6)}
 
 /* legibility overrides: mono numbers in tables at 15 px */
-.bench td.n,.find h3,.find .cf,.rail2 b,.bars .val,.bars .lbl,.limits .n{font-size:15px}
-.find .loc{font-size:13.5px}
+.bench td.n,.find h3,.find .cf,.rail2 b,.bars .val,.bars .lbl,.limits .n{font-size:14px}
+.find .loc{font-size:14px}
 .t2 pre{font-size:14px}
-footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--mono);font-size:13.5px;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--mono);font-size:14px;color:var(--muted)}
 @media(max-width:900px){
  .rail2{grid-template-columns:repeat(2,1fr)} .fig{grid-template-columns:1fr}
  .bars .bar{grid-template-columns:1fr} .bars .val{text-align:left}
@@ -155,7 +164,7 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
 #mechanisms{border-top:1px solid var(--line)}
 .mech-hud{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;position:sticky;top:var(--hud-top,0);z-index:15;
  background:var(--paper);margin:0 0 18px;padding:10px 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);
- font:500 11.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+ font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .mech-hud.hud-static{position:static;background:transparent}
 .mech-hud .stage{color:var(--ink);white-space:nowrap}
 .mech-hud .seg{display:flex;gap:3px}
@@ -165,8 +174,8 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
 .mech-hud .narrow{display:none}
 .mech{list-style:none;margin:0;padding:0}
 .mech li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:6px 32px;padding:20px 0;border-bottom:1px solid var(--line)}
-.mech h3{font:600 24px/1.15 var(--sans);letter-spacing:-.01em;margin:0}
-.mech p{margin:8px 0 0;color:var(--soft);font-size:15.5px}
+.mech h3{font:600 20px/1.15 var(--sans);letter-spacing:-.01em;margin:0}
+.mech p{margin:8px 0 0;color:var(--soft);font-size:16px}
 .mech .proof{font:11.5px/1.7 var(--mono);color:var(--muted);text-align:right;align-self:center}
 .mech .beat{padding:30px 0 26px}
 .mech .beat p{margin:0;font:600 clamp(20px,2.3vw,26px)/1.25 var(--display);letter-spacing:-.01em;color:var(--ink);max-width:34ch}
@@ -176,7 +185,7 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
  .sys-claims,.sys-verdict table{display:block;overflow-x:auto}
  .topbar .sys-wrap,.topbar .wrap{flex-wrap:wrap;row-gap:6px}
  .mech li{grid-template-columns:minmax(0,1fr);gap:6px}
- .mech h3{font-size:21px}
+ .mech h3{font-size:20px}
  .mech .proof{text-align:left;align-self:start}
 }
 @media (max-width:480px){
@@ -185,7 +194,7 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
  .topbar .sys-wrap{height:auto;min-height:64px}
  nav{display:flex;flex-wrap:wrap;gap:6px 12px}
  nav a{margin-left:0}
- .mech-hud{font-size:11px;letter-spacing:.06em;gap:8px 12px}
+ .mech-hud{font-size:12px;letter-spacing:.06em;gap:8px 12px}
  .mech-hud .seg i{width:12px;height:5px}
  .mech-hud .wide{display:none}
  .mech-hud .narrow{display:inline}
@@ -196,8 +205,8 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
 .inv{width:100%}
 .inv td.fp{font:12px/1.5 var(--mono)}
 .inv td.ln{font:12px/1.5 var(--mono);white-space:nowrap}
-.inv td.jd{white-space:nowrap;font-size:13px}
-.inv tr.grp th{background:none;border-top:1px solid var(--rule2);padding:14px 10px 6px;text-align:left;font:600 13.5px/1.4 var(--display)}
+.inv td.jd{white-space:nowrap;font-size:12px}
+.inv tr.grp th{background:none;border-top:1px solid var(--rule2);padding:14px 10px 6px;text-align:left;font:600 14px/1.4 var(--display)}
 .inv tr.grp th .mono{font-weight:400;color:inherit}
 .inv td.none{color:inherit;opacity:.85;font:12px/1.5 var(--mono);padding:6px 10px 12px}
 </style>
@@ -219,7 +228,7 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
     <a class="sys-btn" href="#install">Install in one line</a>
     <a class="sys-btn sys-btn--secondary" href="https://github.com/Samrudh2006/keyhawk">Read the source</a>
   </div>
-  <p class="note" style="margin:10px 0 0;font-size:13px;line-height:1.55;opacity:.8">Use now opens a console that runs the scanner on the file you paste or drop, in this tab: the findings, the confidence and the summary are computed from your input, and nothing leaves the page. The console fetches the Python runtime from a CDN on first load (about 10 MB, then cached); the engine it runs has no network code at all - the one module that can send a request, the canary check, is not shipped to the browser - which is why it can run in the tab. The report comes out as the table the command prints or as JSON, SARIF, Markdown or CSV, with the finding count and the file count above it in every format, and a copy control that hands you the report as plain text so a machine-readable one can be pasted somewhere else.</p>
+  <p class="note" style="margin:10px 0 0;font-size:12px;line-height:1.55;opacity:.8">Use now opens a console that runs the scanner on the file you paste or drop, in this tab: the findings, the confidence and the summary are computed from your input, and nothing leaves the page. The console fetches the Python runtime from a CDN on first load (about 10 MB, then cached); the engine it runs has no network code at all - the one module that can send a request, the canary check, is not shipped to the browser - which is why it can run in the tab. The report comes out as the table the command prints or as JSON, SARIF, Markdown or CSV, with the finding count and the file count above it in every format, and a copy control that hands you the report as plain text so a machine-readable one can be pasted somewhere else.</p>
   <div class="rail2">
     <div><b data-count>12,625</b><span>files scanned</span></div>
     <div><b data-count>6</b><span>findings, all real</span></div>
