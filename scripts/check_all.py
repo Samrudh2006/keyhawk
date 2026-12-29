@@ -50,6 +50,20 @@ def _supports(path: str, flag: str) -> bool:
         return False
 
 
+def _not_run() -> dict:
+    """Guards that have nothing to examine here, named with the reason they do not run.
+
+    A guard that watches nothing and exits 0 is the failure mode this file exists to prevent,
+    so a guard in that position is declared rather than run: the sweep prints it with its
+    reason, and it does not count as a guard that ran.
+    """
+    try:
+        with open(CONFIG, encoding="utf-8") as fh:
+            return {str(k): str(v) for k, v in (json.load(fh).get("not_run") or {}).items()}
+    except (OSError, ValueError):
+        return {}
+
+
 def guards() -> list:
     """Every check script, plus every renderer that can verify without writing."""
     found = [(p, []) for p in _python_files("check_*.py") if not p.endswith("check_all.py")]
@@ -59,7 +73,9 @@ def guards() -> list:
         for path in _python_files(pattern):
             if _supports(path, "--check"):
                 found.append((path, ["--check"]))
-    return found
+    declared = _not_run()
+    return [(path, extra) for path, extra in found
+            if os.path.relpath(path, ROOT).replace(os.sep, "/") not in declared]
 
 
 def _floor() -> int:
@@ -136,6 +152,8 @@ def run_all(verbose: bool = True) -> int:
         ran = re.search(r"Ran (\d+) test", tests.stderr or "")
         print("ok   the test suite  %s tests (unittest, the runner ci.yml uses)"
               % (ran.group(1) if ran else ""))
+    for name, reason in sorted(_not_run().items()):
+        print("skip %s  %s" % (name, reason))
     after = _tree_state()
     if after != before:
         changed = sorted({line[3:] for line in after.splitlines()} -

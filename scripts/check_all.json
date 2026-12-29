@@ -1,6 +1,9 @@
 {
   "ci_parity_exceptions": {},
-  "guard_floor": 34,
-  "note": "self_test_floor: the number of broken figures the self-test proves today; guard_floor: the number of guards that must run, kept equal to the number that runs so deleting one is a red build rather than a quiet slide to the floor. Raising either is welcome, lowering either is a red build. No declarations today: every check CI runs is already run by the runner, and this block exists so the next check added cannot be invisible. An entry here means a check CI runs that this runner cannot, and it has to carry the reason. scripts/check_staged.py is a pre-commit guard rather than a repository-state one: it needs the list of files a commit intends to change, so the sweep reports it as a skip with that reason and the pre-commit step runs it with --intends-all.",
+  "guard_floor": 33,
+  "not_run": {
+    "scripts/check_readme_row_numbers.py": "no README row names the file its number came from, so it examines nothing here and says so; the README's figures are guarded against the same committed files by scripts/check_docs_numbers.py, which reads every section of README and bench/RESULTS.md"
+  },
+  "note": "self_test_floor: the number of broken figures the self-test proves today; guard_floor: the number of guards that must run, kept equal to the number that runs so deleting one is a red build rather than a quiet slide to the floor. Raising either is welcome, lowering either is a red build. not_run: a guard that has nothing to examine in this repository, named with the reason, so it cannot pass by watching nothing and a reader cannot mistake the skip for coverage. An entry here means a check CI runs that this runner cannot, and it has to carry the reason.",
   "self_test_floor": 5
 }
