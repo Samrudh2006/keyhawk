@@ -31,6 +31,9 @@ ALLOWED: dict = {
     # scripts/check_canary.py fails when it stops appearing.
     "canary/plain.py:credential-named-key": "canary: a rule must still catch this value",
     "canary/escaped.json:bearer-token": "canary: a rule must still catch this escaped shape",
+    "canary/query.txt:query-string-credential": "canary: a rule must still catch this value",
+    "canary/shipped.env:env-credential-assignment": "canary: a rule must still catch this value",
+    "canary/token.jwt:generic-jwt": "canary: a rule must still catch this value",
 }
 
 FILES_FLOOR = 40

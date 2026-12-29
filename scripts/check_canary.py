@@ -34,6 +34,12 @@ CANARIES = [
      "an assignment in plain source"),
     ("canary/escaped.json", "bearer-token",
      "a token inside a JSON string with an escaped quote"),
+    ("canary/query.txt", "query-string-credential",
+     "a credential carried in a URL query string"),
+    ("canary/shipped.env", "env-credential-assignment",
+     "an environment file that ships with its source"),
+    ("canary/token.jwt", "generic-jwt",
+     "a whole JWT, judged by its payload"),
 ]
 
 

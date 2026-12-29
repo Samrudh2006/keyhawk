@@ -1,0 +1,2 @@
+# A canary: a high-entropy value with no rule name near it, caught by the entropy pass.
+value: Zx7Qm2Lp9Rt4Vw8Bn6Kd3Hf5Jg1Sc0Ya

@@ -17,13 +17,16 @@ class CanaryTests(unittest.TestCase):
         result = self.guard()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("mechanisms still detect their value", result.stdout)
-        self.assertIn("credential-named-key", result.stdout)
-        self.assertIn("bearer-token", result.stdout)
+        for rule_id in ("credential-named-key", "bearer-token", "query-string-credential",
+                        "env-credential-assignment", "generic-jwt"):
+            self.assertIn(rule_id, result.stdout)
 
     def test_the_guard_fails_when_the_value_is_not_there(self):
         """A canary nobody has seen fail is a number, not a guard."""
         with tempfile.TemporaryDirectory(prefix="keyhawk-canary-") as tmp:
-            for name, body in (("plain.py", "VALUE = 1\n"), ("escaped.json", '{"a": 1}\n')):
+            names = ("plain.py", "escaped.json", "query.txt", "shipped.env", "token.jwt")
+            for name in names:
+                body = '{"a": 1}\n' if name.endswith(".json") else "VALUE = 1\n"
                 with open(os.path.join(tmp, name), "w", encoding="utf-8") as handle:
                     handle.write(body)
             result = self.guard("--canary-dir", tmp)

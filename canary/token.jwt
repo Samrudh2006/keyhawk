@@ -1,0 +1,2 @@
+# A canary: a whole JWT, which the generic-jwt rule judges by its payload.
+TOKEN=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJjYW5hcnkiLCJyb2xlIjoiYW5vbiJ9.c2lnbmF0dXJlLXBsYWNlaG9sZGVyLXZhbHVl

@@ -57,7 +57,7 @@ Two different files produce two different reports, and an empty box produces not
 flowchart LR
   A[files or a tree] --> B[sources.py<br/>what to read]
   B --> C[rules.py<br/>the rule set]
-  C --> D[entropy.py<br/>high-entropy strings]
+  C --> D[entropy.py<br/>a rule's entropy floor]
   D --> E[engine.py<br/>match, score, redact]
   E --> F[report.py<br/>findings, never the secret]
   E --> G[verify.py<br/>re-check a finding]

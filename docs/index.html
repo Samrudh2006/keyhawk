@@ -259,7 +259,7 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
     <span class="live"><span class="wide">12,623 files, 6 findings</span><span class="narrow">12,623 files</span></span>
   </div>
   <ol class="mech">
-    <li><div><h3>Entropy pass</h3><p>a high-entropy string is reported even when no rule matches it.</p></div><div class="proof">keyhawk/entropy.py &middot; --no-entropy turns it off</div></li>
+    <li><div><h3>Entropy floor</h3><p>a rule can require a minimum entropy in the value it captures, so a word that happens to sit after "token" does not report; <code>--no-entropy</code> turns the floor off.</p></div><div class="proof">keyhawk/entropy.py &middot; a rule's entropy_min</div></li>
     <li><div><h3>History walk</h3><p>commits are walked, so a key deleted from the head is still found.</p></div><div class="proof">git log -p &middot; keyhawk/sources.py</div></li>
     <li class="beat"><p>But a finding is not yet a secret.</p></li>
     <li><div><h3>Hand-judged hits</h3><p>every finding carries a verdict and the reason it got one.</p></div><div class="proof">bench/labels.json &middot; 6 findings</div></li>

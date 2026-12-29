@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- The page claimed a mechanism the tool does not have, and a canary attempt found it. "Entropy pass: a
+  high-entropy string is reported even when no rule matches it", with `--no-entropy turns it off`, sat
+  in the mechanisms list. There is no such rule: entropy is a floor a rule applies to the value it
+  captures (`entropy_min`), and `--no-entropy` turns that floor off. Nothing in the rule set reports an
+  unmatched high-entropy string, so a reader was told about a detector that does not exist. The page
+  and the README diagram now say what the code does: "a rule can require a minimum entropy in the
+  value it captures, so a word that happens to sit after token does not report".
+- Three more canaries, one per mechanism, because a single canary only proves one path: a credential
+  in a URL query string (`query-string-credential`), an environment file that ships with its source
+  (`env-credential-assignment`), and a whole JWT (`generic-jwt`). Five mechanisms, five values, each
+  with the rule named beside its verdict, and the guard still demonstrated failing against a directory
+  of clean files.
 - A second performance attempt, measured and not landed. Skipping a line with no ten-character
   credential-shaped run, no assignment, no separator and no quote describes 52.6 percent of the
   fastapi tree's lines, and on the clock it is slower: 189.5 files/s against 193.6, 37.81 against

@@ -1,0 +1,2 @@
+# A canary: a credential carried in a URL query string.
+GET https://api.example/v1/items?token=kR8vQ2mX7pL4nT9zB6wJ3sY1vC5dF0gH2jK4 HTTP/1.1
