@@ -1,6 +1,6 @@
 {
   "ci_parity_exceptions": {},
-  "guard_floor": 37,
+  "guard_floor": 38,
   "not_run": {
     "scripts/check_readme_row_numbers.py": "its resolver is still naive about percentages stored as fractions, pointers that stop short of the node holding the number, and a prose source cell, so it is declared rather than run; the figures it would read are guarded against the same committed files by scripts/check_docs_numbers.py and by scripts/render_readme_figures.py --check"
   },
