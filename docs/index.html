@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" data-build="2026-12-27e"><head>
 <meta charset="utf-8">
-<meta name="build" content="327d7d18d2a5a2dd"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="build" content="ee2bbf0c6cfca360"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>keyhawk - secret scanning that publishes its own error rate</title>
 <meta name="description" content="keyhawk finds leaked credentials in a repository, a directory or a paste, gives every finding a confidence score, and publishes how often that score was wrong on real code.">
 <meta name="theme-color" content="var(--paper)">
@@ -238,16 +238,35 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
     <a class="sys-btn sys-btn--secondary" href="https://github.com/Samrudh2006/keyhawk">Read the source</a>
   </div>
   <p class="note" style="margin:10px 0 0;font-size:12px;line-height:1.55;opacity:.8">Use now opens a console that runs the scanner on the file you paste or drop, in this tab: the findings, the confidence and the summary are computed from your input, and nothing leaves the page. The console fetches the Python runtime from a CDN on first load (about 10 MB, then cached); the engine it runs has no network code at all - the one module that can send a request, the canary check, is not shipped to the browser - which is why it can run in the tab. The report comes out as the table the command prints or as JSON, SARIF, Markdown or CSV, with the finding count and the file count above it in every format, and a copy control that hands you the report as plain text so a machine-readable one can be pasted somewhere else.</p>
+  <div class="term sys-glow sys-glow--edge">
+    <div class="bar"><span>keyhawk scan ./sample &middot; a run you can repeat</span><span>3 files &middot; 5 findings</span></div>
+    <pre class="wide-only"><span class="c">$ python3 scripts/make_sample_tree.py &amp;&amp; python3 -m keyhawk scan /tmp/kwsample</span>
+SEVERITY  CONF  RULE                    LOCATION          VALUE
+--------  ----  ----------------------  ----------------  ----------------------
+CRITICAL  0.97  private-key-block       src/deploy.pem:1  ----...---- (31 chars)
+CRITICAL  0.93  aws-access-key-id       .env:2            AKIA...ZAM2 (20 chars)
+CRITICAL  0.85  database-url            .env:4            post.../app (49 chars)
+HIGH      0.80  env-file                .env              .***
+MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
+
+5 findings in 2 files (3 critical, 1 high, 1 medium)
+3 files considered, 3 read, 0 skipped, 560 bytes inspected.
+    </pre>
+    <p class="caveat"><b>A tree of three files, built by a script in this repository.</b> A committed <code>.env</code> and a
+    key under <code>src/</code>, written by <code>scripts/make_sample_tree.py</code>, so the two commands above reproduce the
+    block character for character on a clean checkout; <code>scripts/check_page.py</code> re-runs them and fails the build if
+    the block drifts. It is a small synthetic tree, not a real repository, and the values are assembled from parts in the
+    script so the checkout carries no credential-shaped literal of its own. Every figure this page measures about real code
+    comes from <code>bench/results/public.json</code>: 12,625 files across ten repositories at recorded HEADs, six
+    findings judged one by one, which is a small sample. Values are redacted in the output itself, so the report can be pasted
+    without leaking what it found.</p>
+  </div>
   <div class="rail2">
     <div><b data-count>12,625</b><span>files scanned</span></div>
     <div><b data-count>6</b><span>findings, all real</span></div>
     <div><b data-count>0</b><span>network calls</span></div>
     <div><b data-count>3.8+</b><span>python, no build</span></div>
   </div>
-    <figure class="hero-shot" style="grid-column:2;grid-row:1 / span 5;margin-top:var(--sp-7);border:1px solid var(--line2);background:var(--card);padding:var(--sp-3)">
-    <img src="art/stdout-band.png" alt="keyhawk's terminal output on a three-file test tree: a table of severity, confidence, rule, location and value, with the private-key-block and aws-access-key-id rows underneath and every secret redacted." width="1000" height="300" style="display:block;width:100%;height:auto">
-    <figcaption class="note" style="margin:var(--sp-3) 0 0">The scan this page is about, captured from the command in the next section: five findings in two files, every secret redacted. The run is reproducible with <code>scripts/make_sample_tree.py</code>.</figcaption>
-  </figure>
 
 </div></section>
 
@@ -541,29 +560,7 @@ keyhawk scan .</pre>
     <a class="sys-btn sys-btn--secondary" href="https://github.com/Samrudh2006/keyhawk/blob/main/bench/RESULTS.md">Open the benchmark</a>
   </div>
 </div>
-<div class="term sys-glow sys-glow--edge">
-    <div class="bar"><span>keyhawk scan ./sample &middot; a run you can repeat</span><span>3 files &middot; 5 findings</span></div>
-    <pre class="wide-only"><span class="c">$ python3 scripts/make_sample_tree.py &amp;&amp; python3 -m keyhawk scan /tmp/kwsample</span>
-SEVERITY  CONF  RULE                    LOCATION          VALUE
---------  ----  ----------------------  ----------------  ----------------------
-CRITICAL  0.97  private-key-block       src/deploy.pem:1  ----...---- (31 chars)
-CRITICAL  0.93  aws-access-key-id       .env:2            AKIA...ZAM2 (20 chars)
-CRITICAL  0.85  database-url            .env:4            post.../app (49 chars)
-HIGH      0.80  env-file                .env              .***
-MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
 
-5 findings in 2 files (3 critical, 1 high, 1 medium)
-3 files considered, 3 read, 0 skipped, 560 bytes inspected.
-    </pre>
-    <p class="caveat"><b>A tree of three files, built by a script in this repository.</b> A committed <code>.env</code> and a
-    key under <code>src/</code>, written by <code>scripts/make_sample_tree.py</code>, so the two commands above reproduce the
-    block character for character on a clean checkout; <code>scripts/check_page.py</code> re-runs them and fails the build if
-    the block drifts. It is a small synthetic tree, not a real repository, and the values are assembled from parts in the
-    script so the checkout carries no credential-shaped literal of its own. Every figure this page measures about real code
-    comes from <code>bench/results/public.json</code>: 12,625 files across ten repositories at recorded HEADs, six
-    findings judged one by one, which is a small sample. Values are redacted in the output itself, so the report can be pasted
-    without leaking what it found.</p>
-  </div>
 </section>
 </main>
 <section id="log"><div class="sys-wrap">
