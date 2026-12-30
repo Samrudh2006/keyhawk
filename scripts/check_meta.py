@@ -13,6 +13,13 @@ an interrupted run leaves the repository as it was.
 from __future__ import annotations
 
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import atomic_io  # noqa: E402  - the writer that cannot leave a partial file
+
+import os
 import re
 import shutil
 import signal
@@ -105,8 +112,10 @@ def main() -> int:
         try:
             for broken, what in mutations(original):
                 tried += 1
-                with open(path, "w", encoding="utf-8") as fh:
-                    fh.write(broken)
+                # Atomic: this writes a tracked artefact and restores it in a finally. A kill
+                # inside a truncate-and-fill leaves a prefix of the broken copy on disk, which is
+                # the very artefact the next run reads.
+                atomic_io.write_text(path, broken)
                 result = subprocess.run([sys.executable] + check, cwd=ROOT, capture_output=True, text=True)
                 if result.returncode != 0:
                     caught = what

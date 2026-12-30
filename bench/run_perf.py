@@ -16,6 +16,13 @@ in place). Nothing here downloads anything, so two runs on the same commit are c
 
 from __future__ import annotations
 
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
+
+import atomic_io  # noqa: E402  - the writer that cannot leave a partial file
+
 import argparse
 import json
 import os
@@ -102,9 +109,7 @@ def main() -> int:
                    "files_per_second": round(files / seconds, 1) if seconds else None,
                    "mib_per_second": round(size / seconds / (1024 * 1024), 2) if seconds else None},
     }
-    with open(args.out, "w", encoding="utf-8") as fh:
-        json.dump(result, fh, indent=2, sort_keys=True)
-        fh.write("\n")
+    atomic_io.write_text(args.out, json.dumps(result, indent=2, sort_keys=True) + "\n")
     print("\n%d trees, %d files, %d bytes in %.2fs: %.1f files/s, %.2f MiB/s"
           % (len(rows), files, size, seconds, files / seconds, size / seconds / (1024 * 1024)))
     print("wrote " + args.out)

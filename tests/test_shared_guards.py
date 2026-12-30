@@ -16,6 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STAGED = os.path.join(ROOT, "scripts", "check_staged.py")
 SVG = os.path.join(ROOT, "scripts", "check_svg_claims.py")
 BUILD_OUTPUT = os.path.join(ROOT, "scripts", "check_tracked_build_output.py")
+PAGE_COMPLETE = os.path.join(ROOT, "scripts", "check_page_complete.py")
 
 
 def run(*args, cwd=None):
@@ -139,6 +140,39 @@ class TestCheckTrackedBuildOutput(unittest.TestCase):
         result = run(BUILD_OUTPUT, "--paths", self.path_list([]))
         self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("EXAMINED NOTHING", result.stderr)
+
+
+class TestCheckPageComplete(unittest.TestCase):
+    """A truncated page and a non-atomic writer, planted in a temporary tree."""
+
+    def tree(self, page, writer):
+        tmp = tempfile.mkdtemp()
+        for folder in ("docs", "scripts", "results"):
+            os.makedirs(os.path.join(tmp, folder))
+        with open(os.path.join(tmp, "docs", "index.html"), "w", encoding="utf-8") as fh:
+            fh.write(page)
+        with open(os.path.join(tmp, "README.md"), "w", encoding="utf-8") as fh:
+            fh.write("# keyhawk\n" + "x" * 600 + "\n")
+        with open(os.path.join(tmp, "results", "figures.json"), "w", encoding="utf-8") as fh:
+            fh.write(json.dumps({"figures": [{"name": "a"}]}))
+        with open(os.path.join(tmp, "scripts", "render_figures.py"), "w", encoding="utf-8") as fh:
+            fh.write(writer)
+        return tmp
+
+    def test_a_page_written_as_a_prefix_is_caught(self):
+        # 600 bytes of header and no </html>: the shape that still looks like a page.
+        tmp = self.tree("<html><body>" + "x" * 600, "atomic_io.write_text(p, t)\n")
+        result = run(PAGE_COMPLETE, "--root", tmp)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("docs/index.html does not end with </html>", result.stderr)
+
+    def test_a_writer_that_does_not_use_atomic_io_is_caught(self):
+        tmp = self.tree("<html><body>" + "x" * 600 + "</html>\n",
+                        'open(p, "w", encoding="utf-8").write(t)\n')
+        result = run(PAGE_COMPLETE, "--root", tmp)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("scripts/render_figures.py writes a tracked file without atomic_io.write_text",
+                      result.stderr)
 
 
 if __name__ == "__main__":

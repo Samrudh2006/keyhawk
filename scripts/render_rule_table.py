@@ -14,6 +14,13 @@ stated plainly instead of a rate invented for them.
 
 from __future__ import annotations
 
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import atomic_io  # noqa: E402  - the writer that cannot leave a partial file
+
 import argparse
 import json
 import os
@@ -98,8 +105,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     page = page.split(BEGIN, 1)[0] + BEGIN + "\n" + want + "\n" + END + page.split(END, 1)[1]
-    with open(args.page, "w", encoding="utf-8") as fh:
-        fh.write(page)
+    atomic_io.write_text(args.page, page)
     print("wrote the per-rule table: %d rules fired" % len({f.get("rule") for r in run["repos"]
                                                             for f in r["findings"]}))
     return 0

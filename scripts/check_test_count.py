@@ -12,6 +12,13 @@ a difference that is not drift.
 
 from __future__ import annotations
 
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import atomic_io  # noqa: E402  - the writer that cannot leave a partial file
+
 import argparse
 import os
 import re
@@ -53,8 +60,7 @@ def main() -> int:
         print("README says %d tests, the suite runs %d" % (stated[0], count))
         return 0
     if args.write:
-        with open(README, "w", encoding="utf-8") as fh:
-            fh.write(PATTERN.sub(str(count), text))
+        atomic_io.write_text(README, PATTERN.sub(str(count), text))
         print("README updated: %s -> %d tests" % (wrong, count))
         return 0
     print("README says %s tests, the suite runs %d; run scripts/check_test_count.py --write"

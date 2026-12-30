@@ -18,6 +18,13 @@ the committed image or the README's alt text disagrees with the run.
 
 from __future__ import annotations
 
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import atomic_io  # noqa: E402  - the writer that cannot leave a partial file
+
 import argparse
 import json
 import os
@@ -118,8 +125,7 @@ def main(argv: list[str] | None = None) -> int:
         print("the hero image states the run's figures (%s) and README.md repeats them" % _stated(want))
         return 0
 
-    with open(args.svg, "w", encoding="utf-8") as fh:
-        fh.write(want)
+    atomic_io.write_text(args.svg, want)
     readme = open(args.readme, encoding="utf-8").read()
     if alt not in readme:
         print("note: README.md alt text does not yet read %r" % alt)

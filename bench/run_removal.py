@@ -16,6 +16,13 @@ here depends on a repository that exists anywhere else.
 
 from __future__ import annotations
 
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
+
+import atomic_io  # noqa: E402  - the writer that cannot leave a partial file
+
 import argparse
 import json
 import os
@@ -139,9 +146,7 @@ def main() -> int:
     payload = {"tool": "keyhawk", "measurement": "removal", "scenarios": results,
                "all_match": all(r["matches_expectation"] for r in results)}
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-    with open(args.out, "w", encoding="utf-8") as fh:
-        json.dump(payload, fh, indent=1, sort_keys=True)
-        fh.write("\n")
+    atomic_io.write_text(args.out, json.dumps(payload, indent=2, sort_keys=True) + "\n")
     print("%d of %d scenarios behaved as expected" %
           (sum(1 for r in results if r["matches_expectation"]), len(results)))
     return 0 if payload["all_match"] else 1

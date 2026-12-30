@@ -14,6 +14,13 @@ named, because a corpus entry that the tool cannot find is the reason the corpus
 
 from __future__ import annotations
 
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
+
+import atomic_io  # noqa: E402  - the writer that cannot leave a partial file
+
 import argparse
 import json
 import os
@@ -62,9 +69,7 @@ def _write(out: str, results: list) -> dict:
                "totals": {"entries": len(results), "hit": sum(1 for r in results if r["hit"]),
                           "missed": sum(1 for r in results if not r["hit"])}}
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
-    with open(out, "w", encoding="utf-8") as fh:
-        json.dump(payload, fh, indent=2, sort_keys=True)
-        fh.write("\n")
+    atomic_io.write_text(out, json.dumps(payload, indent=2, sort_keys=True) + "\n")
     return payload
 
 

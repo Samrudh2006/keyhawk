@@ -15,6 +15,13 @@ reader can clone the same repository and repeat the measurement.
 
 from __future__ import annotations
 
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
+
+import atomic_io  # noqa: E402  - the writer that cannot leave a partial file
+
 import argparse
 import json
 import os
@@ -97,9 +104,7 @@ def main() -> int:
 
     payload = {"tool": "keyhawk", "measurement": "coverage", "repos": repos, "totals": totals}
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-    with open(args.out, "w", encoding="utf-8") as fh:
-        json.dump(payload, fh, indent=1, sort_keys=True)
-        fh.write("\n")
+    atomic_io.write_text(args.out, json.dumps(payload, indent=2, sort_keys=True) + "\n")
     print("%d repositories: %d files considered, %d read (%.1f%%), %d skipped, %d bytes inspected"
           % (len(repos), totals["files"], totals["read"], totals["percent_read"],
              totals["skipped_total"], totals["bytes_read"]))

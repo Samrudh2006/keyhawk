@@ -16,6 +16,13 @@ the stamp is written and committed with the change it describes.
 
 from __future__ import annotations
 
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import atomic_io  # noqa: E402  - the writer that cannot leave a partial file
+
 import argparse
 import hashlib
 import json
@@ -82,10 +89,9 @@ def main(argv=None) -> int:
         print("build stamp: commit %s, page %s, css %s, theme %s - the page names its own build"
               % (want["commit"], want["page_sha256"], want["css_sha256"], want["theme_sha256"]))
         return 0
-    open(PAGE, "w", encoding="utf-8").write(
-        STAMP.sub('<meta name="build" content="%s">' % want["page_sha256"], page, count=1))
-    json.dump(want, open(OUT, "w", encoding="utf-8"), indent=2, sort_keys=True)
-    open(OUT, "a", encoding="utf-8").write("\n")
+    atomic_io.write_text(
+        PAGE, STAMP.sub('<meta name="build" content="%s">' % want["page_sha256"], page, count=1))
+    atomic_io.write_text(OUT, json.dumps(want, indent=2, sort_keys=True) + "\n")
     print("stamped build %s into docs/index.html and docs/build.json" % want["page_sha256"])
     return 0
 

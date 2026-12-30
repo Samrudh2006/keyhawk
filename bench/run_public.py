@@ -14,6 +14,13 @@ are kept in bench/labels.json, separate from what the run measured.
 
 from __future__ import annotations
 
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import atomic_io  # noqa: E402  - the writer that cannot leave a partial file
+
 import argparse
 import json
 import os
@@ -133,7 +140,7 @@ def main() -> int:
         "findings": sum(r.get("finding_count", 0) for r in result["repos"]),
     }
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-    json.dump(result, open(args.out, "w"), indent=2, sort_keys=True)
+    atomic_io.write_text(args.out, json.dumps(result, indent=2, sort_keys=True) + "\n")
     print(json.dumps(result["totals"]))
     return 0
 

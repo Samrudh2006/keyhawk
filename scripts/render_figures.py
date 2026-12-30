@@ -22,6 +22,13 @@ disappear either.
 
 from __future__ import annotations
 
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import atomic_io  # noqa: E402  - the writer that cannot leave a partial file
+
 import json
 import os
 import sys
@@ -184,9 +191,7 @@ def main() -> int:
         return check()
     payload = build()
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(OUT, "w", encoding="utf-8") as handle:
-        json.dump(payload, handle, indent=1, sort_keys=True)
-        handle.write("\n")
+    atomic_io.write_text(OUT, json.dumps(payload, indent=1, sort_keys=True) + "\n")
     print("wrote results/figures.json: %d figures" % len(payload["figures"]))
     return 0
 

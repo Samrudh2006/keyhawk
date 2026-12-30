@@ -20,6 +20,13 @@ So the counts and the table are written by this script from that file and from
 
 from __future__ import annotations
 
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import atomic_io  # noqa: E402  - the writer that cannot leave a partial file
+
 import argparse
 import importlib.util
 import json
@@ -156,8 +163,7 @@ def main() -> int:
 
     if current != wanted:
         text = text[:start] + wanted + text[end + len(END):]
-        with open(args.doc, "w", encoding="utf-8") as fh:
-            fh.write(text)
+        atomic_io.write_text(args.doc, text)
         print("wrote the comparison section from %s" % os.path.relpath(RESULTS, ROOT))
     else:
         print("the comparison section already matches %s" % os.path.relpath(RESULTS, ROOT))

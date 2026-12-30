@@ -19,6 +19,13 @@ bench/labels.json, and --check fails when the page disagrees with the run.
 
 from __future__ import annotations
 
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import atomic_io  # noqa: E402  - the writer that cannot leave a partial file
+
 import argparse
 import importlib.util
 import json
@@ -121,8 +128,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     page = page.split(BEGIN, 1)[0] + BEGIN + "\n" + want + "\n" + END + page.split(END, 1)[1]
-    with open(args.page, "w", encoding="utf-8") as fh:
-        fh.write(page)
+    atomic_io.write_text(args.page, page)
     print("wrote the findings table: %d findings in %d repositories"
           % (findings, sum(1 for r in run["repos"] if r.get("findings"))))
     return 0

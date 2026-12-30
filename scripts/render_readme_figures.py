@@ -13,6 +13,13 @@ scripts/check_readme_row_numbers.py can do the same thing mechanically.
 
 from __future__ import annotations
 
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import atomic_io  # noqa: E402  - the writer that cannot leave a partial file
+
 import argparse
 import json
 import os
@@ -81,8 +88,7 @@ def main(argv: list[str] | None = None) -> int:
         print("README figure table: %d rows, each naming its file and key" % rows)
         return 0
     if have.strip() != want.strip():
-        with open(args.doc, "w", encoding="utf-8") as fh:
-            fh.write(head + want + tail)
+        atomic_io.write_text(args.doc, head + want + tail)
         print("wrote the figure table into %s" % os.path.relpath(args.doc, ROOT))
     else:
         print("the figure table is already the file")
