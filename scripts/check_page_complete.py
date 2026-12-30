@@ -91,6 +91,9 @@ NOT_A_WRITER = {
 }
 
 DECLARED = {
+    "scripts/check_guards_fail.py": "it mutates a copy of the repository in a temporary directory, "
+                                    "and those writes are the faults it plants; nothing it writes "
+                                    "is a tracked file in this repository",
     "scripts/check_all.py": "its remaining write-mode open writes a broken copy into a temporary "
                             "directory that no other run reads; the tracked page and result files "
                             "it breaks for the self-test are written through atomic_io",

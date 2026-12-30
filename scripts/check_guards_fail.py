@@ -1,0 +1,315 @@
+#!/usr/bin/env python3
+"""Prove each guard's failure branch has been taken: plant the fault in a copy, watch it reject.
+
+A guard that runs, passes, and has never printed FAIL has never executed the code that exits
+non-zero. The suite reaches it; nobody has shown it can fail. That is the same defect as a guard
+that examines nothing, one level down: the pass line looks identical either way.
+
+For each case below: copy the repository to a temporary directory, apply one mutation to the copy,
+prove the mutation changed the bytes, run the guard there and require a non-zero exit, then run the
+same guard on a pristine copy and require zero. A guard is in exactly one of three states:
+
+  proved    a case below has been seen failing on a planted fault and passing without it;
+  declared  no case yet, named here with the reason - network, a history rewrite, a fixture this
+            harness does not build - so the gap is on the record rather than invisible;
+  neither   a guard added without either, which fails this run. That is the ratchet: a new guard
+            cannot land without a case or a declared reason.
+
+    python3 scripts/check_guards_fail.py
+    python3 scripts/check_guards_fail.py --only scripts/check_page.py   # one case, while writing it
+
+The mutation never touches this repository: every case works on a copy, and a copy that is not
+mutated is run first so a guard that fails on a clean tree cannot be mistaken for a proved case.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# Guards with no case yet, and why. Grouped by the thing that makes a case hard, because the
+# reason has to be specific enough that the next lane can tell whether it still applies.
+REASONS = {
+    "network": "it reads a remote or a served page, so the failure depends on the network rather "
+               "than on a file this harness can plant",
+    "history": "proving it fails means rewriting git history in the copy (an author, a commit "
+               "identity), which this harness does not do yet",
+    "generator": "its subject is a generated artefact and the case lives in check_meta.py, which "
+                 "mutates that artefact and requires this check to reject it",
+    "fixture": "it needs a fabricated input this harness does not build yet - a planted console, "
+               "a crafted pcap, a rewritten engine - and the case is owed rather than done",
+    "self": "it is this harness, and a case for it would be a case for the harness proving the "
+            "harness can fail",
+}
+DECLARED = {
+    "scripts/check_page.py": "generator",
+    "scripts/check_page_stamp.py": "generator",
+    "scripts/check_docs_numbers.py": "generator",
+    "scripts/check_worktree_matches_index.py": "fixture",
+    "scripts/check_live.py": "network",
+    "scripts/check_readme_render.py": "network",
+    "scripts/check_commit_identity.py": "history",
+    "scripts/check_staged.py": "history",
+    "scripts/check_remote_ahead.py": "history",
+    "scripts/check_meta.py": "self",
+    "scripts/check_guards_fail.py": "self",
+    "scripts/check_console.py": "fixture",
+    "scripts/check_palette.py": "fixture",
+    "scripts/check_no_agent_attribution.py": "fixture",
+    "scripts/check_contrast.py": "fixture",
+    "scripts/check_layout_display.py": "fixture",
+    "scripts/check_line_cache.py": "fixture",
+    "scripts/check_literal_gate.py": "fixture",
+    "scripts/check_package_claims.py": "fixture",
+    "scripts/check_row_contents.py": "fixture",
+    "scripts/check_self_scan.py": "fixture",
+    "scripts/check_exit_codes.py": "fixture",
+    "scripts/check_mechanisms.py": "fixture",
+    "scripts/check_page_claims.py": "fixture",
+    "scripts/check_cited_sources.py": "fixture",
+    "scripts/check_labels_match_findings.py": "fixture",
+    "scripts/check_perf_result.py": "fixture",
+    "scripts/check_svg_claims.py": "fixture",
+    "scripts/check_test_runner.py": "fixture",
+    "scripts/check_ci_parity.py": "fixture",
+    "scripts/render_comparison_table.py": "generator",
+    "scripts/render_figures.py": "generator",
+    "scripts/render_findings_table.py": "generator",
+    "scripts/render_header_svg.py": "generator",
+    "scripts/render_readme_figures.py": "generator",
+    "scripts/render_rule_table.py": "generator",
+    "scripts/build_stamp.py": "generator",
+}
+
+
+def replace(root: str, rel: str, old: str, new: str) -> bool:
+    path = os.path.join(root, rel)
+    with open(path, encoding="utf-8") as handle:
+        text = handle.read()
+    if old not in text:
+        raise SystemExit("the case for %s cannot be planted: %r is not in it" % (rel, old))
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(text.replace(old, new, 1))
+    return True
+
+
+def truncate(root: str, rel: str, keep: int = 10) -> bool:
+    path = os.path.join(root, rel)
+    with open(path, encoding="utf-8") as handle:
+        text = handle.read()
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(text[:keep])
+    return True
+
+
+def append(root: str, rel: str, extra: str) -> bool:
+    path = os.path.join(root, rel)
+    with open(path, "a", encoding="utf-8") as handle:
+        handle.write(extra)
+    return True
+
+
+def git(root: str, *args: str) -> None:
+    subprocess.run(["git", "-C", root, "-c", "user.name=case", "-c", "user.email=case@e.invalid"]
+                   + list(args), check=True, capture_output=True, text=True)
+
+
+def plant_build_file(root: str) -> bool:
+    os.makedirs(os.path.join(root, "build", "lib"), exist_ok=True)
+    with open(os.path.join(root, "build", "lib", "probe.py"), "w", encoding="utf-8") as handle:
+        handle.write("# build output that somebody committed\n")
+    git(root, "add", "-f", "build/lib/probe.py")
+    return True
+
+
+def commit_around_a_staged_file(root: str) -> bool:
+    # Stage a README edit, then commit something else: the index keeps a change HEAD does not.
+    append(root, "README.md", "\n<!-- case -->\n")
+    git(root, "add", "README.md")
+    append(root, "CHANGELOG.md", "\n<!-- case -->\n")
+    git(root, "add", "CHANGELOG.md")
+    git(root, "commit", "-q", "-o", "CHANGELOG.md", "-m", "case: changelog only")
+    return True
+
+
+
+def bump_number(root: str, rel: str, pattern: str) -> bool:
+    """Change the first number a pattern captures, by one. Derived, so the case cannot go stale."""
+    import re
+    path = os.path.join(root, rel)
+    with open(path, encoding="utf-8") as handle:
+        text = handle.read()
+    matches = list(re.finditer(pattern, text))
+    if not matches:
+        raise SystemExit("the case for %s cannot be planted: %r matches nothing in it" % (rel, pattern))
+    # Every occurrence: the guard may read the last one, and a case that changes only the first is
+    # a case that passes for the wrong reason - which is what this harness exists to catch.
+    changed = text
+    for match in reversed(matches):
+        value = match.group(1)
+        changed = (changed[:match.start(1)] + str(int(value.replace(",", "")) + 1)
+                   + changed[match.end(1):])
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(changed)
+    return True
+
+
+def digest(root: str) -> str:
+    """A hash of every file in the tree: the proof that a mutation changed something, anywhere."""
+    running = hashlib.sha256()
+    for folder, dirs, names in os.walk(root):
+        dirs[:] = sorted(d for d in dirs if d not in (".git", "__pycache__"))
+        for name in sorted(names):
+            path = os.path.join(folder, name)
+            running.update(os.path.relpath(path, root).encode())
+            try:
+                with open(path, "rb") as handle:
+                    running.update(hashlib.sha256(handle.read()).digest())
+            except OSError:
+                running.update(b"unreadable")
+    return running.hexdigest()
+
+
+def break_page_number(root: str) -> bool:
+    """Break the page the way check_meta does, so this case plants a fault that is known to bite."""
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    import check_meta  # noqa: E402  - its mutations are the ones already proved against check_page
+
+    path = os.path.join(root, "docs", "index.html")
+    with open(path, encoding="utf-8") as handle:
+        text = handle.read()
+    for broken, _what in check_meta.mutations(text):
+        if broken != text:
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(broken)
+            return True
+    raise SystemExit("check_meta produced no mutation of the page")
+
+
+def restamp_wrong(root: str) -> bool:
+    """Change the build stamp the page carries, so the page names a build it is not."""
+    import re
+    path = os.path.join(root, "docs", "index.html")
+    with open(path, encoding="utf-8") as handle:
+        text = handle.read()
+    match = re.search(r'<meta name="build" content="([^"]*)"', text)
+    if not match:
+        raise SystemExit("no build stamp in the page to change")
+    changed = text[:match.start(1)] + "0" * len(match.group(1)) + text[match.end(1):]
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(changed)
+    # The guard reads the committed page, so the fault has to be committed to exist for it.
+    git(root, "commit", "-qam", "case: page names a build it is not")
+    return True
+
+
+# guard, mutation, and what the mutation is. Each mutation must change bytes on disk, which is
+# checked rather than assumed: a mutation that writes the same bytes proves nothing.
+CASES = [
+
+
+    ("scripts/check_rule_counts.py",
+     lambda r: bump_number(r, "README.md", r"(\d+) content rules"),
+     "the README rule count changed"),
+    ("scripts/check_test_count.py",
+     lambda r: bump_number(r, "README.md", r"tests-(\d+)%20passing"),
+     "the README test count changed"),
+    ("scripts/check_docs_guard_counts.py",
+     lambda r: bump_number(r, "README.md", r"(\d+) of the \d+ guards"),
+     "a guard count in the README that the runner does not produce"),
+    ("scripts/check_page_complete.py", lambda r: truncate(r, "docs/index.html"),
+     "the page written as a 10-byte prefix"),
+    ("scripts/check_canary.py", lambda r: truncate(r, "canary/plain.py", 0),
+     "the canary that must always fire emptied"),
+    ("scripts/check_assets.py",
+     lambda r: append(r, "docs/index.html", '<img src="docs/does-not-exist.png" alt="">\n'),
+     "a page pointing at a local file that is not there"),
+
+    ("scripts/check_tracked_build_output.py", plant_build_file,
+     "a build artefact committed to the index"),
+    ("scripts/check_index_matches_head.py", commit_around_a_staged_file,
+     "a staged file left out of the commit"),
+    ("scripts/check_readme_row_numbers.py",
+     lambda r: (bump_number(r, "README.md", r"\| Files scanned \| ([\d,]+) \|"),
+                git(r, "commit", "-qam", "case"))[0],
+     "a README row whose number its file does not carry"),
+]
+
+
+def copy_repository(into: str) -> str:
+    target = os.path.join(into, "repo")
+    shutil.copytree(ROOT, target, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    return target
+
+
+def run_guard(root: str, guard: str) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, os.path.join(root, guard)], cwd=root,
+                          capture_output=True, text=True)
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--only", help="run one guard's case")
+    args = parser.parse_args(argv)
+
+    from check_all import guards  # noqa: E402  - the enumeration is the set being proved
+
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    from check_all import guards  # noqa: E402
+
+    proved, failures = [], []
+    cases = [case for case in CASES if not args.only or case[0] == args.only]
+    for guard, mutate, what in cases:
+        with tempfile.TemporaryDirectory() as tmp:
+            clean = copy_repository(tmp)
+            before = run_guard(clean, guard)
+            if before.returncode != 0:
+                failures.append("%s fails on an unmutated copy, so its case proves nothing: %s"
+                                % (guard, (before.stdout + before.stderr).strip().splitlines()[-1:]))
+                continue
+            target = os.path.join(tmp, "mutated")
+            shutil.copytree(clean, target)
+            was = digest(target)
+            mutate(target)
+            if digest(target) == was:
+                failures.append("%s: the mutation changed no byte in the copy, so this case is not "
+                                "planting what it says" % guard)
+                continue
+            after = run_guard(target, guard)
+            if after.returncode == 0:
+                failures.append("%s passed on a planted fault (%s): its failure branch has never "
+                                "run" % (guard, what))
+                continue
+        proved.append(guard)
+
+    defined = [os.path.relpath(path, ROOT).replace(os.sep, "/") for path, _ in guards()]
+    declared = {g for g in defined if g in DECLARED}
+    neither = sorted(set(defined) - set(proved) - declared)
+    stale = sorted(set(proved) & declared)
+    thin = sorted(g for g, key in DECLARED.items() if key not in REASONS)
+
+    for failure in failures:
+        print("FAIL %s" % failure, file=sys.stderr)
+    for guard in neither:
+        print("NO CASE %s: a guard with neither a proved failure case nor a declared reason, so "
+              "nothing here knows it can fail" % guard, file=sys.stderr)
+    for guard in stale:
+        print("STALE %s: declared as having no case and it has one now" % guard, file=sys.stderr)
+    for guard in thin:
+        print("THIN %s: declared with a reason key that does not exist" % guard, file=sys.stderr)
+
+    print("guards that can fail: %d proved by a planted fault, %d declared with a reason, "
+          "%d with neither, of %d guard(s)"
+          % (len(proved), len(declared), len(neither), len(defined)))
+    return 1 if (failures or neither or stale or thin) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

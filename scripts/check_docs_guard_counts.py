@@ -71,7 +71,9 @@ def expected() -> dict:
     total = len(guards)
     allowed = {"the number of guards the sweep runs": {total},
                "the sweep's floor": {check_all._guard_floor()}}
-    run_counts, floors = {total}, {check_all._guard_floor()}
+    # Not the total: a profile runs a subset, and "46 of the 46 guards run on a push" is the claim
+    # this set exists to reject - the total is already allowed as the right-hand number.
+    run_counts, floors = set(), {check_all._guard_floor()}
     for name in sorted(check_all.profiles()):
         selected, exclusions = check_all.resolve_profile(name, guards)
         run_counts.add(len(selected))
