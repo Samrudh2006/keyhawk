@@ -20,7 +20,7 @@ you can.
 Where a single command is capped at 120 seconds, the same gate is two commands, in this order:
 
 ```bash
-python3 scripts/check_all.py --guards   # 43 guards, the floor, and the declared skips
+python3 scripts/check_all.py --guards   # 44 guards, the floor, and the declared skips
 python3 scripts/check_all.py --suite    # the 193-test suite
 ```
 
@@ -45,7 +45,7 @@ The job now runs one command, `python3 scripts/check_all.py --profile ci`, and t
 - a guard the profile does not list runs in CI, because the profile is a filter on the enumeration
   rather than a list of its own;
 - an excluded guard is printed by name on every run, with its reason and its route, and counted in
-  the verdict line ("42 guards ran, 1 excluded by profile ci, floor 42");
+  the verdict line ("43 guards ran, 1 excluded by profile ci, floor 43");
 - an exclusion that names a guard this repository does not have fails the run, and so does one
   with no reason or no route. A typo in a path is a guard that stopped running quietly;
 - a route names one of nightly, post-deploy or a fetched dependency, and
@@ -55,7 +55,7 @@ The job now runs one command, `python3 scripts/check_all.py --profile ci`, and t
   nightly from `.github/workflows/live.yml` instead.
 
 `scripts/check_ci_parity.py` also fails the other way, when a workflow runs a check the runner does
-not enumerate, and it prints the two numbers side by side: CI invokes 42 of 43, local runs 43.
+not enumerate, and it prints the two numbers side by side: CI invokes 43 of 44, local runs 44.
 
 ## What a guard has to be
 

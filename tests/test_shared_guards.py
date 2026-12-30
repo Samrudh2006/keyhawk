@@ -17,6 +17,7 @@ STAGED = os.path.join(ROOT, "scripts", "check_staged.py")
 SVG = os.path.join(ROOT, "scripts", "check_svg_claims.py")
 BUILD_OUTPUT = os.path.join(ROOT, "scripts", "check_tracked_build_output.py")
 PAGE_COMPLETE = os.path.join(ROOT, "scripts", "check_page_complete.py")
+INDEX_VS_HEAD = os.path.join(ROOT, "scripts", "check_index_matches_head.py")
 
 
 def run(*args, cwd=None):
@@ -182,6 +183,40 @@ class TestCheckPageComplete(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("scripts/render_figures.py writes a tracked file without atomic_io.write_text",
                       result.stderr)
+
+
+class TestCheckIndexMatchesHead(unittest.TestCase):
+    """The third side of the triangle: a file staged and then left out of the commit."""
+
+    def repo(self):
+        tmp = tempfile.mkdtemp()
+        def git(*args):
+            subprocess.run(["git", "-C", tmp, "-c", "user.name=t", "-c", "user.email=t@e.invalid"]
+                           + list(args), check=True, capture_output=True, text=True)
+        git("init", "-q")
+        for name in ("a.txt", "b.txt"):
+            with open(os.path.join(tmp, name), "w", encoding="utf-8") as fh:
+                fh.write(name + "\n")
+        git("add", "a.txt", "b.txt")
+        git("commit", "-qm", "both")
+        return tmp, git
+
+    def test_a_staged_file_left_out_of_the_commit_is_caught(self):
+        tmp, git = self.repo()
+        for name in ("a.txt", "b.txt"):
+            with open(os.path.join(tmp, name), "w", encoding="utf-8") as fh:
+                fh.write(name + " changed\n")
+        git("add", "a.txt", "b.txt")
+        git("commit", "-q", "-o", "a.txt", "-m", "a only")
+        result = run(INDEX_VS_HEAD, "--repo", tmp, "--no-canary")
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("b.txt", result.stderr)
+
+    def test_a_commit_that_carried_the_index_passes_and_counts(self):
+        tmp, _git = self.repo()
+        result = run(INDEX_VS_HEAD, "--repo", tmp, "--no-canary")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("2 path(s) compared", result.stdout)
 
 
 if __name__ == "__main__":

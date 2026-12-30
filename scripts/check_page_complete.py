@@ -22,6 +22,12 @@ Two halves, because either alone is a half-measure:
     python3 scripts/check_page_complete.py
     python3 scripts/check_page_complete.py --root /tmp/copy   # the self-test's planted tree
 
+A `finally` is not a kill. Two guards here break a real tracked file to prove another guard fails -
+check_meta.py and check_all.py --self-test - and both restore it in a `finally`, which is safe
+against an exception and not against the process dying between the truncate and the fill. What
+makes them safe now is that the restore is an atomic write: the worst a kill can leave is the old
+file or the broken copy, never a prefix of either.
+
 What this does not cover, said rather than assumed: a file truncated in the middle that still ends
 with `</html>` passes - the floor is a floor, not a shape - and a write performed inside a library
 rather than through open() or atomic_io is invisible to the scan. The counts are printed on every
