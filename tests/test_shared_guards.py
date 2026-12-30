@@ -166,6 +166,15 @@ class TestCheckPageComplete(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("docs/index.html does not end with </html>", result.stderr)
 
+    def test_a_writer_added_to_the_tree_is_caught_without_being_listed(self):
+        # The scan is derived, so a file nobody added to WRITERS still has to use atomic_io.
+        tmp = self.tree("<html><body>" + "x" * 600 + "</html>\n", "atomic_io.write_text(p, t)\n")
+        with open(os.path.join(tmp, "scripts", "render_tomorrow.py"), "w", encoding="utf-8") as fh:
+            fh.write('with open("docs/index.html", "w", encoding="utf-8") as fh:\n    fh.write("x")\n')
+        result = run(PAGE_COMPLETE, "--root", tmp)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("scripts/render_tomorrow.py has 1 write-mode open(s)", result.stderr)
+
     def test_a_writer_that_does_not_use_atomic_io_is_caught(self):
         tmp = self.tree("<html><body>" + "x" * 600 + "</html>\n",
                         'open(p, "w", encoding="utf-8").write(t)\n')

@@ -26,6 +26,10 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import atomic_io  # noqa: E402  - a self-test that breaks a tracked page must not leave it broken
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG = os.path.join(ROOT, "scripts", "check_all.json")
 GUARD_DIRS = [d for d in ("scripts", "bench") if os.path.isdir(os.path.join(ROOT, d))]
@@ -327,6 +331,7 @@ def self_test() -> int:
         caught = 0
         for figure in figures:
             broken_path = os.path.join(tempfile.mkdtemp(), "index.html")
+            # A temporary directory, so a plain write is right here: nothing but this run reads it.
             with open(broken_path, "w", encoding="utf-8") as fh:
                 fh.write(_break(original, figure))
             rejected = any(_run(p, "--page", broken_path).returncode != 0 for p in page_guards)
@@ -340,15 +345,15 @@ def self_test() -> int:
 
     # No --page route: break the real page once, run every guard, restore it.
     caught = 0
+    # The page this breaks is a tracked one, and a kill between the truncate and the fill leaves
+    # the repository with a broken page that the next run reads as truth. Atomic, both ways.
     try:
         for figure in figures:
-            with open(page, "w", encoding="utf-8") as fh:
-                fh.write(_break(original, figure))
+            atomic_io.write_text(page, _break(original, figure))
             if any(_run(p, *extra).returncode != 0 for p, extra in guards()):
                 caught += 1
     finally:
-        with open(page, "w", encoding="utf-8") as fh:
-            fh.write(original)
+        atomic_io.write_text(page, original)
     if caught:
         floor = _floor()
         print("%s %d of %d broken numbers rejected (page restored, floor %d)"
@@ -369,15 +374,13 @@ def self_test() -> int:
         # fail; if it does not, the file is not what the guard reads.
         broken = re.sub(r"\d", "9", data)
         try:
-            with open(path, "w", encoding="utf-8") as fh:
-                fh.write(broken)
+            atomic_io.write_text(path, broken)
             if any(_run(p, *extra).returncode != 0 for p, extra in guards()):
                 print("ok   a guard rejected a scrambled figure file %s (restored)"
                       % os.path.relpath(path, ROOT))
                 return 0
         finally:
-            with open(path, "w", encoding="utf-8") as fh:
-                fh.write(data)
+            atomic_io.write_text(path, data)
     print("FAIL nothing failed when a number was broken: no guard can fail here",
           file=sys.stderr)
     return 1

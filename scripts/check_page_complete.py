@@ -14,14 +14,18 @@ Two halves, because either alone is a half-measure:
     its floor. A truncated JSON is a page that renders with no data.
   - the writers: every script that writes one of those files goes through scripts/atomic_io.py,
     which writes a temporary file beside the target and moves it on with os.replace, so a kill
-    leaves the previous file rather than a prefix.
+    leaves the previous file rather than a prefix. The set of writers is scanned out of the tree
+    rather than typed: every write-mode open in scripts/ and bench/ has to use atomic_io or be
+    declared here with the reason it cannot leave a partial file, and every file that does use
+    atomic_io has to be in the checked list. A writer added tomorrow is caught by the scan.
 
     python3 scripts/check_page_complete.py
     python3 scripts/check_page_complete.py --root /tmp/copy   # the self-test's planted tree
 
 What this does not cover, said rather than assumed: a file truncated in the middle that still ends
-with `</html>` passes - the floor is a floor, not a shape - and the writer list is written out by
-hand, so a new writer nobody adds is not checked. The list is printed on every run for that reason.
+with `</html>` passes - the floor is a floor, not a shape - and a write performed inside a library
+rather than through open() or atomic_io is invisible to the scan. The counts are printed on every
+run so a reader can see how much was actually looked at.
 """
 
 from __future__ import annotations
@@ -30,6 +34,7 @@ import argparse
 import glob
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -62,6 +67,29 @@ WRITERS = [
     "bench/run_secret_corpus.py",
 ]
 
+# A write-mode open, or a path write: the shapes that truncate a file before filling it.
+WRITE_OPEN = re.compile(r"""open\([^)\n]*,\s*["'](?:w|a|x|w\+|wb|ab)["']""")
+ATOMIC = "atomic_io.write_text"
+
+# A write-mode open that is not a tracked artefact, named with the reason it is safe. Anything
+# that writes and is neither here nor using atomic_io fails, so a writer added tomorrow is caught
+# by the scan below rather than by somebody remembering to add it to WRITERS.
+# Two files name these patterns without being writers: atomic_io.py is the atomic writer itself,
+# and this scanner carries the pattern in its own source. Both are skipped by the scan and said so
+# here rather than silently, so the reason is on the record.
+NOT_A_WRITER = {
+    "scripts/atomic_io.py": "the atomic writer itself: its write-mode open is the temporary file "
+                            "beside the target, which is the mechanism",
+    "scripts/check_page_complete.py": "this scanner: the pattern it searches for appears in its own "
+                                      "source",
+}
+
+DECLARED = {
+    "scripts/check_all.py": "its remaining write-mode open writes a broken copy into a temporary "
+                            "directory that no other run reads; the tracked page and result files "
+                            "it breaks for the self-test are written through atomic_io",
+}
+
 # The result files the page and the README read their figures from, plus the build stamp.
 JSON_FILES = [
     "docs/build.json",
@@ -79,6 +107,28 @@ def files(root: str) -> list:
         if os.path.exists(path):
             found.append(path)
     return found
+
+
+def writer_sites(root: str) -> tuple:
+    """(files with a write-mode open, files that call atomic_io), derived from the tree.
+
+    Derived rather than listed: the list of writers is what a lane forgets to update, and a guard
+    that trusts the list it was given is a guard that knows nothing about the file added today.
+    """
+    plain, atomic = {}, {}
+    for folder in ("scripts", "bench"):
+        for path in sorted(glob.glob(os.path.join(root, folder, "*.py"))):
+            rel = os.path.relpath(path, root).replace(os.sep, "/")
+            if rel in NOT_A_WRITER:
+                continue
+            with open(path, encoding="utf-8", errors="replace") as handle:
+                source = handle.read()
+            hits = len(WRITE_OPEN.findall(source))
+            if hits:
+                plain[rel] = hits
+            if ATOMIC in source:
+                atomic[rel] = source.count(ATOMIC)
+    return plain, atomic
 
 
 def problems(root: str = ROOT) -> list:
@@ -112,6 +162,26 @@ def problems(root: str = ROOT) -> list:
             with open(path, "rb") as handle:
                 if not handle.read().endswith(b"\n"):
                     found.append("%s does not end with a newline: the tail of it is missing" % rel)
+    plain, atomic = writer_sites(root)
+    for rel, hits in sorted(plain.items()):
+        reason = str(DECLARED.get(rel) or "").strip()
+        if ATOMIC in open(os.path.join(root, rel), encoding="utf-8", errors="replace").read():
+            continue          # it writes atomically; whether it is a tracked page is the next rule
+        if not reason:
+            found.append("%s has %d write-mode open(s) and does not use atomic_io, so a kill "
+                         "mid-write leaves a prefix of whatever it was writing. Route it through "
+                         "atomic_io, or declare it with the reason it cannot leave a partial file"
+                         % (rel, hits))
+    for rel in sorted(atomic):
+        if rel not in WRITERS and rel not in DECLARED:
+            found.append("%s writes through atomic_io and is not in the writer list, so the pages "
+                         "it writes are checked by nothing here; add it to WRITERS" % rel)
+    for rel, reason in sorted(DECLARED.items()):
+        if len(str(reason).strip()) < 20:
+            found.append("%s is declared without a reason a reader could weigh" % rel)
+        if rel not in plain and rel not in atomic:
+            found.append("%s is declared and no longer writes anything, so the declaration is "
+                         "stale" % rel)
     for name in WRITERS:
         path = os.path.join(root, name)
         if not os.path.exists(path):
@@ -138,8 +208,12 @@ def main(argv=None) -> int:
         print("FAIL %d problem(s) across %d file(s) and %d writer(s)"
               % (len(found), len(files(root)), len(WRITERS)), file=sys.stderr)
         return 1
-    print("pages complete: %d file(s) whole, %d writer(s) go through atomic_io"
-          % (len(files(root)), len(WRITERS)))
+    plain, atomic = writer_sites(root)
+    print("pages complete: %d file(s) whole, %d writer(s) go through atomic_io, %d write-mode "
+          "open(s) in %d declared file(s), scanned from %d file(s)"
+          % (len(files(root)), len(WRITERS), sum(plain.values()), len(DECLARED),
+             len(glob.glob(os.path.join(root, "scripts", "*.py")))
+             + len(glob.glob(os.path.join(root, "bench", "*.py")))))
     return 0
 
 
