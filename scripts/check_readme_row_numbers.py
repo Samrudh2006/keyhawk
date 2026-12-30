@@ -145,9 +145,14 @@ def walk(doc, pointer: str):
 
 
 def pin_of(repo: str, other: str) -> str | None:
+    """The commit this repository pins another at, read from the tree being pushed.
+
+    HEAD, not origin/main: the pin file is part of the commit under review, and reading the
+    base branch here would answer with the pin from before the change that moved it.
+    """
     for path in ("figures.json", "results/figures.json"):
         try:
-            doc = json.loads(git(repo, "show", "origin/main:%s" % path))
+            doc = json.loads(git(repo, "show", "HEAD:%s" % path))
         except (SystemExit, ValueError):
             continue
         spec = (doc.get("tools") or {}).get(other) or {}
@@ -162,7 +167,7 @@ def source_numbers(repo: str, name: str, path: str, pointer: str, cache: dict) -
     if key in cache:
         return cache[key]
     target = repo
-    ref = "origin/main"
+    ref = "HEAD"
     # A lane that writes "phishscope/weights.json" inside phishscope means weights.json: the
     # path repeats the repository it is already in. Strip it rather than resolve a doubled path.
     own = os.path.basename(repo.rstrip("/"))
@@ -178,6 +183,9 @@ def source_numbers(repo: str, name: str, path: str, pointer: str, cache: dict) -
         if not os.path.isdir(target):
             cache[key] = None
             return None
+        # A sibling clone is read at the commit this repository pins it at, or at that
+        # clone's own default branch when no pin names one. This is the only place a
+        # non-HEAD ref is right: the tree being pushed is this repository, not that one.
         ref = pin_of(repo, name) or "origin/main"
     raw = None
     for candidate in candidates:
@@ -226,7 +234,7 @@ def rows_of(text: str):
         yield ("row", header, cells)
 
 
-def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
+def check(repo: str, ref: str = "HEAD") -> tuple[list[str], int, int, int]:
     text = git(repo, "show", "%s:README.md" % ref)
     problems: list[str] = []
     cache: dict = {}
