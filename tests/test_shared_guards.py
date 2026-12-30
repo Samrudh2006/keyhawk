@@ -15,6 +15,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STAGED = os.path.join(ROOT, "scripts", "check_staged.py")
 SVG = os.path.join(ROOT, "scripts", "check_svg_claims.py")
+BUILD_OUTPUT = os.path.join(ROOT, "scripts", "check_tracked_build_output.py")
 
 
 def run(*args, cwd=None):
@@ -104,6 +105,40 @@ class TestCheckSvgClaims(unittest.TestCase):
         failing = run(SVG, "--repo", tmp)
         self.assertNotEqual(failing.returncode, 0, failing.stdout + failing.stderr)
         self.assertIn("STALE", failing.stdout + failing.stderr)
+
+
+class TestCheckTrackedBuildOutput(unittest.TestCase):
+    """The guard reads a path list, so the trap is planted in a list and not in this repository."""
+
+    def path_list(self, lines):
+        handle = tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False)
+        handle.write("\n".join(lines) + "\n")
+        handle.close()
+        self.addCleanup(os.remove, handle.name)
+        return handle.name
+
+    def test_a_tracked_build_copy_is_caught(self):
+        result = run(BUILD_OUTPUT, "--paths",
+                     self.path_list(["keyhawk/cli.py", "build/lib/keyhawk/cli.py"]))
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("TRACKED OUTPUT build/lib/keyhawk/cli.py", result.stderr)
+
+    def test_an_install_artefact_is_caught(self):
+        result = run(BUILD_OUTPUT, "--paths", self.path_list(["keyhawk.egg-info/PKG-INFO"]))
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("TRACKED OUTPUT", result.stderr)
+
+    def test_a_clean_list_passes_and_says_what_it_read(self):
+        result = run(BUILD_OUTPUT, "--paths",
+                     self.path_list(["keyhawk/cli.py", "docs/index.html"]))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("2 tracked file(s) examined", result.stdout)
+
+    def test_an_empty_list_fails_rather_than_passing(self):
+        # A guard that read nothing and passed is the failure this whole file is about.
+        result = run(BUILD_OUTPUT, "--paths", self.path_list([]))
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("EXAMINED NOTHING", result.stderr)
 
 
 if __name__ == "__main__":

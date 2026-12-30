@@ -6,6 +6,7 @@ that knows a --check mode is run in it, and the test suite is run. A guard added
 tomorrow is picked up without touching this file.
 
     python3 scripts/check_all.py            # run everything, exit non-zero on drift
+    python3 scripts/check_all.py --profile ci   # everything a push can run, exclusions named
     python3 scripts/check_all.py --self-test  # prove each guard fails on a broken number
 
 The self-test matters more than the run: a guard that cannot fail is a script
@@ -28,6 +29,14 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG = os.path.join(ROOT, "scripts", "check_all.json")
 GUARD_DIRS = [d for d in ("scripts", "bench") if os.path.isdir(os.path.join(ROOT, d))]
+
+# The ways a guard that cannot run in a build still runs. An exclusion names one of these and the
+# place it runs, so a reader can go and look at the thing that would catch the fault.
+ROUTE_KINDS = ("nightly", "post-deploy", "fetched-dependency")
+
+
+class ProfileError(Exception):
+    """A profile that cannot be read: it would hide a guard rather than exclude it openly."""
 
 
 def _python_files(pattern: str) -> list:
@@ -105,6 +114,69 @@ def _guard_floor() -> int:
         return 1
 
 
+def profiles() -> dict:
+    """Named subsets of the sweep, each with the guards it cannot run and why."""
+    try:
+        with open(CONFIG, encoding="utf-8") as fh:
+            return {str(k): (v or {}) for k, v in (json.load(fh).get("profiles") or {}).items()}
+    except (OSError, ValueError):
+        return {}
+
+
+def resolve_profile(name: str, available: list) -> tuple:
+    """(the guards to run, the exclusions) for a named profile, with every exclusion checked.
+
+    An exclusion is only honest when it names a guard that exists, says why that guard cannot run
+    in this profile's environment, and names the route it runs by instead. Each of the three is
+    checked here, and a profile that fails any of them is a red build: an exclusion naming a
+    guard that is not there, or carrying no reason, is a guard that stopped running without
+    anyone being told.
+    """
+    known = profiles()
+    if name not in known:
+        raise ProfileError("no profile named %r; this repository declares %s"
+                           % (name, ", ".join(sorted(known)) or "none"))
+    spec = known[name] or {}
+    paths = {os.path.relpath(path, ROOT).replace(os.sep, "/"): (path, extra)
+             for path, extra in available}
+    exclusions = {}
+    for raw, entry in sorted((spec.get("exclude") or {}).items()):
+        key = str(raw).replace(os.sep, "/").lstrip("./")
+        if key not in paths:
+            raise ProfileError(
+                "profile %r excludes %s, which is not a guard this repository has: an exclusion "
+                "naming nothing is a guard that stopped running quietly" % (name, key))
+        entry = entry if isinstance(entry, dict) else {}
+        reason = str(entry.get("reason") or "").strip()
+        route = str(entry.get("route") or "").strip()
+        if len(reason) < 20:
+            raise ProfileError("profile %r excludes %s with no reason a reader could weigh (%r)"
+                               % (name, key, reason))
+        kind = route.split()[0].lower() if route else ""
+        if kind not in ROUTE_KINDS:
+            raise ProfileError(
+                "profile %r excludes %s with route %r, which names none of %s"
+                % (name, key, route, ", ".join(ROUTE_KINDS)))
+        exclusions[key] = {"reason": reason, "route": route}
+    return [pair for rel, pair in sorted(paths.items()) if rel not in exclusions], exclusions
+
+
+def _profile_floor(name: str, exclusions: dict) -> int:
+    """The number of guards a profile must still run.
+
+    Defaults to the repository floor minus the exclusions it declares, so excluding a guard
+    lowers the count by exactly the one guard that was named, and deleting a second one still
+    fails. A profile may state its own floor instead.
+    """
+    try:
+        stated = (profiles().get(name) or {}).get("floor")
+        if stated is not None:
+            return int(stated)
+    except (OSError, ValueError):
+        pass
+    return max(1, _guard_floor() - len(exclusions))
+
+
 def _tree_state() -> str:
     try:
         return subprocess.run(["git", "status", "--porcelain"], cwd=ROOT,
@@ -128,10 +200,14 @@ def run_suite(verbose: bool = True) -> int:
     return 0
 
 
-def run_all(verbose: bool = True, suite: bool = True) -> int:
+def run_all(verbose: bool = True, suite: bool = True, profile: str = "") -> int:
     failures = 0
     before = _tree_state()
-    for path, extra in guards():
+    selected = guards()
+    exclusions: dict = {}
+    if profile:
+        selected, exclusions = resolve_profile(profile, selected)
+    for path, extra in selected:
         result = _run(path, *extra)
         name = os.path.relpath(path, ROOT)
         if result.returncode != 0 and "the following arguments are required" in result.stderr:
@@ -160,22 +236,27 @@ def run_all(verbose: bool = True, suite: bool = True) -> int:
         failures += run_suite(verbose)
     for name, reason in sorted(_not_run().items()):
         print("skip %s  %s" % (name, reason))
+    for name, entry in sorted(exclusions.items()):
+        print("skip %s  excluded by profile %s: %s  (route: %s)"
+              % (name, profile, entry["reason"], entry["route"]))
     after = _tree_state()
     if after != before:
         changed = sorted({line[3:] for line in after.splitlines()} -
                          {line[3:] for line in before.splitlines()})
         print("\nnote: running the guards rewrote %d file(s): %s"
               % (len(changed), ", ".join(changed[:5])), file=sys.stderr)
-    floor = _guard_floor()
-    ran = len(guards())
+    floor = _profile_floor(profile, exclusions) if profile else _guard_floor()
+    ran = len(selected)
+    tail = "%d guards ran, %d excluded by profile %s, floor %d" % (
+        ran, len(exclusions), profile, floor) if profile else "%d guards ran, floor %d" % (ran, floor)
     if ran < floor:
         failures += 1
         print("\nFAIL only %d guards ran and the floor is %d, so a guard was removed from the "
               "repository rather than from a list" % (ran, floor), file=sys.stderr)
     if failures:
-        print("\n%d guard(s) failed" % failures, file=sys.stderr)
+        print("\n%d guard(s) failed  %s" % (failures, tail), file=sys.stderr)
         return 1
-    print("\nall guards pass  %d guards ran, floor %d" % (ran, floor))
+    print("\nall guards pass  %s" % tail)
     return 0
 
 
@@ -293,23 +374,37 @@ def main(argv=None) -> int:
     parser.add_argument("--suite", action="store_true",
                         help="run the test suite only, and say that the guards are the other half")
     parser.add_argument("--list", action="store_true", help="print every guard the sweep runs")
+    parser.add_argument("--profile", metavar="NAME",
+                        help="run the named profile from check_all.json: the guards it keeps, "
+                             "with each exclusion printed by name and its route")
     args = parser.parse_args(argv)
     if args.self_test:
         return self_test()
     if args.list:
-        for path, extra in guards():
+        selected, exclusions = guards(), {}
+        if args.profile:
+            try:
+                selected, exclusions = resolve_profile(args.profile, selected)
+            except ProfileError as error:
+                print("FAIL %s" % error, file=sys.stderr)
+                return 1
+        for path, extra in selected:
             print(os.path.relpath(path, ROOT) + (" " + " ".join(extra) if extra else ""))
-        print("%d guard(s), floor %d, and the test suite" % (len(guards()), _guard_floor()))
+        for name, entry in sorted(exclusions.items()):
+            print("excluded %s  %s  (route: %s)" % (name, entry["reason"], entry["route"]))
+        print("%d guard(s) run under %s, %d excluded, floor %d, and the test suite"
+              % (len(selected), args.profile or "the full sweep", len(exclusions),
+                 _profile_floor(args.profile, exclusions) if args.profile else _guard_floor()))
         return 0
     if args.suite:
         code = run_suite(not args.quiet)
         print("half 2 of 2: the guards are the other half, python3 scripts/check_all.py --guards")
         return code
     if args.guards:
-        code = run_all(verbose=not args.quiet, suite=False)
+        code = run_all(verbose=not args.quiet, suite=False, profile=args.profile or "")
         print("half 1 of 2: the test suite is the other half, python3 scripts/check_all.py --suite")
         return code
-    return run_all(verbose=not args.quiet)
+    return run_all(verbose=not args.quiet, profile=args.profile or "")
 
 
 if __name__ == "__main__":

@@ -20,7 +20,7 @@ you can.
 Where a single command is capped at 120 seconds, the same gate is two commands, in this order:
 
 ```bash
-python3 scripts/check_all.py --guards   # 39 guards, the floor, and the declared skips
+python3 scripts/check_all.py --guards   # 40 guards, the floor, and the declared skips
 python3 scripts/check_all.py --suite    # the 193-test suite
 ```
 
@@ -31,6 +31,31 @@ suite checks the code, and a green half tells you about half.
 `python3 scripts/check_all.py --list` prints every guard the sweep would run, with its arguments,
 so the list here cannot go stale: this file names the command that enumerates them rather than
 copying the list.
+
+## What a push runs, and the one guard a push cannot
+
+Until 2026-12-30 the guards job in `ci.yml` named seven checks by hand and never ran this file,
+so thirty-two of the thirty-nine guards the runner defined existed only on a machine where
+somebody typed the runner. The green tick on a pull request covered a fifth of the suite, and
+nothing in the output said which fifth.
+
+The job now runs one command, `python3 scripts/check_all.py --profile ci`, and the profile lives in
+`scripts/check_all.json` beside the floor:
+
+- a guard the profile does not list runs in CI, because the profile is a filter on the enumeration
+  rather than a list of its own;
+- an excluded guard is printed by name on every run, with its reason and its route, and counted in
+  the verdict line ("39 guards ran, 1 excluded by profile ci, floor 39");
+- an exclusion that names a guard this repository does not have fails the run, and so does one
+  with no reason or no route. A typo in a path is a guard that stopped running quietly;
+- a route names one of nightly, post-deploy or a fetched dependency, and
+  `scripts/check_ci_parity.py` checks that the workflow it names exists and really runs that
+  guard. The one exclusion today is `scripts/check_live.py`, which compares the page GitHub Pages
+  is serving with the copy in the checkout: on a push the deploy has not happened yet, so it runs
+  nightly from `.github/workflows/live.yml` instead.
+
+`scripts/check_ci_parity.py` also fails the other way, when a workflow runs a check the runner does
+not enumerate, and it prints the two numbers side by side: CI invokes 39 of 40, local runs 40.
 
 ## What a guard has to be
 

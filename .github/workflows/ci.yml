@@ -70,3 +70,10 @@ jobs:
         run: python3 scripts/check_test_count.py
       - name: the README rule counts match the code
         run: python3 scripts/check_rule_counts.py
+      - name: every guard, through the runner, minus the ones a push cannot run
+        # One step, one runner: the list above is a subset and a subset is what this job was
+        # for four months. The runner enumerates the guards by glob, so a guard added tomorrow
+        # runs here tomorrow, and the ci profile in scripts/check_all.json prints each guard it
+        # excludes by name with the reason and the route that runs it instead. The suite runs
+        # in this step too, so a push that changes a figure and a test together fails here.
+        run: python3 scripts/check_all.py --profile ci

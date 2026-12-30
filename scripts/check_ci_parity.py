@@ -1,32 +1,31 @@
 #!/usr/bin/env python3
-"""Fail when CI runs a check that nothing local runs.
+"""Fail when CI does not run the guards this repository defines.
 
-The bug this exists for: scripts/check_all.py enumerated guards by filename -
-every check_*.py, every render_*.py that answers --check - while the workflows
-also ran build_console.py --check, build_docs.py --check, build_coverage.py
---check, build_readme_assets.py --check, build_reports.py --check and
-sync_figures.py --check. Six checks CI ran were never enumerated locally, so a
-local run printed "all guards pass" and meant twenty-one of twenty-seven. That is
-worse than a skip: a skip appears in the output, a check that was never enumerated
-does not.
+Two failures, one on each side of the same gap.
 
-What counts as coverage, and why each rule is here:
+The first is the one that was found on 2026-12-30 and is why this file was rewritten. The push
+workflow named seven checks by hand - check_commit_identity, check_cited_sources, check_assets,
+check_page, check_test_count, check_rule_counts, and check_self_scan in the test matrix - and
+never ran scripts/check_all.py. Thirty-two of the thirty-nine guards this repository defines
+existed only on a machine where somebody typed the runner. Every "guards pass" it reported was a
+local verdict, and the green tick on a pull request covered a fifth of it.
 
-* the runner itself runs it - a check_*.py, or a builder the runner names;
-* a check_*.py guard runs it with --check, because the runner runs the guards;
-* a test runs it with --check, because the runner runs the suite. Loghawk's lane
-  found six of ten reported gaps covered exactly this way, every one invisible to
-  a scan that only read filenames and globs;
-* a script naming its own --check flag in its own argparse is not evidence of
-  anything, so a file never counts as evidence for itself.
+The second direction is the original one: a workflow that runs a check nothing local runs, so a
+local "all guards pass" means less than it says.
 
-Anything left is either declared in scripts/check_all.json under
-ci_parity_exceptions with a reason, or it fails. A declaration that goes stale -
-because the check now runs locally - fails too. And a check that is only ever
-invoked with a different flag (`--check-local` is not `--check`) is reported as
-UNPROVEN rather than decided either way: the guard asks the lane which it is and
-what would settle it, because guessing on the lane's behalf is how a waiver
-becomes permanent.
+What counts as coverage now:
+
+* `scripts/check_all.py --profile ci` in a push-triggered workflow covers every guard that
+  profile runs. The profile is read from scripts/check_all.json rather than assumed, so this
+  guard and the runner cannot disagree about what CI runs;
+* a guard a push workflow names by its own path covers that guard (check_self_scan.py in the
+  test matrix is run per OS, which the aggregate job cannot do);
+* a guard the profile excludes is not coverage. It is a guard a push cannot run, and it is only
+  accepted when scripts/check_all.json gives the reason and a route, and that route is a real
+  workflow that really runs it. A route naming a file that does not exist, or a file that does
+  not run the guard, fails here - otherwise a waiver becomes permanent the moment it is typed.
+
+A scheduled workflow is a route, not a gate: it does not make a push cover anything.
 
     python3 scripts/check_ci_parity.py            # fail on anything unaccounted
     python3 scripts/check_ci_parity.py --json     # the same, as data
@@ -47,8 +46,11 @@ import check_all  # noqa: E402  - the runner is the thing being compared
 
 ROOT = check_all.ROOT
 CONFIG = os.path.join(ROOT, "scripts", "check_all.json")
-EXECUTABLE = ("tests", "scripts")
+PROFILE = "ci"
+GATES = ("push", "pull_request", "pull_request_target")
 INVOCATION = re.compile(r"python3?\s+(scripts/([A-Za-z0-9_]+)\.py)([^\n\"']*)")
+ROUTE_FILE = re.compile(r"(\.github/workflows/[A-Za-z0-9_.-]+\.ya?ml)")
+EXECUTABLE = ("tests", "scripts")
 MENTION = re.compile(r"([A-Za-z0-9_]+)\.py\"?\s*,?\s*([^\n]*)")
 EXEC_HINT = re.compile(r"subprocess|sys\.executable|Popen|check_output|\"python|'python")
 # A file that breaks an artefact on purpose proves a check can fail; it does not
@@ -56,21 +58,58 @@ EXEC_HINT = re.compile(r"subprocess|sys\.executable|Popen|check_output|\"python|
 SUSPECT = re.compile(r"can_fail|self_test|mutation|break_")
 
 
-def ci_checks() -> dict:
-    """Every check the workflows run, mapped to the workflows that run it."""
-    found: dict = {}
+def workflows() -> dict:
+    """Every workflow's text, by repository-relative path."""
+    found = {}
     for path in sorted(glob.glob(os.path.join(ROOT, ".github", "workflows", "*.y*ml"))):
         with open(path, encoding="utf-8", errors="replace") as handle:
-            for line in handle:
-                for match in INVOCATION.finditer(line):
-                    name, rest = match.group(2), match.group(3)
-                    if "--check" in rest or name.startswith("check_"):
-                        found.setdefault(name, set()).add(os.path.basename(path))
-    return {name: sorted(where) for name, where in found.items()}
+            found[os.path.relpath(path, ROOT).replace(os.sep, "/")] = handle.read()
+    return found
+
+
+def triggers(text: str) -> set:
+    """The events a workflow listens for, read from its `on:` block.
+
+    Read rather than assumed: a scheduled workflow is the route an excluded guard runs by, and
+    counting it as a push gate would let the exclusion look like coverage.
+    """
+    lines = text.splitlines()
+    for number, line in enumerate(lines):
+        if not re.match(r"^on:\s*", line):
+            continue
+        inline = line.split(":", 1)[1].strip()
+        if inline.startswith("["):
+            return {t.strip().strip("'\"") for t in inline.strip("[]").split(",") if t.strip()}
+        found = set()
+        for following in lines[number + 1:]:
+            if not following.strip() or following.lstrip().startswith("#"):
+                continue
+            if not following.startswith((" ", "\t")):
+                break
+            match = re.match(r"^\s+([A-Za-z_]+):", following)
+            if match:
+                found.add(match.group(1))
+        return found
+    return set()
+
+
+def invocations(text: str) -> list:
+    """(script name, the rest of the line) for every scripts/*.py a workflow runs."""
+    found = []
+    for line in text.splitlines():
+        for match in INVOCATION.finditer(line):
+            found.append((match.group(2), match.group(3)))
+    return found
+
+
+def profile_run(profile: str = PROFILE) -> tuple:
+    """The guards the named profile runs, and the exclusions it declares, as check_all reads them."""
+    selected, exclusions = check_all.resolve_profile(profile, check_all.guards())
+    return {os.path.basename(path)[:-3] for path, _ in selected}, exclusions
 
 
 def local_checks() -> set:
-    """Guards the runner executes itself."""
+    """Guards the runner enumerates, whether or not a profile runs them."""
     return {os.path.basename(path)[:-3] for path, _ in check_all.guards()}
 
 
@@ -117,27 +156,66 @@ def exceptions() -> dict:
         return {}
 
 
-def classify(ci: dict, local: set, declared: dict, seen: dict) -> dict:
-    covered_by_guard, covered_by_test, unproven = [], [], []
-    for name in sorted(ci):
-        if name in local or name in declared:
-            continue
-        uses = [u for u in seen.get(name, []) if u["executes"] and not u["suspect"]]
-        plain = [u for u in uses if "--check" in u["flags"]]
-        if plain:
-            where = plain[0]["where"]
-            if where.startswith("scripts/"):
-                covered_by_guard.append(name)
+def route_problems(name: str, route: str, texts: dict) -> list:
+    """What is wrong with the route an exclusion names, if anything."""
+    if route.split()[0].lower() == "fetched-dependency":
+        return []      # installed by the job that needs it, not a workflow of this repository
+    named = ROUTE_FILE.findall(route)
+    if not named:
+        return ["%s is excluded with route %r, which names no workflow to look at" % (name, route)]
+    problems = []
+    for rel in named:
+        if rel not in texts:
+            problems.append("%s is excluded with route %r, and %s does not exist" % (name, route, rel))
+        elif not any(script == name for script, _ in invocations(texts[rel])):
+            problems.append("%s is excluded with route %r, and %s never runs it"
+                            % (name, route, rel))
+    return problems
+
+
+def classify(texts: dict) -> dict:
+    gates = {path: text for path, text in texts.items() if triggers(text) & set(GATES)}
+    local = local_checks()
+    try:
+        run_by_profile, exclusions = profile_run()
+    except check_all.ProfileError as error:
+        return {"error": str(error)}
+    excluded = {os.path.basename(path)[:-3] for path in exclusions}
+    named = set()
+    runner = ""
+    for path, text in gates.items():
+        for name, rest in invocations(text):
+            if name == "check_all":
+                if "--profile" in rest and PROFILE in rest:
+                    runner = runner or path
             else:
-                covered_by_test.append(name)
-        elif seen.get(name):
-            unproven.append(name)
-    unaccounted = sorted(name for name in ci
-                         if name not in local and name not in declared
-                         and name not in covered_by_guard and name not in covered_by_test
-                         and name not in unproven)
-    return {"covered_by_guard": covered_by_guard, "covered_by_test": covered_by_test,
-            "unproven": unproven, "unaccounted": unaccounted}
+                named.add(name)
+
+    route_issues = []
+    for path, entry in sorted(exclusions.items()):
+        route_issues += route_problems(os.path.basename(path)[:-3], entry["route"], texts)
+
+    declared = exceptions()
+    seen = mentions()
+    # The original direction: a check a workflow runs that the runner does not enumerate.
+    unaccounted = sorted(name for name in named - local - set(declared)
+                         if not any(u["executes"] and not u["suspect"]
+                                    and "--check" in u["flags"] for u in seen.get(name, [])))
+    return {
+        "guards_defined": len(local),
+        "ci_invokes": len((run_by_profile | named) & local),
+        "run_by_the_profile": len(run_by_profile),
+        "named_by_a_step": sorted(named & local - run_by_profile),
+        "excluded": {os.path.basename(p)[:-3]: e for p, e in sorted(exclusions.items())},
+        "runner_invoked_in": runner,
+        "uncovered": sorted(local - run_by_profile - named - excluded),
+        "exclusions_naming_nothing": sorted(excluded - local),
+        "route_problems": route_issues,
+        "unaccounted": unaccounted,
+        "stale_declarations": sorted(name for name in declared if name in local),
+        "declarations_without_a_reason": sorted(name for name, why in declared.items()
+                                                if len(str(why).strip()) < 20),
+    }
 
 
 def main(argv=None) -> int:
@@ -145,53 +223,54 @@ def main(argv=None) -> int:
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
-    ci = ci_checks()
-    local = local_checks()
-    declared = exceptions()
-    seen = mentions()
-    states = classify(ci, local, declared, seen)
-
-    stale = sorted(name for name in declared
-                   if name in local or name in states["covered_by_guard"]
-                   or name in states["covered_by_test"])
-    thin = sorted(name for name, why in declared.items() if len(str(why).strip()) < 20)
-
-    report = {
-        "ci_checks": len(ci),
-        "run_by_the_runner": len([n for n in ci if n in local]),
-        "covered_by_a_guard": states["covered_by_guard"],
-        "covered_by_a_test": states["covered_by_test"],
-        "unproven": states["unproven"],
-        "declared": sorted(n for n in declared if n not in stale),
-        "unaccounted": states["unaccounted"],
-        "stale_declarations": stale,
-        "declarations_without_a_reason": thin,
-    }
+    report = classify(workflows())
+    if "error" in report:
+        print("FAIL the %s profile cannot be read: %s" % (PROFILE, report["error"]), file=sys.stderr)
+        return 1
     if args.json:
         print(json.dumps(report, indent=1))
-    else:
-        print("CI runs %d check(s); the runner runs %d itself, %d through a guard, %d through a "
-              "test; %d declared; %d unproven"
-              % (report["ci_checks"], report["run_by_the_runner"],
-                 len(report["covered_by_a_guard"]), len(report["covered_by_a_test"]),
-                 len(report["declared"]), len(report["unproven"])))
-        for name in report["covered_by_a_test"]:
-            print("ok-by-test %s  run with --check from %s" % (name, seen[name][0]["where"]))
-        for name in states["unproven"]:
-            where = seen[name][0]
-            print("UNPROVEN %s  invoked at %s with %s, not the --check CI runs; say whether it "
-                  "is wired, or waived with the reason and what would settle it"
-                  % (name, where["where"], ", ".join(where["flags"])), file=sys.stderr)
-        for name in states["unaccounted"]:
-            print("UNACCOUNTED %s  run by %s, not by scripts/check_all.py and not declared"
-                  % (name, ", ".join(ci[name])), file=sys.stderr)
-        for name in stale:
-            print("STALE %s  is declared as unable to run locally, but something local runs it now"
-                  % name, file=sys.stderr)
-        for name in thin:
-            print("THIN %s  is declared without a reason; a declaration that does not say what "
-                  "is missing is the same as none" % name, file=sys.stderr)
-    return 1 if (states["unaccounted"] or states["unproven"] or stale or thin) else 0
+        return 0
+
+    print("CI invokes %d of %d guards: %d through scripts/check_all.py --profile %s in %s, "
+          "%d named by a step of their own, %d excluded with a route"
+          % (report["ci_invokes"], report["guards_defined"], report["run_by_the_profile"],
+             PROFILE, report["runner_invoked_in"] or "no workflow",
+             len(report["named_by_a_step"]), len(report["excluded"])))
+    for name in report["named_by_a_step"]:
+        print("ok-by-step %s  a push workflow runs it by its own path" % name)
+    for name, entry in report["excluded"].items():
+        print("excluded %s  %s (route: %s)" % (name, entry["reason"], entry["route"]))
+
+    failures = False
+    if not report["runner_invoked_in"]:
+        failures = True
+        print("FAIL no push-triggered workflow runs scripts/check_all.py --profile %s, so the "
+              "green tick on a pull request covers whatever a hand-written list covers"
+              % PROFILE, file=sys.stderr)
+    for name in report["uncovered"]:
+        failures = True
+        print("UNCOVERED %s  the runner defines it and no push runs it: add it to the %s profile, "
+              "or exclude it there with a reason and a route" % (name, PROFILE), file=sys.stderr)
+    for name in report["exclusions_naming_nothing"]:
+        failures = True
+        print("EXCLUSION %s  is excluded from the %s profile and is not a guard this repository "
+              "has" % (name, PROFILE), file=sys.stderr)
+    for problem in report["route_problems"]:
+        failures = True
+        print("ROUTE %s" % problem, file=sys.stderr)
+    for name in report["unaccounted"]:
+        failures = True
+        print("UNACCOUNTED %s  a workflow runs it, scripts/check_all.py does not enumerate it, and "
+              "nothing declares it" % name, file=sys.stderr)
+    for name in report["stale_declarations"]:
+        failures = True
+        print("STALE %s  is declared in ci_parity_exceptions and the runner enumerates it now"
+              % name, file=sys.stderr)
+    for name in report["declarations_without_a_reason"]:
+        failures = True
+        print("THIN %s  is declared without a reason; a declaration that does not say what is "
+              "missing is the same as none" % name, file=sys.stderr)
+    return 1 if failures else 0
 
 
 if __name__ == "__main__":

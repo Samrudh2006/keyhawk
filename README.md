@@ -12,7 +12,7 @@ Measured on the current corpus: **6 findings on 12,625 files from ten real publi
 <p align="center">
   <a href="https://github.com/Samrudh2006/keyhawk/actions/workflows/ci.yml"><img src="https://github.com/Samrudh2006/keyhawk/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
   <img src="https://img.shields.io/badge/python-3.8%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="python 3.8+">
-  <img src="https://img.shields.io/badge/tests-193%20passing-2ea043?style=flat-square" alt="193 tests">
+  <img src="https://img.shields.io/badge/tests-197%20passing-2ea043?style=flat-square" alt="197 tests">
   <img src="https://img.shields.io/badge/precision-8%2F8%20on%20real%20findings-E2542B?style=flat-square" alt="precision 8/8">
   <img src="https://img.shields.io/badge/network%20calls-0-EFE9DD?style=flat-square&labelColor=101114" alt="no network">
   <img src="https://img.shields.io/badge/license-MIT-6e7681?style=flat-square" alt="MIT">
@@ -306,7 +306,7 @@ as a pre-commit hook or a CI gate.
 ## Tests and CI
 
 ```bash
-python3 -m unittest discover -s tests -v     # 193 tests
+python3 -m unittest discover -s tests -v     # 197 tests
 ```
 
 CI runs the unit tests on **ubuntu-latest, windows-latest and macos-latest** across **Python 3.8, 3.11 and
@@ -329,6 +329,13 @@ The sweep takes about two minutes on one core, so it is one command where comman
 where a single command is capped: `python3 scripts/check_all.py --guards` and then `--suite`, each of which says
 in its last line that it is half of the gate. `docs/GUARDS.md` has the two forms, what a guard has to be, and
 why a guard that is not enumerated does not exist.
+
+CI runs the same runner, not a list of its own: `python3 scripts/check_all.py --profile ci` in the guards job
+covers 39 of the 40 guards on every push, and the one it cannot run - the live-page check, which compares the
+page GitHub Pages is serving with the copy in the checkout and so cannot run before the deploy exists - is
+excluded by name in `scripts/check_all.json` with its reason and its route, `.github/workflows/live.yml`, which
+runs it nightly. `scripts/check_ci_parity.py` fails when a guard is covered by neither, and when a workflow runs
+a check the runner does not enumerate.
 
 **A guard that searches a document for a value will find that value in the wrong place.** Read the specific
 element, row or file the claim lives in. This repository has paid for that rule four times: a stamp checked by

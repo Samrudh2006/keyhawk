@@ -1,0 +1,23 @@
+name: live
+
+# The one guard a push cannot run: scripts/check_live.py compares the page GitHub Pages is
+# serving with the copy in this checkout, and a push runs before the deploy exists. It is
+# excluded from the ci profile in scripts/check_all.json by name, with this file as its route,
+# and scripts/check_ci_parity.py fails if this file stops running it.
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 50
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: the served page is this checkout's page
+        run: python3 scripts/check_live.py
