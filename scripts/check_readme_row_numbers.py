@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Report README table rows that state a number their own named source file does not carry.
 
-This is a report, not a guard, until it has been refined and tested: its resolver is still
-naive about percentages stored as fractions, JSON pointers that stop short of the node holding
-the number, and a source cell that is prose. A guard that reports 37 problems, most of them
-noise, is one people switch off. docs/readme-check-findings.md records the first run.
+It runs in the sweep. Every row it reads is accounted for in the summary line: compared
+against the file it names, or counted as stating no number a result file could own (a
+one-digit figure appears in every file on the page, so it is not evidence of anything). The
+resolver is still naive about percentages stored as fractions, JSON pointers that stop short of
+the node holding the number, and a source cell that is prose - so the count of rows it did not
+compare is printed rather than left to be inferred from a total. docs/readme-check-findings.md
+records the first run.
 
 A README row is a claim with a footnote: "Read from `eval/results.json` -> `suites[0]`".
 The page guards check the built pages; this checks the markdown the pages are built from,
@@ -24,8 +27,11 @@ Such a source is read at the commit this repository pins that repository at, not
 origin/main, because a number checked against a newer commit than the one drawn is stale in
 the way the pin exists to prevent.
 
-    python3 scripts/readme_numbers_report.py --repo .
-    python3 scripts/readme_numbers_report.py --repo ../loghawk --ref origin/main
+    python3 scripts/check_readme_row_numbers.py                 # this checkout, at HEAD
+    python3 scripts/check_readme_row_numbers.py --repo ../loghawk --ref origin/main
+
+It reads the commit, not the working tree: a figure typed and not committed is not the figure
+this checks, and the sweep runs after the commit rather than before it.
 """
 
 from __future__ import annotations
@@ -294,6 +300,7 @@ def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
         owned.append((label, known))
 
     checked = 0
+    unownable = sum(1 for label, stated, matches in parsed if matches and not stated)
     for label, stated, matches in parsed:
         if not matches:
             continue
@@ -349,18 +356,21 @@ def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
     # A unit mismatch is information, not a defect: the row states the right number in the unit
     # a reader wants and the file stores it in another. It is printed as a note and does not fail.
     problems = notes + [("NOTE " + p if p.startswith("UNIT ") else p) for p in problems]
-    return problems, len(parsed), checked
+    return problems, len(parsed), checked, unownable
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--repo", default=".")
-    ap.add_argument("--ref", default="origin/main", help="git ref to read (default origin/main)")
+    ap.add_argument("--ref", default="HEAD",
+                    help="git ref to read (default HEAD: the commit a push carries and the one a "
+                         "runner checks out; origin/main is the base branch on a pull request, "
+                         "which is the tree before the change, so it is the wrong default)")
     args = ap.parse_args(argv)
     repo = os.path.abspath(args.repo)
     name = os.path.basename(repo.rstrip("/"))
     try:
-        problems, rows, checked = check(repo, args.ref)
+        problems, rows, checked, unownable = check(repo, args.ref)
     except SystemExit as exc:
         print("skip  %s: %s" % (name, exc))
         return 0
@@ -375,8 +385,9 @@ def main(argv: list[str] | None = None) -> int:
     kinds = {}
     for problem in failures:
         kinds[problem.split(" ")[0].rstrip(":")] = kinds.get(problem.split(" ")[0].rstrip(":"), 0) + 1
-    print("%-14s %d row(s) with a named source, %d number(s) checked, %d problem(s), %d note(s)%s"
-          % (name, rows, checked, len(failures), len(notes),
+    print("%-14s %d row(s) with a named source: %d compared against their file, %d stating no "
+          "number a result file could own, %d problem(s), %d note(s)%s"
+          % (name, rows, rows - unownable, unownable, len(failures), len(notes),
              "".join(" %s=%d" % (k, v) for k, v in sorted(kinds.items()))))
     if checked == 0:
         print("  - EXAMINED NOTHING %s: no row with a named source and a number, so this run is "

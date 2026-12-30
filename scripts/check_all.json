@@ -1,13 +1,10 @@
 {
   "ci_parity_exceptions": {},
-  "guard_floor": 41,
-  "not_run": {
-    "scripts/check_readme_row_numbers.py": "its resolver is still naive about percentages stored as fractions, pointers that stop short of the node holding the number, and a prose source cell, so it is declared rather than run; the figures it would read are guarded against the same committed files by scripts/check_docs_numbers.py and by scripts/render_readme_figures.py --check"
-  },
-  "note": "self_test_floor: the number of broken figures the self-test proves today; guard_floor: the number of guards that must run, kept equal to the number that runs so deleting one is a red build rather than a quiet slide to the floor. Raising either is welcome, lowering either is a red build. not_run: a guard that has nothing to examine in this repository, named with the reason, so it cannot pass by watching nothing and a reader cannot mistake the skip for coverage. An entry here means a check CI runs that this runner cannot, and it has to carry the reason. profiles: a named subset of the sweep for an environment that cannot run all of it; every exclusion names the guard, why it cannot run there, and the route it runs by instead, and the profile's floor is the number that must still run.",
+  "guard_floor": 42,
+  "note": "self_test_floor: the number of broken figures the self-test proves today; guard_floor: the number of guards that must run, kept equal to the number that runs so deleting one is a red build rather than a quiet slide to the floor. Raising either is welcome, lowering either is a red build. profiles: a named subset of the sweep for an environment that cannot run all of it; every exclusion names the guard, why it cannot run there, and the route it runs by instead, and the profile's floor is the number that must still run.",
   "profiles": {
     "ci": {
-      "floor": 40,
+      "floor": 41,
       "exclude": {
         "scripts/check_live.py": {
           "reason": "it compares the page GitHub Pages is serving with the copy in this checkout, and on a push the deploy has not happened yet, so it would report the deploy lagging behind the commit rather than a stale page; it is the one guard whose subject is the deployed site, not the tree",
