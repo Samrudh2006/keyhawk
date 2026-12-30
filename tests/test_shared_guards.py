@@ -18,6 +18,7 @@ SVG = os.path.join(ROOT, "scripts", "check_svg_claims.py")
 BUILD_OUTPUT = os.path.join(ROOT, "scripts", "check_tracked_build_output.py")
 PAGE_COMPLETE = os.path.join(ROOT, "scripts", "check_page_complete.py")
 INDEX_VS_HEAD = os.path.join(ROOT, "scripts", "check_index_matches_head.py")
+REMOTE_AHEAD = os.path.join(ROOT, "scripts", "check_remote_ahead.py")
 
 
 def run(*args, cwd=None):
@@ -217,6 +218,104 @@ class TestCheckIndexMatchesHead(unittest.TestCase):
         result = run(INDEX_VS_HEAD, "--repo", tmp, "--no-canary")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("2 path(s) compared", result.stdout)
+
+
+class TestCheckRemoteAhead(unittest.TestCase):
+    """A clone with one commit the remote does not have: named, and failed only when asserted."""
+
+    def clone_with_an_unpushed_commit(self):
+        tmp = tempfile.mkdtemp()
+        bare = os.path.join(tmp, "origin.git")
+        subprocess.run(["git", "init", "-q", "--bare", bare], check=True)
+        clone = os.path.join(tmp, "clone")
+        # Clone rather than add a remote: the guard reads origin, and a clone has one.
+        subprocess.run(["git", "clone", "-q", bare, clone], check=True)
+        def git(*args):
+            subprocess.run(["git", "-C", clone, "-c", "user.name=t", "-c", "user.email=t@e.invalid"]
+                           + list(args), check=True, capture_output=True, text=True)
+        with open(os.path.join(clone, "a.txt"), "w", encoding="utf-8") as fh:
+            fh.write("a\n")
+        git("add", "a.txt")
+        git("commit", "-qm", "first")
+        git("push", "-q", "-u", "origin", "HEAD:main")
+        with open(os.path.join(clone, "a.txt"), "a", encoding="utf-8") as fh:
+            fh.write("b\n")
+        git("commit", "-qam", "unpushed change")
+        return clone
+
+    def test_an_unpushed_commit_is_named_and_does_not_fail_on_its_own(self):
+        result = run(REMOTE_AHEAD, "--repo", self.clone_with_an_unpushed_commit())
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("NOT ON THE REMOTE", result.stdout)
+        self.assertIn("unpushed change", result.stdout)
+
+    def test_a_clone_that_is_behind_prints_it_and_stays_green(self):
+        # Every lane in this fleet sits behind a moving main; red for that is noise.
+        tmp = tempfile.mkdtemp()
+        bare = os.path.join(tmp, "origin.git")
+        subprocess.run(["git", "init", "-q", "--bare", bare], check=True)
+        first = os.path.join(tmp, "first")
+        subprocess.run(["git", "clone", "-q", bare, first], check=True)
+        def git(repo, *args):
+            subprocess.run(["git", "-C", repo, "-c", "user.name=t", "-c", "user.email=t@e.invalid"]
+                           + list(args), check=True, capture_output=True, text=True)
+        with open(os.path.join(first, "a.txt"), "w", encoding="utf-8") as fh:
+            fh.write("a\n")
+        git(first, "add", "a.txt")
+        git(first, "commit", "-qm", "first")
+        git(first, "push", "-q", "-u", "origin", "HEAD:main")
+        # The bare repository's HEAD still names master, so a clone of it lands detached; point it
+        # at the branch that was pushed, which is what a real remote does.
+        subprocess.run(["git", "-C", bare, "symbolic-ref", "HEAD", "refs/heads/main"], check=True)
+        behind = os.path.join(tmp, "behind")
+        subprocess.run(["git", "clone", "-q", bare, behind], check=True)
+        with open(os.path.join(first, "a.txt"), "a", encoding="utf-8") as fh:
+            fh.write("b\n")
+        git(first, "commit", "-qam", "moved on")
+        git(first, "push", "-q", "origin", "HEAD:main")
+        # A clone only knows it is behind after a fetch; that is what the guard compares against.
+        git(behind, "fetch", "-q", "origin")
+        result = run(REMOTE_AHEAD, "--repo", behind)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("BEHIND", result.stdout)
+        claimed = run(REMOTE_AHEAD, "--repo", behind, "--require-current")
+        self.assertNotEqual(claimed.returncode, 0, claimed.stdout + claimed.stderr)
+        self.assertIn("--require-current", claimed.stderr)
+
+    def test_a_diverged_clone_fails(self):
+        tmp = tempfile.mkdtemp()
+        bare = os.path.join(tmp, "origin.git")
+        subprocess.run(["git", "init", "-q", "--bare", bare], check=True)
+        a = os.path.join(tmp, "a")
+        subprocess.run(["git", "clone", "-q", bare, a], check=True)
+        def git(repo, *args):
+            subprocess.run(["git", "-C", repo, "-c", "user.name=t", "-c", "user.email=t@e.invalid"]
+                           + list(args), check=True, capture_output=True, text=True)
+        with open(os.path.join(a, "a.txt"), "w", encoding="utf-8") as fh:
+            fh.write("a\n")
+        git(a, "add", "a.txt")
+        git(a, "commit", "-qm", "first")
+        git(a, "push", "-q", "-u", "origin", "HEAD:main")
+        subprocess.run(["git", "-C", bare, "symbolic-ref", "HEAD", "refs/heads/main"], check=True)
+        b = os.path.join(tmp, "b")
+        subprocess.run(["git", "clone", "-q", bare, b], check=True)
+        with open(os.path.join(a, "a.txt"), "a", encoding="utf-8") as fh:
+            fh.write("theirs\n")
+        git(a, "commit", "-qam", "their work")
+        git(a, "push", "-q", "origin", "HEAD:main")
+        with open(os.path.join(b, "b.txt"), "w", encoding="utf-8") as fh:
+            fh.write("mine\n")
+        git(b, "add", "b.txt")
+        git(b, "commit", "-qm", "my work")
+        git(b, "fetch", "-q", "origin")
+        result = run(REMOTE_AHEAD, "--repo", b)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("diverged", result.stderr)
+
+    def test_require_pushed_fails_and_says_the_claim_failed(self):
+        result = run(REMOTE_AHEAD, "--repo", self.clone_with_an_unpushed_commit(), "--require-pushed")
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("The claim is what failed here, not the code", result.stderr)
 
 
 if __name__ == "__main__":
