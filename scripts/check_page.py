@@ -20,6 +20,11 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, "docs", "index.html")
 RESULTS = os.path.join(ROOT, "bench", "results", "public.json")
+# The second corpus, measured 2026-12-31: six more repositories at their commits that day. Its
+# numbers are figures a committed file produces, so the page may state them, and the totals across
+# both corpora are derived here rather than typed on the page.
+LARGER = os.path.join(ROOT, "bench", "results", "public-larger-2026-12-31.json")
+LARGER_LIST = os.path.join(ROOT, "bench", "corpus-larger-2026-12-31.json")
 COVERAGE = os.path.join(ROOT, "bench", "results", "coverage-2026-12-27.json")
 COVERAGE_PUBLIC = os.path.join(ROOT, "bench", "results", "coverage-public-2026-12-28.json")
 REMOVAL = os.path.join(ROOT, "bench", "results", "removal-2026-12-27.json")
@@ -569,7 +574,10 @@ def main(argv: list[str] | None = None) -> int:
     # counts imported above, or named in ALLOWED with its reason. A presence check
     # lets a wrong figure sit beside a right one; this does not.
     values: list = []
-    for path in (RESULTS, COVERAGE, COVERAGE_PUBLIC, REMOVAL, os.path.join(ROOT, "bench", "labels.json")):
+    sources = [RESULTS, COVERAGE, COVERAGE_PUBLIC, REMOVAL, os.path.join(ROOT, "bench", "labels.json")]
+    if os.path.exists(LARGER):
+        sources += [LARGER, LARGER_LIST]
+    for path in sources:
         with open(path) as fh:
             numbers_in(json.load(fh), values)
     # The page states the four-tool comparison, and a comparison is counts over hits, which the
@@ -598,6 +606,17 @@ def main(argv: list[str] | None = None) -> int:
     for repo in run["repos"]:
         for finding in repo["findings"]:
             judged[finding.get("judged")] = judged.get(finding.get("judged"), 0) + 1
+    # Both corpora, and the totals across them: the page states the pair, so the sum of two
+    # committed numbers is a figure a committed file produces.
+    if os.path.exists(LARGER):
+        with open(LARGER) as fh:
+            larger = json.load(fh)
+        for repo in larger["repos"]:
+            for finding in repo["findings"]:
+                judged[finding.get("judged")] = judged.get(finding.get("judged"), 0) + 1
+        values.extend([larger["totals"]["files"] + run["totals"]["files"],
+                       larger["totals"]["findings"] + run["totals"]["findings"],
+                       larger["totals"]["repos"] + run["totals"]["repos"]])
     values.extend(judged.values())
     # The page says how many of the rules fired on this corpus. That is a count over the run's
     # own rule ids, so it is derived here rather than left to match a number by luck.

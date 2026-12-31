@@ -1,0 +1,30 @@
+{
+  "fetched_at": "2026-12-31",
+  "purpose": "six more maintained public repositories, each fetched as a codeload tarball at the commit recorded here on 2026-12-31 and scanned with keyhawk in its default configuration; the ten-repository corpus beside this one was scanned at commits recorded in bench/results/public.json",
+  "repos": [
+    {
+      "commit": "8c997aa1b7b7ebdf837be46896f26e1ac5d57ef9",
+      "repo": "pallets/werkzeug"
+    },
+    {
+      "commit": "7323ae37bcb51dca5d9f02d54c49e351e63bb58c",
+      "repo": "urllib3/urllib3"
+    },
+    {
+      "commit": "66a7d89fe415805a89b8428a79dc43956d73844b",
+      "repo": "sqlalchemy/sqlalchemy"
+    },
+    {
+      "commit": "df43d462110b7ae60c85fa1f9012e3ff14b498a2",
+      "repo": "tiangolo/typer"
+    },
+    {
+      "commit": "2a9369d442e16d565f51f70d3520dfd7cfcbc87b",
+      "repo": "encode/uvicorn"
+    },
+    {
+      "commit": "2a8a43dc13212c463c1cd1b745229c3f546ca06d",
+      "repo": "pydantic/pydantic"
+    }
+  ]
+}

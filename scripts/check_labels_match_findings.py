@@ -28,7 +28,13 @@ import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RESULTS = os.path.join(ROOT, "bench", "results", "public.json")
+# The runs whose findings are current, so a label belongs to one of them rather than to a single
+# file. Two corpora are measured now - ten repositories at recorded commits and six more at their
+# commits on 2026-12-31 - and a label has to cover a finding in whichever run reports it, while a
+# label no current run reports is still a claim about a run that no longer exists.
+RUNS = [os.path.join(ROOT, "bench", "results", "public.json"),
+        os.path.join(ROOT, "bench", "results", "public-larger-2026-12-31.json")]
+RESULTS = RUNS[0]
 LABELS = os.path.join(ROOT, "bench", "labels.json")
 RUNNER = os.path.join(ROOT, "bench", "run_public.py")
 
@@ -47,42 +53,48 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--results", default=RESULTS)
     args = ap.parse_args(argv)
 
-    run = json.load(open(args.results, encoding="utf-8"))
+    runs = [(args.results, json.load(open(args.results, encoding="utf-8")))]
+    if args.results == RESULTS:
+        runs = [(path, json.load(open(path, encoding="utf-8"))) for path in RUNS if os.path.exists(path)]
     labels = json.load(open(args.labels, encoding="utf-8"))
     rp = runner()
 
-    findings = [(repo["repo"], f) for repo in run["repos"] for f in repo["findings"]]
-    keys = {rp.label_key(repo, f["path"]): (repo, f) for repo, f in findings}
     judged_labels = labels.get("labels", {})
     failures: list[str] = []
+    reproduced = 0
+    findings = []
+    every_key: set = set()
+    for where, run in runs:
+        names = os.path.basename(where)
+        keys = {rp.label_key(repo["repo"], f["path"]): (repo["repo"], f)
+                for repo in run["repos"] for f in repo["findings"]}
+        every_key |= set(keys)
+        findings.extend([(repo["repo"], f, names) for repo in run["repos"] for f in repo["findings"]])
+        # A finding this run reports with no judgement behind it.
+        for key, (_repo, f) in keys.items():
+            if key not in judged_labels:
+                failures.append("%s reports %s:%s and bench/labels.json has no judgement for it "
+                                "(expected key %r)" % (names, f["path"], f.get("line"), key))
+        # The committed verdicts have to be the label file's verdicts, through the runner's join.
+        for repo in run["repos"]:
+            applied = copy.deepcopy(repo["findings"])
+            rp.apply_labels(applied, judged_labels, labels.get("unlabelled_reason", ""), repo["repo"])
+            for got, committed in zip(applied, repo["findings"]):
+                if (got["judged"], got["judged_reason"]) != (committed["judged"], committed["judged_reason"]):
+                    failures.append("%s:%s in %s is committed as %r and bench/labels.json says %r, so "
+                                    "the run cannot be reproduced from the judgements"
+                                    % (got["path"], got.get("line"), names, committed["judged"], got["judged"]))
+                else:
+                    reproduced += 1
 
-    # A label for a finding this run does not report.
+    # A label for a finding no current run reports.
     for key in judged_labels:
-        if key not in keys:
-            failures.append("bench/labels.json judges %r, which this run does not report: a label for a "
+        if key not in every_key:
+            failures.append("bench/labels.json judges %r, which no current run reports: a label for a "
                             "finding that left the run is a claim about a run that no longer exists" % key)
 
-    # A finding this run reports with no judgement behind it.
-    for key, (repo, f) in keys.items():
-        if key not in judged_labels:
-            failures.append("the run reports %s:%s and bench/labels.json has no judgement for it "
-                            "(expected key %r)" % (f["path"], f.get("line"), key))
-
-    # The committed verdicts have to be the label file's verdicts, through the runner's own join.
-    reproduced = 0
-    for repo in run["repos"]:
-        applied = copy.deepcopy(repo["findings"])
-        rp.apply_labels(applied, judged_labels, labels.get("unlabelled_reason", ""), repo["repo"])
-        for got, committed in zip(applied, repo["findings"]):
-            if (got["judged"], got["judged_reason"]) != (committed["judged"], committed["judged_reason"]):
-                failures.append("%s:%s is committed as %r and bench/labels.json says %r, so the run "
-                                "cannot be reproduced from the judgements"
-                                % (got["path"], got.get("line"), committed["judged"], got["judged"]))
-            else:
-                reproduced += 1
-
     tally: dict[str, int] = {}
-    for _repo, f in findings:
+    for _repo, f, _names in findings:
         tally[f.get("judged")] = tally.get(f.get("judged"), 0) + 1
 
     for failure in failures:
@@ -90,7 +102,7 @@ def main(argv: list[str] | None = None) -> int:
     if failures:
         print("%d of %d findings disagree with the judgements" % (len(failures), len(findings)))
         return 1
-    print("bench/labels.json and the committed run are the same set: %d judgements cover %d findings "
+    print("bench/labels.json and the committed runs are the same set: %d judgements cover %d findings "
           "(%s), and %d committed verdicts are reproduced from the label file"
           % (len(judged_labels), len(findings),
              ", ".join("%d %s" % (n, name) for name, n in sorted(tally.items())), reproduced))

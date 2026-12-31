@@ -384,6 +384,36 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
   holds instead of what its name suggests. The false positive this corpus produced once,
   <span class="mono">django/db/models/base.py</span> (<span class="mono">errors.setdefault(key, [])</span>, a finding on
   the variable name), is gone because the env-style rule stopped matching lower-case names.</p>
+  <h3 class="sys-h3" style="margin-top:var(--sp-4)">A larger sample: six more repositories, and what it says about six of six</h3>
+  <p class="note">Six findings is a small sample, and it was the only claim on this page resting on one. So the
+  same measurement was run again on six more maintained public repositories, fetched at their commits on
+  2026-12-31 and recorded in <code>bench/corpus-larger-2026-12-31.json</code>: <b>8 findings in 5,739 files</b>.
+  Four of the eight hold a real credential - urllib3's dummy-server private keys, each reported twice, once as the
+  key block and once as the file. The other four hold nothing secret, and each one is named with the reason it was
+  counted that way rather than dropped:</p>
+  <ul class="note" style="margin-left:1.1em">
+    <li><span class="mono">pydantic/pydantic</span> <span class="mono">mkdocs.yml:283</span> - the matched text is a
+    documentation path, <span class="mono">'usage/types/secrets.md': 'api/types.md#pydantic.types.Secret'</span>.
+    A path that spells a credential type is not a value.</li>
+    <li><span class="mono">sqlalchemy/sqlalchemy</span> <span class="mono">setup.cfg:51</span> and
+    <span class="mono">:53</span> - <span class="mono">scott:tiger^5HHH@mssql2022</span> is the sample login the
+    MSSQL container image documents, and the test suite starts that container with it. A published sample for a
+    local service is not a credential anyone can use.</li>
+    <li><span class="mono">tiangolo/typer</span> <span class="mono">.env</span> - the file holds
+    <span class="mono">TERMINAL_WIDTH=3000</span> for the test run and nothing secret-shaped. The env-file rule
+    reports the file by name, so its content is what decides, and here it decides against.</li>
+  </ul>
+  <p class="note">Across both corpora that is <b>14 findings in 18,364 files from sixteen repositories, 10 of them
+  real</b>. The ten were re-run on 2026-12-31 at the commits the earlier run recorded, and reproduced it exactly;
+  the six were fetched at the commit each repository stood on that day. The route is recorded per repository in
+  each result file (<code>bench/results/public.json</code> and <code>bench/results/public-larger-2026-12-31.json</code>),
+  so the difference between the two is written down rather than assumed, and every one of the 14 findings carries
+  a hand judgement and the reason for it in <code>bench/labels.json</code>.</p>
+  <p class="note"><b>What this sample cannot say.</b> All sixteen are maintained projects with CI and review, so the
+  base rate of committed credentials in them is far below a random or abandoned repository: precision measured
+  here is not a claim about code in general. Recall is not measured by this at all. The only recall figure on this
+  page is the six known disclosures in <code>bench/results/secret-corpus.json</code>, and a larger set of real
+  disclosures is what would move it.</p>
   <p class="note" style="margin-top:var(--sp-3)"><b>Latest entry: 2026-12-28</b> &middot; keyhawk 1.0.0, 6 findings on
   12,625 files at recorded HEADs. An earlier version of this table covered a smaller set with a shorter list of findings, every one
   labelled by hand, and put two other scanners beside them. bench/results/public.json records only keyhawk, so no run

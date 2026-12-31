@@ -164,6 +164,27 @@ row, so a reader can open it at HEAD and check the value without asking anyone.
 | Findings on his own repositories, files | 4,449 | `bench/results/own-repos-2026-12-29.json` -> `totals.files` |
 <!-- readme-figures:end -->
 
+## A larger sample: sixteen repositories, ten of them at recorded commits
+
+Six findings on 12,625 files was the smallest number this repository published, so the same measurement was run
+again on six more maintained public repositories at their commits on 2026-12-31, listed in
+`bench/corpus-larger-2026-12-31.json` and scanned the same way: **8 findings in 5,739 files**, recorded in
+`bench/results/public-larger-2026-12-31.json`. Four of the eight hold a real credential (urllib3's dummy-server
+private keys, each reported twice). The other four hold nothing secret, and each is named with the reason it was
+counted that way in `bench/labels.json`: a pydantic documentation path that spells a credential type, two
+`scott:tiger` sample logins for the local MSSQL container sqlalchemy's tests start, and a typer `.env` holding a
+terminal width.
+
+Across both corpora that is **14 findings in 18,364 files from sixteen repositories, 10 of them real**. The ten
+were re-run on 2026-12-31 at the commits the earlier run recorded and reproduced it exactly; the six were fetched
+at the commit each repository stood on that day, and each result file records the route it came by, so the
+difference between the two is written down rather than assumed.
+
+What this sample cannot say: all sixteen are maintained projects with CI and review, so the base rate of committed
+credentials in them is far below a random or abandoned repository, and precision measured here is not a claim about
+code in general. Recall is not measured by this at all - the six known disclosures in
+`bench/results/secret-corpus.json` are the only recall figure on this page.
+
 ## Measured accuracy: the 2026-12-24 comparison, kept for the record
 
 This section is one measurement, dated, and it is not the corpus the page's current figures come from. That

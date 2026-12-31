@@ -35,8 +35,33 @@
       "label": "known-real",
       "reason": "a committed private key, still valid",
       "short": "known real"
+    },
+    "pydantic__pydantic/mkdocs.yml": {
+      "label": "not-a-secret",
+      "reason": "the matched text is a documentation path, 'usage/types/secrets.md': 'api/types.md#pydantic.types.Secret'; a path that spells a credential type is not a value",
+      "short": "not a secret: a documentation path"
+    },
+    "sqlalchemy__sqlalchemy/setup.cfg": {
+      "label": "not-a-secret",
+      "reason": "scott:tiger^5HHH@mssql2022 is the sample login the MSSQL docker image documents and the test suite starts that container with it; a published sample for a local service, not a credential anyone can use",
+      "short": "not a secret: sample login for a local container"
+    },
+    "tiangolo__typer/.env": {
+      "label": "not-a-secret",
+      "reason": "the file holds TERMINAL_WIDTH=3000 for the test run and no credential; the env-file rule reports the file by name, so its content is what decides",
+      "short": "not a secret: a .env with no secret in it"
+    },
+    "urllib3__urllib3/dummyserver/certs/cacert.key": {
+      "label": "known-real",
+      "reason": "a committed RSA private key for the dummy TLS server the test suite starts; test-scoped and still a real key, the same category as the four keys under psf/requests tests/certs",
+      "short": "known real: test private key"
+    },
+    "urllib3__urllib3/dummyserver/certs/server.key": {
+      "label": "known-real",
+      "reason": "the dummy server's own private key, committed beside its certificate; a real key, test-scoped",
+      "short": "known real: test private key"
     }
   },
-  "unlabelled_reason": "not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence",
-  "note": "Two judgements left this file on 2026-12-29: the httpx .netrc fixture and the docstring URL. The engine now judges a .netrc by the passwords it holds and reads a line inside a docstring as documentation, so neither is a finding and a label for it would describe a run that no longer exists."
+  "note": "Two judgements left this file on 2026-12-29: the httpx .netrc fixture and the docstring URL. The engine now judges a .netrc by the passwords it holds and reads a line inside a docstring as documentation, so neither is a finding and a label for it would describe a run that no longer exists.",
+  "unlabelled_reason": "not opened and not judged: the path suggests a documentation example or a framework source file, and a path is not evidence"
 }

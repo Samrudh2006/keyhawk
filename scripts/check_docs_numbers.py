@@ -49,7 +49,10 @@ check_page = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(check_page)
 
 DOCS = ["README.md", os.path.join("bench", "RESULTS.md")]
-RESULT_FILES = ["bench/results/public.json", "bench/results/perf-2026-12-28.json",
+RESULT_FILES = ["bench/results/public.json",
+                "bench/results/public-larger-2026-12-31.json",
+                "bench/corpus-larger-2026-12-31.json",
+                "bench/results/perf-2026-12-28.json",
                 "bench/results/scanline-experiments-2026-12-28.json",
                 "bench/results/perf-2026-12-28-after-candidate-index.json",
                 "bench/results/perf-2026-12-29.json",
@@ -111,6 +114,17 @@ def accounted_values() -> set:
     for repo in run["repos"]:
         for finding in repo["findings"]:
             judged[finding.get("judged")] = judged.get(finding.get("judged"), 0) + 1
+    # The second corpus, and the totals across both: the README states the pair, so the sum of two
+    # committed numbers is a figure a committed file produces.
+    with open(os.path.join(ROOT, "bench", "results", "public-larger-2026-12-31.json"),
+              encoding="utf-8") as fh:
+        larger = json.load(fh)
+    for repo in larger["repos"]:
+        for finding in repo["findings"]:
+            judged[finding.get("judged")] = judged.get(finding.get("judged"), 0) + 1
+    values.extend([larger["totals"]["files"] + run["totals"]["files"],
+                   larger["totals"]["findings"] + run["totals"]["findings"],
+                   larger["totals"]["repos"] + run["totals"]["repos"]])
     values.extend(judged.values())
     out = set()
     for value in values:

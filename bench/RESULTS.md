@@ -338,3 +338,35 @@ as a sample rather than extrapolated into a precision figure for the whole set.
 - TruffleHog's live verification finds keys that are still active; keyhawk does not make
   network calls at all, by design.
 - Entropy-only detection is off by default for anything below `medium` severity.
+
+## The larger sample: six more repositories, 2026-12-31
+
+Six findings on 12,625 files was the smallest number this project published, so the same measurement was run on
+six more maintained public repositories. Each was fetched as a codeload tarball at the commit its default branch
+stood on that day, recorded per repository in `bench/corpus-larger-2026-12-31.json`, and scanned with keyhawk in
+its default configuration:
+
+| repository | commit | files | findings |
+| --- | --- | ---: | ---: |
+| pallets/werkzeug | 8c997aa1b7b7ebdf837be46896f26e1ac5d57ef9 | 296 | 0 |
+| urllib3/urllib3 | 7323ae37bcb51dca5d9f02d54c49e351e63bb58c | 164 | 4 |
+| sqlalchemy/sqlalchemy | 66a7d89fe415805a89b8428a79dc43956d73844b | 716 | 2 |
+| tiangolo/typer | df43d462110b7ae60c85fa1f9012e3ff14b498a2 | 834 | 1 |
+| encode/uvicorn | 2a9369d442e16d565f51f70d3520dfd7cfcbc87b | 134 | 0 |
+| pydantic/pydantic | 2a8a43dc13212c463c1cd1b745229c3f546ca06d | 3595 | 1 |
+
+8 findings in 5,739 files (`bench/results/public-larger-2026-12-31.json`). Four hold a real credential: urllib3's
+`dummyserver/certs/cacert.key` and `server.key`, each reported twice, as the key block and as the file. The other
+four hold nothing secret, and each is judged with its reason in `bench/labels.json`:
+
+- pydantic `mkdocs.yml:283` - the match is a documentation path, `'usage/types/secrets.md': 'api/types.md#pydantic.types.Secret'`;
+- sqlalchemy `setup.cfg:51` and `:53` - `scott:tiger^5HHH@mssql2022` is the sample login the MSSQL container image documents, and the tests start that container with it;
+- typer `.env` - the file holds `TERMINAL_WIDTH=3000` and nothing secret-shaped, and the env-file rule reports a file by name.
+
+Across both corpora: 14 findings in 18,364 files from sixteen repositories, 10 of them real. The ten were re-run
+at the commits `bench/results/public.json` records and reproduced it exactly; these six were fetched at their
+commits on 2026-12-31. Each result file records its route per repository, so the two are not mixed silently.
+
+The limits: all sixteen are maintained projects with CI, so the base rate of committed credentials is far below a
+random or abandoned repository, and this measures precision only. Recall is the six known disclosures in
+`bench/results/secret-corpus.json`.
