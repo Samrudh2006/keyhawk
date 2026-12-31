@@ -57,8 +57,10 @@ def main() -> int:
     try:
         served = normalise(fetch(LIVE))
     except Exception as exc:
+        # Could not ask the question, so this is 3, not 0: a check that reports success for not
+        # running is the shape that never gets fixed by itself. Found by scripts/check_unverified_exit.py.
         print("unverified: could not fetch %s (%s)" % (LIVE, type(exc).__name__))
-        return 0
+        return 3
     if served == committed:
         print("the served page is this checkout's page (%d characters)" % len(committed))
         return 0
@@ -67,7 +69,7 @@ def main() -> int:
     except Exception as exc:
         print("unverified: the served page differs and the deployment could not be asked which commit "
               "it was built from (%s)" % type(exc).__name__)
-        return 0
+        return 3
     here = head()
     if deployed:
         # What does the deployed commit's copy of the file say? If the served page
@@ -81,7 +83,7 @@ def main() -> int:
             return 1
         print("unverified: GitHub Pages last deployed %s for docs/index.html and this checkout is %s, "
               "so the served page is not this checkout's page yet" % (deployed[:7], here[:7]))
-        return 0
+        return 3
     print("FAIL the served page differs from docs/index.html at %s, so the deployment is behind this "
           "checkout" % here[:7])
     return 1
