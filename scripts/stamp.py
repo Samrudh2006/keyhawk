@@ -47,6 +47,14 @@ def _commit_time(root: str, rel: str) -> int:
         return 0
 
 
+def _first_commit_time(root: str) -> int:
+    """When this repository's history begins, or 0 when git cannot say."""
+    out = subprocess.run(["git", "-C", root, "rev-list", "--max-parents=0", "--format=%ct", "HEAD"],
+                         capture_output=True, text=True)
+    stamps = [int(line) for line in out.stdout.split() if line.strip().isdigit()]
+    return min(stamps) if stamps else 0
+
+
 def stamp_of(root: str, paths) -> dict:
     """The timestamp a generated file should carry, and which of the three sources it came from.
 
@@ -57,13 +65,27 @@ def stamp_of(root: str, paths) -> dict:
     epoch = os.environ.get("SOURCE_DATE_EPOCH", "").strip()
     if epoch:
         try:
-            return {"time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(int(epoch))),
-                    "from": "SOURCE_DATE_EPOCH"}
+            value = int(epoch)
         except ValueError:
             # Said out loud and refused: a malformed SOURCE_DATE_EPOCH that was silently ignored
             # would leave a build that looks pinned and is not.
             print("note: SOURCE_DATE_EPOCH=%r is not a number, so the stamp comes from the inputs"
                   % epoch)
+            value = None
+        if value is not None:
+            first = _first_commit_time(root)
+            if first and value < first:
+                # An epoch older than the repository is an environment leak, not a build epoch: a
+                # deliberate one is set by someone who knows what the artefact is. Honouring it
+                # silently is how 2022-01-01 reached a December 2026 file on 2026-12-31.
+                print("note: SOURCE_DATE_EPOCH=%s is %s, earlier than this repository's first "
+                      "commit (%s), so it is treated as an environment leak and the stamp comes "
+                      "from the inputs" % (value,
+                                           time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(value)),
+                                           time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(first))))
+            else:
+                return {"time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(value)),
+                        "from": "SOURCE_DATE_EPOCH"}
     inputs = [rel for rel in paths if rel not in GENERATED]
     newest = max([_commit_time(root, rel) for rel in inputs] or [0])
     if newest:

@@ -39,9 +39,23 @@ class StampIsDerivedFromInputs(unittest.TestCase):
             os.environ["SOURCE_DATE_EPOCH"] = self.before
 
     def test_source_date_epoch_is_honoured_when_set(self):
-        os.environ["SOURCE_DATE_EPOCH"] = "1700000000"
+        """A deliberate epoch - one after the repository existed - still wins."""
+        os.environ["SOURCE_DATE_EPOCH"] = "1900000000"
         self.assertEqual(stamp.source_time(ROOT, ["bench/labels.json"]),
-                         "2023-11-14T22:13:20Z")
+                         "2030-03-17T17:46:40Z")
+
+    def test_an_epoch_older_than_the_repository_is_refused_and_said_out_loud(self):
+        """This sandbox exports SOURCE_DATE_EPOCH=1641013200, which is 2022-01-01: an environment
+        leak, not a build epoch, and honouring it silently is how a wrong date reaches a page."""
+        os.environ["SOURCE_DATE_EPOCH"] = "1641013200"
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed):
+            derived = stamp.stamp_of(ROOT, ["bench/labels.json"])
+        said = printed.getvalue()
+        self.assertIn("1641013200", said)
+        self.assertIn("earlier than this repository's first commit", said)
+        self.assertNotEqual(derived["time"], "2022-01-01T05:00:00Z")
+        self.assertEqual(derived["from"], "commit time of the newest input")
 
     def test_a_malformed_source_date_epoch_is_said_out_loud(self):
         os.environ["SOURCE_DATE_EPOCH"] = "not-a-number"
@@ -59,7 +73,7 @@ class StampIsDerivedFromInputs(unittest.TestCase):
                                     "bench/labels.json"], capture_output=True, text=True).stdout
         self.assertEqual(derived["time"], time.strftime("%Y-%m-%dT%H:%M:%SZ",
                                                          time.gmtime(int(committed.strip()))))
-        os.environ["SOURCE_DATE_EPOCH"] = "1700000000"
+        os.environ["SOURCE_DATE_EPOCH"] = "1900000000"
         self.assertEqual(stamp.stamp_of(ROOT, ["bench/labels.json"])["from"], "SOURCE_DATE_EPOCH")
 
     def test_the_stamp_does_not_move_between_two_calls_a_second_apart(self):
