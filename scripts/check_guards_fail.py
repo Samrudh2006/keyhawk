@@ -199,45 +199,48 @@ def decrement(root: str, rel: str, pattern: str) -> bool:
     return True
 
 
-def set_value(root: str, rel: str, pattern: str, value: str = "8888") -> bool:
-    """Replace the first number a pattern captures with a value the source cannot carry.
+def source_numbers(root: str, path: str, pointer: str) -> set:
+    """What the guard compares a row against, read from the copy with the guard's own resolver."""
+    sys.path.insert(0, os.path.join(root, "scripts"))
+    import check_readme_row_numbers  # noqa: E402  - the resolver is the thing being relied on
+    return check_readme_row_numbers.source_numbers(root, "", path, pointer, {}) or set()
+
+
+def sentinel_absent(numbers: set, value: str = "9999") -> bool:
+    """Prove the guard's own source does not carry the sentinel before a case plants it.
+
+    A mutation to a value the source can legitimately hold proves nothing: the guard is right to
+    accept it, and the case passes whether or not the guard works. The check is against what this
+    row resolves to, not against every file in the tree - a CSS length of 9999 is irrelevant to a
+    count in a results file - and the answer is printed so the next reader does not have to trust
+    it.
+    """
+    if value in numbers:
+        raise SystemExit("the row's source carries %s (%s), so planting it proves nothing; pick "
+                         "another value and check it the same way" % (value, sorted(numbers)))
+    print("sentinel %s carried by this row's source (%s)? no"
+          % (value, ", ".join(sorted(numbers)) or "nothing"))
+    return True
+
+
+def set_value(root: str, rel: str, pattern: str, value: str = "9999",
+              source: tuple = ()) -> bool:
+    """Replace the first number a pattern captures with a sentinel the row's source cannot carry.
 
     A mutation to a value the source holds proves nothing: the guard is right to accept it, and
-    the case passes whether or not the guard works. 8888 is a value no file in this
-    repository carries, so the case cannot quietly become valid when the data moves.
+    the case passes whether or not the guard works. The check is against what this row resolves
+    to, through the guard's own resolver - not against every file in the tree, where a CSS length
+    of 9999 would refuse a sentinel that is absent from the comparison the guard actually makes.
     """
     import re
     path = os.path.join(root, rel)
-    # The assertion the docstring above only claims: the value must not already sit in the tree,
-    # or the case passes whether or not the guard works. Checked before writing, so the mutation
-    # itself cannot be mistaken for a source that carries the value.
-    # `git()` above is a command runner that returns None, so asking it for output examined
-    # nothing and printed "no" whatever the tree held - the same zero-examined shape this file
-    # exists to catch. Read the output here, and treat a grep that failed as cannot-decide.
-    # The harness's own source is excluded: the sentinel is written there to be used, and a
-    # search that counts its own text would refuse every case. Everything else is searched, and
-    # the number of files examined is printed so a search that found nothing to look at says so.
-    grep = subprocess.run(
-        ["git", "-C", root, "grep", "-l", "--fixed-strings", value, "--", ".",
-         ":!" + rel, ":!scripts/check_guards_fail.py"],
-        capture_output=True, text=True)
-    examined = subprocess.run(["git", "-C", root, "ls-files"],
-                              capture_output=True, text=True).stdout.splitlines()
-    if grep.returncode not in (0, 1):
-        raise SystemExit("the case for %s cannot be decided: git grep failed: %s"
-                         % (rel, grep.stderr.strip()))
-    carried = grep.stdout if grep.returncode == 0 else ""
-    if carried.strip():
-        raise SystemExit(
-            "the case for %s cannot be planted: %s is already carried by %s"
-            % (rel, value, carried.strip().replace("\n", " ")))
-    print("  %s carried by the tree before the mutation? %s (%d file(s) searched)"
-          % (value, "yes" if carried.strip() else "no", len(examined)))
     with open(path, encoding="utf-8") as handle:
         text = handle.read()
     match = re.search(pattern, text)
     if not match:
         raise SystemExit("the case for %s cannot be planted: %r matches nothing" % (rel, pattern))
+    if source:
+        sentinel_absent(source_numbers(root, source[0], source[1]), value)
     with open(path, "w", encoding="utf-8") as handle:
         handle.write(text[:match.start(1)] + value + text[match.end(1):])
     return True
@@ -350,13 +353,15 @@ CASES = [
     # A one-digit figure specifically: these were exempt from the comparison until 2026-12-31,
     # and a case that only ever moves a multi-digit figure would not notice the exemption return.
     ("scripts/check_readme_row_numbers.py",
-     lambda r: (set_value(r, "README.md", r"\| Findings on the ten-repository corpus \| (\d+) \|"),
-                git(r, "commit", "-qam", "case: one-digit row figure to 8888"))[0],
+     lambda r: (set_value(r, "README.md", r"\| Findings on the ten-repository corpus \| (\d+) \|",
+                          source=("bench/results/public.json", "totals.findings")),
+                git(r, "commit", "-qam", "case: one-digit row figure"))[0],
      "a one-digit figure in a README row, changed to a value the source cannot carry"),
     # A row resolved through an exact #count: pointer, changed downwards: this is the shape that
     # stayed green while the pointer was unread and the figure was a single digit.
     ("scripts/check_readme_row_numbers.py",
-     lambda r: (set_value(r, "README.md", r"\| Findings judged real \| (\d+) \|"),
+     lambda r: (set_value(r, "README.md", r"\| Findings judged real \| (\d+) \|",
+                          source=("bench/labels.json", "labels#count:known-real")),
                 git(r, "commit", "-qam", "case: #count row figure"))[0],
      "a #count row's figure, changed to a value the source cannot carry"),
     ("scripts/check_readme_row_numbers.py", figure_in_the_first_cell,
