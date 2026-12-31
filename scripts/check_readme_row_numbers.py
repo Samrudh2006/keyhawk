@@ -278,7 +278,13 @@ def check(repo: str, ref: str = "HEAD") -> tuple[list[str], int, int, int]:
         if column >= len(cells):
             continue
         label = cells[0].replace("*", "").strip()
-        body = [c for i, c in enumerate(cells) if i != column and i != 0]
+        # Every cell except the source column, including the first one. The first cell used to be
+        # dropped as "the label", and a row that states its figure there - "| **13** SARIF results
+        # | ... |" - was never compared at all: the guard read the detail and command cells and
+        # never read the claim the row is about. A sibling repository measured 38 numbers checked
+        # before that fix and 69 after. Here every label is a phrase with no figure in it, so
+        # including it costs nothing and a row that states one is now read.
+        body = [c for i, c in enumerate(cells) if i != column]
         # A one-digit number ("1 of 300", "0 false positives") appears in every file on the
         # page; it cannot be evidence that a row is stale or in the wrong column.
         if label.lower() in not_figures:

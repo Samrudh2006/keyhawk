@@ -49,7 +49,6 @@ REASONS = {
             "harness can fail",
 }
 DECLARED = {
-    "scripts/check_unverified_exit.py": "fixture",
     "scripts/check_page.py": "generator",
     "scripts/check_page_stamp.py": "generator",
     "scripts/check_docs_numbers.py": "generator",
@@ -228,6 +227,28 @@ def set_value(root: str, rel: str, pattern: str, value: str = "9999") -> bool:
     return True
 
 
+def figure_in_the_first_cell(root: str, rel: str = "README.md") -> bool:
+    """Move a row's figure into its first cell and break it there.
+
+    The parser used to skip the first cell as "the label", so a row that states its figure there
+    was never compared. This case puts the figure where such a row puts it, so a parser that stops
+    reading the first cell again fails here rather than passing.
+    """
+    import re
+    path = os.path.join(root, rel)
+    with open(path, encoding="utf-8") as handle:
+        text = handle.read()
+    pattern = re.compile(r"\| (Findings on the ten-repository corpus) \| (\d+) \|")
+    match = pattern.search(text)
+    if not match:
+        raise SystemExit("no row to move a figure out of")
+    changed = text[:match.start()] + "| 9999 %s | 9999 |" % match.group(1) + text[match.end():]
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(changed)
+    git(root, "commit", "-qam", "case: figure in the first cell")
+    return True
+
+
 def digest(root: str) -> str:
     """A hash of every file in the tree: the proof that a mutation changed something, anywhere."""
     running = hashlib.sha256()
@@ -322,6 +343,8 @@ CASES = [
      lambda r: (set_value(r, "README.md", r"\| Findings judged real \| (\d+) \|"),
                 git(r, "commit", "-qam", "case: #count row figure"))[0],
      "a #count row's figure, changed to a value the source cannot carry"),
+    ("scripts/check_readme_row_numbers.py", figure_in_the_first_cell,
+     "a row whose figure sits in the first cell, broken there"),
 ]
 
 
