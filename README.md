@@ -334,7 +334,11 @@ CI runs the same runner, not a list of its own: `python3 scripts/check_all.py --
 covers 47 of the 48 guards on every push, and the one it cannot run - the live-page check, which compares the
 page GitHub Pages is serving with the copy in the checkout and so cannot run before the deploy exists - is
 excluded by name in `scripts/check_all.json` with its reason and its route, `.github/workflows/live.yml`, which
-runs it nightly. `scripts/check_ci_parity.py` fails when a guard is covered by neither, and when a workflow runs
+runs it on a nightly schedule. That route is a GitHub cron, and this account's scheduler fires crons hours late:
+measured on 2026-12-31, every scheduled workflow here landed between 3.5 and 8.5 hours after its cron time, and a
+`*/15` cron fired every five to seven hours. So the route is nightly in the sense that it runs once a day, not in
+the sense that it runs overnight, and as of 2026-12-31 this one had not yet fired on its own at all - the guard
+was proved by a manual dispatch, and the first scheduled fire is the one that will show whether the route works. `scripts/check_ci_parity.py` fails when a guard is covered by neither, and when a workflow runs
 a check the runner does not enumerate.
 
 **A guard that searches a document for a value will find that value in the wrong place.** Read the specific
