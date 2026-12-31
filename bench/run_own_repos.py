@@ -82,7 +82,7 @@ def _write(out: str, repos: dict, rules: set, args, final: bool) -> None:
     for repo in repos.values():
         for finding in repo["findings"]:
             by_rule[finding["rule"]] = by_rule.get(finding["rule"], 0) + 1
-    _stamp = stamp.stamp_of(HERE, ["bench/labels.json"])
+    _stamp = stamp.measurement_time()  # the probe ran now; that is the fact it records
     payload = {
         "tool": "keyhawk",
         "measurement": "own-repositories",

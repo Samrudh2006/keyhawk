@@ -91,7 +91,7 @@ def main() -> int:
     import stamp
     # The run's own inputs, not the clock: the label file is what every match is scored against,
     # and SOURCE_DATE_EPOCH pins it when a reproducible build asks. scripts/stamp.py says why.
-    _stamp = stamp.stamp_of(HERE, ["bench/labels.json"])
+    _stamp = stamp.measurement_time()  # the probe ran now; that is the fact it records
     result = {"measured_at": _stamp["time"], "measured_at_from": _stamp["from"],
               "cloned_at_head": True, "repos": [], "tools": ["keyhawk"],
               "rule_note": "keyhawk's JSON report carries no rule id, so .rule is null on every finding",

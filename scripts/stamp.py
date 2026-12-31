@@ -106,6 +106,19 @@ def stamp_of(root: str, paths) -> dict:
     return {"time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "from": "the clock"}
 
 
+def measurement_time() -> dict:
+    """The time a measurement was taken, which only the measurement can know.
+
+    A measurement artefact - a results file, a figures summary - records when its numbers were
+    captured. That is not a build stamp: deriving it from an input's commit time, or overriding it
+    with SOURCE_DATE_EPOCH, dates December figures as whatever the build environment says, which is
+    the fault this whole file exists to remove, wearing a reproducibility badge. Re-running the
+    measurement is *supposed* to move it; regenerating the summary from the same measurement is not.
+    """
+    return {"time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "from": "the measurement"}
+
+
 def source_time(root: str, paths) -> str:
     """The UTC timestamp alone, for callers that only need the value."""
     return stamp_of(root, paths)["time"]

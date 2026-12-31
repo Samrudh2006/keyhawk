@@ -86,7 +86,7 @@ def main() -> int:
     seconds = sum(r["seconds"] for r in rows)
     files = sum(r["files"] for r in rows)
     size = sum(r["bytes"] for r in rows)
-    _stamp = stamp.stamp_of(HERE, ["keyhawk"])
+    _stamp = stamp.measurement_time()  # the run was timed now; that is the fact it records
     result = {
         "measured_at": _stamp["time"], "measured_at_from": _stamp["from"],
         "corpus": os.path.abspath(args.corpus),
