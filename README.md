@@ -331,7 +331,7 @@ in its last line that it is half of the gate. `docs/GUARDS.md` has the two forms
 why a guard that is not enumerated does not exist.
 
 CI runs the same runner, not a list of its own: `python3 scripts/check_all.py --profile ci` in the guards job
-covers 41 of the 42 guards on every push, and the one it cannot run - the live-page check, which compares the
+covers 42 of the 43 guards on every push, and the one it cannot run - the live-page check, which compares the
 page GitHub Pages is serving with the copy in the checkout and so cannot run before the deploy exists - is
 excluded by name in `scripts/check_all.json` with its reason and its route, `.github/workflows/live.yml`, which
 runs it nightly. `scripts/check_ci_parity.py` fails when a guard is covered by neither, and when a workflow runs
