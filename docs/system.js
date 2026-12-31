@@ -1,8 +1,9 @@
 /* system.js - shared motion for the twelve pages. No library.
    The served HTML is the source of truth: every figure is in the DOM at its real
    value, and every section is visible, before this file does anything.
-   Hiding is opt-in: this script arms the page, and a 1.2 s safety timer reveals
-   everything whether or not an observer ever fires. */
+   Hiding is opt-in: this script arms the page, and a safety timer reveals what is
+   on screen whether or not an observer ever fires. The timer does not reveal the
+   whole page: a timer that did made the fold the only stagger a reader ever saw. */
 /* The page and this file are cached separately by the CDN, so a returning reader
    can pair today's script with yesterday's markup, or yesterday's script with
    today's. The markup carries the build it was written for. When the two do not
@@ -10,7 +11,7 @@
    than running a script over markup it was not written against. Every control
    below also skips an element that is not there. */
 (function () {
-  var BUILD = '2026-12-27e';
+  var BUILD = '2026-12-31a';
   if (document.documentElement.getAttribute('data-build') === BUILD) return;
   function say() {
     if (document.querySelector('.sys-stale')) return;
@@ -38,13 +39,15 @@
 
   var root = document.documentElement;
   root.classList.add('mo-armed');
-  /* The net goes up before anything is armed, not after the animations are built: arming hides
-     content, and a line that throws between here and the old registration site left every
-     section at opacity 0 with nothing to reveal it. A page that depends on JavaScript finishing
-     to show its text is a page that shows no text when the script does not finish. */
-  var net = function () { try { finishAll(); } catch (e) { root.classList.add('mo-done'); } };
-  setTimeout(net, 450);
-  window.addEventListener('error', net);
+  /* The net is a failsafe, and what it has to guarantee is narrower than it first looks: nothing a
+     reader can see stays hidden. So it reveals what is on screen when it fires, and leaves the rest
+     to the observer that reveals it when the reader gets there. It used to reveal the whole page,
+     which made the fold the only stagger anyone ever saw: the timer fired before the fold cleared
+     and the page arrived finished. The case it exists for - a throw between arming and the
+     observers - is covered by the stronger arm, the error handler, which finishes the page. */
+  var NET_MS = 450;
+  setTimeout(net, NET_MS);
+  window.addEventListener('error', finishAll);
 
   var EASE = 'cubic-bezier(.2,.6,.2,1)';
   var armed = [];        /* elements that hide until revealed */
@@ -53,9 +56,25 @@
   var rules = [];        /* rules that draw themselves */
 
   function reveal(el) { if (el) el.classList.add('in'); }
+  function onScreen(el) {
+    var r = el.getBoundingClientRect();
+    return r.bottom > 0 && r.top < (window.innerHeight || root.clientHeight || 0);
+  }
+  function net() {
+    /* what is on screen, not the page: everything else is the reader's scroll, and revealing it
+       here is what made every stagger below the fold arrive already finished. Bars and terminals
+       are left alone: their static state is already the right one, so a net that skipped them
+       cannot catch one of them mid-transition. */
+    try {
+      for (var i = 0; i < armed.length; i++) {
+        if (!armed[i].classList.contains('in') && onScreen(armed[i])) reveal(armed[i]);
+      }
+      for (var g = 0; g < rules.length; g++) if (onScreen(rules[g])) rules[g].classList.add('in');
+    } catch (e) { finishAll(); }
+  }
   function finishAll() {
-    /* once the net fires, nothing below is mid-transition: a capture or a
-       stalled frame shows the finished page, never a half-faded block. */
+    /* the page is finished outright on an error: nothing below is left mid-transition, so a
+       capture or a stalled frame shows the finished page, never a half-faded block. */
     root.classList.add('mo-done');
     for (var i = 0; i < armed.length; i++) reveal(armed[i]);
     for (var b = 0; b < bars.length; b++) { bars[b].el.style.transition = 'none'; bars[b].el.style.width = bars[b].width; }
@@ -221,8 +240,8 @@
   }
 
 
-  /* the safety net: whatever has not been revealed, is */
-  window.addEventListener('load', function () { setTimeout(net, 450); });
+  /* the net is scheduled once, above, from the single NET_MS. A second one after load revealed the
+     whole page a second time and was the second place the delay lived. */
 })();
 
 /* ---------------------------------------------------------------------------
