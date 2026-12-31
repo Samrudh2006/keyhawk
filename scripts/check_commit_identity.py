@@ -28,6 +28,32 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAME = "Venkata Satya Samrudh Dwivedula"
 EMAIL = "samrudhdwivedula12@gmail.com"
 
+# His GitHub web-editor addresses. A commit made in the browser is written by the forge as
+# <handle>@users.noreply.github.com, and the owner counts those as his own - PhishScope's
+# history carries 36 of them. The rule is his handle or his gmail, not his gmail only.
+NOREPLY = ("Samrudh2006@users.noreply.github.com", "samrudh2006@users.noreply.github.com")
+HIS_EMAILS = (EMAIL,) + NOREPLY
+
+# What this machine's system config (/etc/gitconfig) sets, and therefore what a clone that
+# never configured an identity of its own would commit as. Measured 2026-12-31: a fresh clone
+# here is not unconfigured, it inherits the agent.
+AGENT_IDENTITY = ("Instinct Agent", "agent@instinct.com")
+
+
+def is_his_email(email: str) -> bool:
+    return (email or "").strip().lower() in {e.lower() for e in HIS_EMAILS}
+
+
+def identity_origin() -> str:
+    """Where git found the identity it would use here: the file, or the environment."""
+    out = subprocess.run(["git", "-C", ROOT, "config", "--show-origin", "--get", "user.email"],
+                         capture_output=True, text=True)
+    line = out.stdout.strip()
+    if not line:
+        return ""
+    origin = line.split("\t", 1)[0].replace("file:", "")
+    return origin
+
 # Other names that are still him, each valid only with EMAIL below - the name check
 # is separate from the email check, and the email check is unconditional, so a
 # commit that uses one of these with any other address still fails.
@@ -57,10 +83,10 @@ def identity_problems(name: str, email: str, role: str, ref: str = "") -> List[s
     where = (" (%s)" % ref) if ref else ""
     if role == "committer" and (name.strip(), email.strip().lower()) == MERGE_COMMITTER:
         return problems
-    if email.strip().lower() != EMAIL:
+    if not is_his_email(email):
         problems.append(
-            "%s email%s is %r, and every commit on this repository must be %s"
-            % (role, where, email, EMAIL)
+            "%s email%s is %r, and every commit on this repository must be %s or his GitHub "
+            "web-editor address %s" % (role, where, email, EMAIL, NOREPLY[0])
         )
     if FORBIDDEN_NAME.search(name or ""):
         problems.append(
@@ -131,16 +157,26 @@ def staged_identity() -> List[str]:
         out = subprocess.run(["git", "-C", ROOT, "var", var], capture_output=True, text=True)
         if out.returncode != 0:
             problems.append(
-                "%s identity: git cannot resolve one in this clone, so a commit here would "
-                "record whatever the environment falls back to. Set user.name and user.email "
-                "to %s <%s>." % (role, NAME, EMAIL))
+                "%s identity: git resolves no identity at all here, so a commit would record "
+                "whatever the environment falls back to. Set user.name and user.email to "
+                "%s <%s>." % (role, NAME, EMAIL))
             continue
         # "Name <email> 1700000000 +0000"
         text = out.stdout.strip()
         match = re.match(r"^(.*?)\s*<([^>]*)>", text)
         if not match:
             continue
-        problems += identity_problems(match.group(1), match.group(2), role, "about to be committed")
+        name, email = match.group(1), match.group(2)
+        problems += identity_problems(name, email, role, "about to be committed")
+        if (name.strip(), email.strip().lower()) == AGENT_IDENTITY:
+            # Not "nothing is configured": this machine configures it, and says so, one layer
+            # down from the repository. A refusal that misdescribes the state is the same fault.
+            origin = identity_origin() or "this machine's system config"
+            problems.append(
+                "%s identity came from %s, which sets %s <%s>: a clone that inherits it commits "
+                "as the agent. Pin it for the commit itself - GIT_AUTHOR_NAME, GIT_AUTHOR_EMAIL, "
+                "GIT_COMMITTER_NAME, GIT_COMMITTER_EMAIL - not only in .git/config."
+                % (role, origin, AGENT_IDENTITY[0], AGENT_IDENTITY[1]))
     return problems
 
 
