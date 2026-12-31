@@ -268,6 +268,15 @@ def figure_in_the_first_cell(root: str, rel: str = "README.md") -> bool:
     return True
 
 
+def plant_a_crlf(root: str) -> bool:
+    """Commit a text file that carries a CRLF: the state the checkout-bytes guard exists for."""
+    path = os.path.join(root, "docs", "crlf-probe.md")
+    with open(path, "wb") as handle:
+        handle.write(b"a line\r\n")
+    git(root, "add", "docs/crlf-probe.md")
+    return True
+
+
 def digest(root: str) -> str:
     """A hash of every file in the tree: the proof that a mutation changed something, anywhere."""
     running = hashlib.sha256()
@@ -331,6 +340,8 @@ CASES = [
     ("scripts/check_docs_guard_counts.py",
      lambda r: bump_number(r, "README.md", r"(\d+) of the \d+ guards"),
      "a guard count in the README that the runner does not produce"),
+    ("scripts/check_checkout_bytes.py", plant_a_crlf,
+     "a tracked text file that carries a CRLF"),
     ("scripts/check_page_complete.py", lambda r: truncate(r, "docs/index.html"),
      "the page written as a 10-byte prefix"),
     ("scripts/check_canary.py", lambda r: truncate(r, "canary/plain.py", 0),
