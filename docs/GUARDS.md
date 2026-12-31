@@ -5,6 +5,9 @@
 193-test suite, and fails if any guard fails, if a guard examines nothing without declaring that it
 does, or if fewer guards ran than the floor in `scripts/check_all.json`.
 
+The rules every guard here follows - what a planted fault proves, what a sentinel has to be
+absent from, and what a floor may be - are in `docs/GUARD-RULES.md`.
+
 ## The sweep takes about two minutes
 
 On one core of the machine this repository is written on, measured on 2026-12-29: 101 seconds for
