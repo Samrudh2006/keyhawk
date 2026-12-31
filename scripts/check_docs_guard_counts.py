@@ -23,6 +23,7 @@ nobody can check.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import sys
@@ -85,6 +86,34 @@ def expected() -> dict:
     return allowed
 
 
+def config_problems() -> list:
+    """The runner's own configuration, against the runner's own enumeration.
+
+    check_all.json states a floor and two tables of named guards, and its note claims "raising
+    either is welcome, lowering either is a red build". Nothing checked that: measured
+    2026-12-31, guard_floor 47 -> 40 left every guard green, because a floor below the number of
+    guards only means fewer must run, and needs_arguments naming a file that does not exist was
+    never read at all. A claim in a note is a claim, and this repository's rule is that a claim
+    comes from the file that owns it.
+    """
+    problems = []
+    guards = {os.path.relpath(path, ROOT).replace(os.sep, "/") for path, _ in check_all.guards()}
+    floor = check_all._guard_floor()
+    if floor != len(guards):
+        problems.append("scripts/check_all.json states guard_floor %d and the runner enumerates "
+                        "%d guard(s); a floor below the enumeration lets a guard be deleted "
+                        "without a red build" % (floor, len(guards)))
+    with open(check_all.CONFIG, encoding="utf-8") as handle:
+        config = json.load(handle)
+    for table in ("needs_arguments", "ci_parity_exceptions"):
+        for rel in sorted(config.get(table) or {}):
+            if rel not in guards:
+                problems.append("scripts/check_all.json names %r in %s and no such guard is in the "
+                                "runner's enumeration, so the entry protects nothing"
+                                % (rel, table))
+    return problems
+
+
 def problems_in(text: str, where: str, counts: dict) -> list:
     total = max(counts["the number of guards the sweep runs"])
     runs = counts["the guards a full sweep runs"]
@@ -135,7 +164,7 @@ def main(argv=None) -> int:
 
     counts = expected()
     documents = args.docs or list(DOCS)
-    failures, read = [], 0
+    failures, read = config_problems(), 0
     for rel in documents:
         path = os.path.join(ROOT, rel)
         if not os.path.exists(path):
