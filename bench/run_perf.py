@@ -26,6 +26,8 @@ import time
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, "scripts"))
+import stamp  # noqa: E402
 
 
 def machine() -> dict:
@@ -85,7 +87,7 @@ def main() -> int:
     files = sum(r["files"] for r in rows)
     size = sum(r["bytes"] for r in rows)
     result = {
-        "measured_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "measured_at": stamp.source_time(HERE, ["keyhawk", "bench/results/public.json"]),
         "corpus": os.path.abspath(args.corpus),
         "note": "one pass per tree in the scanner's default configuration, timed with "
                 "time.perf_counter around scan_tree; the rate is for the machine below, "

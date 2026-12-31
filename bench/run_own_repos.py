@@ -23,6 +23,8 @@ import time
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, "scripts"))
+import stamp  # noqa: E402
 
 from keyhawk.engine import decode_text, scan_text, walk_files  # noqa: E402
 
@@ -84,7 +86,7 @@ def _write(out: str, repos: dict, rules: set, args, final: bool) -> None:
         "tool": "keyhawk",
         "measurement": "own-repositories",
         "complete": final,
-        "measured_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "measured_at": stamp.source_time(HERE, ["bench/labels.json"]),
         "rules": sorted(rules) or ["every rule"],
         "limits": {
             "max_files_per_repo": args.max_files_per_repo,

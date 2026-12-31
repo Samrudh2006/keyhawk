@@ -87,8 +87,11 @@ def main() -> int:
 
     labels = json.load(open(os.path.join(HERE, "bench", "labels.json")))
     root = tempfile.mkdtemp(prefix="keyhawk-public-")
-    from datetime import datetime, timezone
-    result = {"measured_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    sys.path.insert(0, os.path.join(HERE, "scripts"))
+    import stamp
+    # The run's own inputs, not the clock: the label file is what every match is scored against,
+    # and SOURCE_DATE_EPOCH pins it when a reproducible build asks. scripts/stamp.py says why.
+    result = {"measured_at": stamp.source_time(HERE, ["bench/labels.json"]),
               "cloned_at_head": True, "repos": [], "tools": ["keyhawk"],
               "rule_note": "keyhawk's JSON report carries no rule id, so .rule is null on every finding",
               "labels_source": "bench/labels.json"}
