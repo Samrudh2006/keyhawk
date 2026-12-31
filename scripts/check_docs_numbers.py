@@ -19,10 +19,11 @@ front of a claim noun is skipped here, and how many bounds were skipped is print
 swallowed: a guard that examined nothing must not print success, and one that skipped something
 says so.
 
-One form this guard does not read at all: a figure written as a dash range, "5-7 files". The
-number patterns need whitespace after the number, and the lookbehind that keeps "2026-12-24" from
-reading as "24" blocks the second bound too, so that form is unchecked rather than passed. It is
-written down here because a gap on the record is not the same as a green line.
+A dash range, "5-7 files", is read as one range rather than two numbers or nothing: the dash form
+is matched before any single number, and its leading lookbehind is what keeps "2026-12-24" out -
+the "12" and the "24" inside a date are both preceded by a dash, so neither starts a range. A date
+followed by a claim noun is therefore read as neither a range nor a count claim, which is the
+right answer for a date. The lookbehind on the single-number patterns is untouched.
 
 Two measurements share the README: the current corpus in `bench/results/public.json`
 and the 2026-12-24 four-tool comparison, which left no result file. So the guard
@@ -136,6 +137,26 @@ RANGE = re.compile(r"(?<![\w.-])(?P<a>\d[\d,]*(?:\.\d+)?%?|" + NUMBER_WORDS + r"
                    r"(?:\w+\s+){0,2}?" + CLAIM_NOUNS + r"\b", re.I)
 
 
+# A dash range is matched before any single number, so it is read as one thing instead of being
+# invisible. The leading lookbehind is what keeps "2026-12-24" out: the "12" and the "24" inside a
+# date are both preceded by a dash, so neither can start a range, and a date in front of a claim
+# noun is therefore read as neither a range nor a count claim. The lookbehind on the single-number
+# patterns is left exactly as it was.
+DASH_RANGE = re.compile(r"(?<![\w.-])(?P<a>\d[\d,]*(?:\.\d+)?%?)-(?P<b>\d[\d,]*(?:\.\d+)?%?)\s+"
+                        r"(?:\w+\s+){0,2}?" + CLAIM_NOUNS + r"\b", re.I)
+
+
+def dash_range_spans(text: str) -> tuple:
+    """Spans of both bounds of every dash range, and how many dash ranges there are."""
+    spans: list = []
+    count = 0
+    for match in DASH_RANGE.finditer(text):
+        count += 1
+        spans.append(match.span("a"))
+        spans.append(match.span("b"))
+    return spans, count
+
+
 def number_of(token: str, words: dict) -> float | None:
     token = token.replace(",", "").rstrip("%")
     if re.fullmatch(r"\d+(?:\.\d+)?", token):
@@ -197,6 +218,11 @@ def check_section(text: str, accounted: set, allowed: set, where: str, stats: di
     failures = []
     words = check_page.word_numbers()
     spans = range_bounds(text, words)
+    dash_spans, dash_count = dash_range_spans(text)
+    if stats is not None:
+        stats["dash"] = stats.get("dash", 0) + dash_count
+        stats["skipped"] = stats.get("skipped", 0) + 2 * dash_count
+    spans.extend(dash_spans)
     for match in CLAIM_DIGITS.finditer(text):
         if in_a_range(match.span(1), spans):
             if stats is not None:
@@ -229,26 +255,32 @@ def self_test(verbose: bool = True) -> int:
     accounted = {"9"}
     allowed: set = set()
     cases = [
-        ("a range's upper bound is not a claim", "5 to 7 findings came back", 0, 1),
-        ("a number in front of a claim noun is still a claim", "9 findings came back", 0, 0),
-        ("an unaccounted number outside a range still fails", "5 to 7 findings and 40 files", 1, 1),
-        ("a falling range is not a failure", "171.1 to 169.3 files/s over the run", 0, 1),
-        ("a range whose noun is not a claim noun is left alone", "5 to 7 repos", 0, 0),
-        ("a range written with number words", "between five and seven files", 0, 1),
+        ("a range's upper bound is not a claim", "5 to 7 findings came back", 0, 1, 0),
+        ("a number in front of a claim noun is still a claim", "9 findings came back", 0, 0, 0),
+        ("an unaccounted number outside a range still fails", "5 to 7 findings and 40 files", 1, 1, 0),
+        ("a falling range is not a failure", "171.1 to 169.3 files/s over the run", 0, 1, 0),
+        ("a range whose noun is not a claim noun is left alone", "5 to 7 repos", 0, 0, 0),
+        ("a range written with number words", "between five and seven files", 0, 1, 0),
         ("a hyphenated number word is one number, not a range",
-         "thirty-three repositories were scanned", 1, 0),
+         "thirty-three repositories were scanned", 1, 0, 0),
+        ("a dash range is read as one range", "5-7 files were scanned", 0, 2, 1),
+        ("a single number is still a claim", "5 files were scanned", 1, 0, 0),
+        ("a date in front of a claim noun is neither a range nor a claim",
+         "2026-12-24 files were scanned", 0, 0, 0),
+        ("a falling dash range does not fail", "9-3 findings came back", 0, 2, 1),
     ]
     failed = 0
-    for name, text, want_failures, want_skipped in cases:
-        stats = {"skipped": 0}
+    for name, text, want_failures, want_skipped, want_dash in cases:
+        stats = {"skipped": 0, "dash": 0}
         failures = check_section(text, accounted, allowed, "case", stats)
-        ok = len(failures) == want_failures and stats["skipped"] == want_skipped
+        ok = (len(failures) == want_failures and stats["skipped"] == want_skipped
+              and stats["dash"] == want_dash)
         failed += 0 if ok else 1
         if verbose or not ok:
-            print("%s %s: expected %d failure(s) and %d skipped, got %d and %d%s"
-                  % ("ok  " if ok else "FAIL", name, want_failures, want_skipped,
-                     len(failures), stats["skipped"],
-                     "" if ok else " - " + "; ".join(failures)))
+            print("%s %s: expected %d failure(s), %d skipped and %d dash range(s); got %d, %d and "
+                  "%d%s" % ("ok  " if ok else "FAIL", name, want_failures, want_skipped,
+                            want_dash, len(failures), stats["skipped"], stats["dash"],
+                            "" if ok else " - " + "; ".join(failures)))
     print("%d of %d cases behaved as the guard claims" % (len(cases) - failed, len(cases)))
     return 0 if failed == 0 else 1
 
@@ -269,7 +301,7 @@ def main(argv: list | None = None) -> int:
     allowed = {key.replace(",", "").rstrip("%") for key in check_page.ALLOWED}
     failures: list = []
     checks = 0
-    stats = {"skipped": 0}
+    stats = {"skipped": 0, "dash": 0}
 
     for rel in DOCS:
         with open(os.path.join(ROOT, rel), encoding="utf-8") as fh:
@@ -375,8 +407,9 @@ def main(argv: list | None = None) -> int:
         print("%d of %d checks failed" % (len(failures), checks))
         return 1
     print("README and bench/RESULTS.md state only figures the committed files produce "
-          "(%d sections checked, %d range bound(s) skipped: a range's bound is not a claim "
-          "about a single value)" % (checks, stats["skipped"]))
+          "(%d sections checked, %d range bound(s) skipped - a range's bound is not a claim "
+          "about a single value - of which %d came from %d dash range(s))"
+          % (checks, stats["skipped"], 2 * stats["dash"], stats["dash"]))
     return 0
 
 
