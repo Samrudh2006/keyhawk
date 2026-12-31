@@ -40,6 +40,12 @@ def main(argv=None) -> int:
     examined = 0
     for path in paths:
         name = os.path.relpath(path, ROOT).replace(os.sep, "/")
+        if name == "scripts/check_unverified_exit.py":
+            # Not itself: its own refusal messages quote the literal it looks for, so a run that
+            # scans itself always finds one branch and calls it clean. Vajra hit this on its first
+            # run; the fix there was the colon, which is not enough here because the message that
+            # says "no script was found" also carries it.
+            continue
         lines = open(path, encoding="utf-8").read().split("\n")
         for index, line in enumerate(lines):
             if not any(lit in line for lit in LITERALS) or "print(" not in line:
