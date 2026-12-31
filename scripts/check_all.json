@@ -1,7 +1,7 @@
 {
   "ci_parity_exceptions": {},
   "guard_floor": 47,
-  "note": "self_test_floor: the number of broken figures the self-test proves today; guard_floor: the number of guards that must run, kept equal to the number that runs so deleting one is a red build rather than a quiet slide to the floor. Raising either is welcome, lowering either is a red build. profiles: a named subset of the sweep for an environment that cannot run all of it; every exclusion names the guard, why it cannot run there, and the route it runs by instead, and the profile's floor is the number that must still run.",
+  "note": "self_test_floor: the number of broken figures the self-test proves today; guard_floor: the number of guards that must run, kept equal to the number that runs so deleting one is a red build rather than a quiet slide to the floor. Raising either is welcome, lowering either is a red build. needs_arguments: a guard that cannot run without a fixture or a run directory, named with the reason, so the runner does not decide that by reading argparse's error text. profiles: a named subset of the sweep for an environment that cannot run all of it; every exclusion names the guard, why it cannot run there, and the route it runs by instead, and the profile's floor is the number that must still run.",
   "profiles": {
     "ci": {
       "floor": 46,
@@ -13,5 +13,6 @@
       }
     }
   },
-  "self_test_floor": 5
+  "self_test_floor": 5,
+  "needs_arguments": {}
 }

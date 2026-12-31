@@ -63,6 +63,21 @@ def _supports(path: str, flag: str) -> bool:
         return False
 
 
+def _needs_arguments() -> dict:
+    """Guards that cannot be run blind, named with the reason they cannot.
+
+    This used to be decided by reading argparse's error text out of a guard's stderr - a skip
+    whose trigger was a message string. A guard that failed for any other reason containing that
+    phrase was skipped, and a guard whose message changed started failing, and nothing said which
+    of the two had happened. A table entry is the same decision, made where a reader can see it.
+    """
+    try:
+        with open(CONFIG, encoding="utf-8") as fh:
+            return {str(k): str(v) for k, v in (json.load(fh).get("needs_arguments") or {}).items()}
+    except (OSError, ValueError):
+        return {}
+
+
 def _not_run() -> dict:
     """Guards that have nothing to examine here, named with the reason they do not run.
 
@@ -219,10 +234,11 @@ def run_all(verbose: bool = True, suite: bool = True, profile: str = "") -> int:
     for path, extra in selected:
         result = _run(path, *extra)
         name = os.path.relpath(path, ROOT)
-        if result.returncode != 0 and "the following arguments are required" in result.stderr:
-            # a guard that needs a fixture or a run directory cannot be called
-            # blind; say so instead of pretending it passed or failed
-            print("skip %s  needs arguments of its own" % name)
+        rel = name.replace(os.sep, "/")
+        if rel in _needs_arguments() and result.returncode != 0:
+            # Declared as unable to run blind: a skip with its reason, not a pass and not a
+            # failure. A guard that returns non-zero for any other reason still fails.
+            print("skip %s  %s" % (name, _needs_arguments()[rel]))
             continue
         # A guard that examined nothing, or one that says in its own line that it is only
         # advising, is neither a pass nor a failure: it is a skip, and it says why.
@@ -251,6 +267,16 @@ def run_all(verbose: bool = True, suite: bool = True, profile: str = "") -> int:
         failures += run_suite(verbose)
     for name, reason in sorted(_not_run().items()):
         print("skip %s  %s" % (name, reason))
+    known = {os.path.relpath(path, ROOT).replace(os.sep, "/") for path, _ in guards()}
+    for rel, why in sorted(_needs_arguments().items()):
+        if rel not in known:
+            failures += 1
+            print("FAIL needs_arguments names %s, which is not a guard this repository has"
+                  % rel, file=sys.stderr)
+        elif len(why.strip()) < 20:
+            failures += 1
+            print("FAIL needs_arguments names %s without a reason a reader could weigh" % rel,
+                  file=sys.stderr)
     for name, entry in sorted(exclusions.items()):
         print("skip %s  excluded by profile %s: %s  (route: %s)"
               % (name, profile, entry["reason"], entry["route"]))
