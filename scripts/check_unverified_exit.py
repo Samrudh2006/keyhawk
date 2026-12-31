@@ -68,6 +68,15 @@ def main(argv=None) -> int:
                     problems.append("%s:%d prints %r and returns 0 within %d lines"
                                     % (name, index + 1, start.split(":")[0][:20], LOOKAHEAD))
                     break
+    if examined == 0:
+        # Zero is a failure, not a pass. kavacham ported this guard with a literal that occurred
+        # nowhere in its repository, so it examined nothing and printed "ok 0 branch(es)" - a
+        # guard with a floor of 0, indistinguishable from a guard whose pattern is wrong.
+        print("REFUSED: no branch in this repository prints one of %s, so this guard examined "
+              "nothing. Either the wording changed or the pattern is wrong; a guard that checks "
+              "nothing does not report success." % ", ".join(repr(p) for p in PREFIXES),
+              file=sys.stderr)
+        return 3
     if problems:
         for problem in problems:
             print("FAIL " + problem, file=sys.stderr)
