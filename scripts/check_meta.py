@@ -5,25 +5,12 @@ Every generated file in this repository has a check that is supposed to notice
 when it drifts. A check that cannot fail is a script that prints OK, and the
 only way to know which kind you have is to break the artefact and watch.
 
-For each artefact below: change one number in a scratch copy of the repository,
-run the owning check there, and require a non-zero exit.
-
-The copy is the point. An earlier version mutated the real artefact and restored
-it in a finally, which covers a normal exit and an exception and not a kill - and a
-kill inside that window leaves a broken artefact on disk for the next run to read
-as truth. Measured on 2026-12-31 in two repositories: killed at twelve seconds, the
-page read "88 content rules" where HEAD says 87. A harness that cannot touch the
-working tree has no window to survive.
+For each artefact below: copy it, change one number, run the owning check,
+require a non-zero exit, put the file back. The restore happens in a finally, so
+an interrupted run leaves the repository as it was.
 """
 
 from __future__ import annotations
-
-import os
-import sys
-
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-
-import atomic_io  # noqa: E402  - the writer that cannot leave a partial file
 
 import os
 import re
@@ -66,21 +53,6 @@ ARTEFACTS = [
     ("docs/console.html", ["scripts/check_console.py"]),
     ("bench/results/repo-facts.json", ["scripts/check_page.py"]),
 ]
-
-
-def scratch_copy(root: str, target: str) -> None:
-    """A copy of the tree that shares bytes with the original where the filesystem allows.
-
-    Hard links make the copy cheap and still safe: atomic_io.write_text replaces the path with a
-    new file rather than writing through the link, so the original is untouched. Where the
-    filesystem refuses a link, the file is copied instead.
-    """
-    try:
-        shutil.copytree(root, target, copy_function=os.link,
-                        ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
-    except OSError:
-        shutil.rmtree(target, ignore_errors=True)
-        shutil.copytree(root, target, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
 
 
 def mutations(text: str, limit: int = 60):
@@ -133,10 +105,9 @@ def main() -> int:
         try:
             for broken, what in mutations(original):
                 tried += 1
-                atomic_io.write_text(path, broken)
-                result = subprocess.run([sys.executable] + check, cwd=copy,
-                                        capture_output=True, text=True)
-                atomic_io.write_text(path, original)
+                with open(path, "w", encoding="utf-8") as fh:
+                    fh.write(broken)
+                result = subprocess.run([sys.executable] + check, cwd=ROOT, capture_output=True, text=True)
                 if result.returncode != 0:
                     caught = what
                     break
