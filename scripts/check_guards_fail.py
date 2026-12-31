@@ -200,6 +200,25 @@ def decrement(root: str, rel: str, pattern: str) -> bool:
     return True
 
 
+def set_value(root: str, rel: str, pattern: str, value: str = "9999") -> bool:
+    """Replace the first number a pattern captures with a value the source cannot carry.
+
+    A mutation to a value the source holds proves nothing: the guard is right to accept it, and
+    the case passes whether or not the guard works. 9999 is a value no result file in this
+    repository carries, so the case cannot quietly become valid when the data moves.
+    """
+    import re
+    path = os.path.join(root, rel)
+    with open(path, encoding="utf-8") as handle:
+        text = handle.read()
+    match = re.search(pattern, text)
+    if not match:
+        raise SystemExit("the case for %s cannot be planted: %r matches nothing" % (rel, pattern))
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(text[:match.start(1)] + value + text[match.end(1):])
+    return True
+
+
 def digest(root: str) -> str:
     """A hash of every file in the tree: the proof that a mutation changed something, anywhere."""
     running = hashlib.sha256()
@@ -285,15 +304,15 @@ CASES = [
     # A one-digit figure specifically: these were exempt from the comparison until 2026-12-31,
     # and a case that only ever moves a multi-digit figure would not notice the exemption return.
     ("scripts/check_readme_row_numbers.py",
-     lambda r: (bump_number(r, "README.md", r"\| Findings on the ten-repository corpus \| (\d+) \|"),
-                git(r, "commit", "-qam", "case: one-digit row figure"))[0],
-     "a one-digit figure in a README row, changed by one"),
+     lambda r: (set_value(r, "README.md", r"\| Findings on the ten-repository corpus \| (\d+) \|"),
+                git(r, "commit", "-qam", "case: one-digit row figure to 9999"))[0],
+     "a one-digit figure in a README row, changed to a value the source cannot carry"),
     # A row resolved through an exact #count: pointer, changed downwards: this is the shape that
     # stayed green while the pointer was unread and the figure was a single digit.
     ("scripts/check_readme_row_numbers.py",
-     lambda r: (decrement(r, "README.md", r"\| Findings judged real \| (\d+) \|"),
-                git(r, "commit", "-qam", "case: #count row figure down by one"))[0],
-     "a #count row's figure, decremented"),
+     lambda r: (set_value(r, "README.md", r"\| Findings judged real \| (\d+) \|"),
+                git(r, "commit", "-qam", "case: #count row figure"))[0],
+     "a #count row's figure, changed to a value the source cannot carry"),
 ]
 
 

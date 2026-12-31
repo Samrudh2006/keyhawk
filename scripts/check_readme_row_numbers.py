@@ -290,13 +290,10 @@ def check(repo: str, ref: str = "HEAD") -> tuple[list[str], int, int, int]:
         body = [re.sub(r"per\s+1,?000", "per thousand", cell) for cell in body]
         # Single digits were dropped here with `len(norm(n)) > 1` until 2026-12-31, which exempted
         # every one-digit figure in every row from the comparison - and a one-digit figure is
-        # exactly the shape a real drift takes. Measured in this repository, not borrowed: with the
-        # filter in place, committing the README row "Findings judged real: 6" as 5 still passed.
-        # With it gone the same commit is refused - STALE, because bench/labels.json carries no 5.
-        # The tell is the compared count: it rises by the number of one-digit figures now checked.
-        # Only 0 and 1 are noise: "0 false positives" and "1 of 300" appear in rows about something
-        # else. A mutation to a value the source does carry proves nothing either way, so the case
-        # above mutates to a value the source does not hold.
+        # exactly the shape a real drift takes. Measured in this repository, in a clone with the
+        # mutation committed: "Findings on the ten-repository corpus" 6 -> 5 and 6 -> 7 are both
+        # reported STALE, and before the change neither was compared. Only 0 and 1 are noise now:
+        # "0 false positives" and "1 of 300" appear in rows that are about something else.
         stated = {norm(n) for cell in body for n in NUMBER.findall(cell)
                   if norm(n) not in ("0", "1")}
         found = SOURCE.findall(cells[column])
