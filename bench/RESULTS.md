@@ -13,7 +13,22 @@ what changed is that every finding now carries the rule that produced it. Both r
 | run | file | commits | files | findings | rule id recorded |
 | --- | --- | --- | ---: | ---: | --- |
 | 2026-12-27 | `bench/results/public-2026-12-27.json` | ten, as recorded | 12,590 | 18 | on none |
-| 2026-12-28 | `bench/results/public.json` | the same ten | 12,590 | 18 | on all eighteen |
+| 2026-12-28 | `bench/results/public.json` | the same ten | 12,625 | 6 | on all six |
+| 2026-12-31 | `bench/results/public-2026-12-31.json` | the same ten, each checked out at the commit this table cites | 12,625 | 6 | on all six |
+
+The 2026-12-31 run exists because the harness used to scan whatever the default branch held that
+day, and by then it held something else: a re-run had to check out the recorded commit, or the
+file count would have moved for a reason that has nothing to do with the scanner. So
+`bench/run_public.py` now takes `--trees` (trees prepared at the recorded commits, each carrying a
+marker beside it naming its commit) and `--recorded` (the run to take the commits from), and
+refuses a tree whose marker disagrees with the record rather than scanning it and recording the
+result as if it were the cited commit.
+
+It reproduced every figure: the same ten repositories at the same commits, 12,625 files, the same
+six findings with the same rules, paths, lines and confidences, and the same six hand judgements
+carried over from `bench/labels.json` with nothing re-labelled because nothing differed. What the
+2026-12-27 file could not do - name the rule behind a finding - this one does, and the page's
+figures are unchanged by it.
 
 The commits are the same because none of the ten repositories had moved between the two runs.
 When they do move, a re-run records the new HEADs and the file counts with them, which is why

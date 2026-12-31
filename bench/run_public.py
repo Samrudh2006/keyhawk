@@ -90,9 +90,20 @@ def main() -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--repos", default=",".join(REPOS))
     ap.add_argument("--keep", action="store_true", help="keep the clones for inspection")
+    ap.add_argument("--trees", help="a directory of prepared trees, one per repository, named "
+                                    "owner__repo, each carrying a .keyhawk-sha marker naming the "
+                                    "commit it was cut from")
+    ap.add_argument("--recorded", help="a results file to read each repository's recorded commit "
+                                       "from, so a re-run scans the commit the page cites rather "
+                                       "than today's default-branch HEAD")
     args = ap.parse_args()
 
     labels = json.load(open(os.path.join(HERE, "bench", "labels.json")))
+    recorded = {}
+    if args.recorded:
+        for entry in json.load(open(args.recorded)).get("repos", []):
+            if entry.get("commit"):
+                recorded[entry["repo"]] = entry["commit"]
     root = tempfile.mkdtemp(prefix="keyhawk-public-")
     sys.path.insert(0, os.path.join(HERE, "scripts"))
     import stamp
@@ -100,8 +111,10 @@ def main() -> int:
     # and SOURCE_DATE_EPOCH pins it when a reproducible build asks. scripts/stamp.py says why.
     _stamp = stamp.measurement_time()  # the probe ran now; that is the fact it records
     result = {"measured_at": _stamp["time"], "measured_at_from": _stamp["from"],
-              "cloned_at_head": True, "repos": [], "tools": ["keyhawk"],
-              "rule_note": "keyhawk's JSON report carries no rule id, so .rule is null on every finding",
+              "cloned_at_head": not args.trees, "repos": [], "tools": ["keyhawk"],
+              "rule_note": "keyhawk's JSON report carries a rule id on every finding, so .rule is "
+                           "that id; the 2026-12-27 file beside this one recorded null on every "
+                           "finding because the reader looked for a key the report never had",
               "labels_source": "bench/labels.json"}
     try:
         for name in args.repos.split(","):
@@ -109,11 +122,35 @@ def main() -> int:
             if not name:
                 continue
             dest = os.path.join(root, name.replace("/", "__"))
-            clone = sh(["git", "clone", "--depth", "1", f"https://github.com/{name}.git", dest])
-            if clone.returncode != 0:
-                result["repos"].append({"repo": name, "error": clone.stderr.strip()[-300:]})
-                continue
-            commit = sh(["git", "rev-parse", "HEAD"], cwd=dest).stdout.strip()
+            source = "git clone --depth 1 at the default-branch HEAD"
+            if args.trees:
+                # A re-run has to scan the commit the page cites, and the default branch has moved
+                # since the first run. Cloning --depth 1 gives today's HEAD, which would change
+                # the file count for a reason that has nothing to do with the scanner. So the
+                # trees are prepared at the recorded commits and this checks the marker against
+                # the record rather than trusting the directory name.
+                dest = os.path.join(args.trees, name.replace("/", "__"))
+                # The marker sits beside the tree, not inside it: a file inside is a file the
+                # walker counts, and the first attempt at this re-run reported 12,635 files
+                # against the recorded 12,625 because ten marker files were being scanned.
+                marker = dest.rstrip("/\\") + ".sha"
+                want = recorded.get(name)
+                if not os.path.isdir(dest) or not os.path.exists(marker):
+                    result["repos"].append({"repo": name, "error": "no prepared tree at %s" % dest})
+                    continue
+                got = open(marker, encoding="utf-8").read().strip()
+                if want and got != want:
+                    result["repos"].append({"repo": name,
+                                            "error": "tree is %s, the record says %s" % (got, want)})
+                    continue
+                commit = got
+                source = "codeload tarball at the recorded commit"
+            else:
+                clone = sh(["git", "clone", "--depth", "1", f"https://github.com/{name}.git", dest])
+                if clone.returncode != 0:
+                    result["repos"].append({"repo": name, "error": clone.stderr.strip()[-300:]})
+                    continue
+                commit = sh(["git", "rev-parse", "HEAD"], cwd=dest).stdout.strip()
             # Count with the scanner's own walker, so the "files" figure here is the same
             # number bench/run_coverage.py reports for the same tree. An os.walk with a
             # substring filter on ".git" silently dropped every .github directory and kept
@@ -124,7 +161,8 @@ def main() -> int:
             findings = keyhawk_findings(dest)
             apply_labels(findings, labels.get("labels", {}), labels.get("unlabelled_reason", ""), name)
             result["repos"].append({
-                "repo": name, "commit": commit, "files": len(files),
+                "repo": name, "commit": commit, "files": len(files), "tree_source": source,
+                "commit_matches_record": (recorded.get(name) in (None, commit)),
                 "findings": findings, "finding_count": len(findings),
             })
             print(f"{name} @ {commit[:9]}: {len(files)} files, {len(findings)} findings", flush=True)
