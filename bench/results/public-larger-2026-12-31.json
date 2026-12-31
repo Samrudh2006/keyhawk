@@ -1,7 +1,7 @@
 {
   "cloned_at_head": false,
-  "labels_source": "bench/labels.json",
-  "measured_at": "2026-12-31T12:04:03Z",
+  "labels_source": "bench/labels-larger-2026-12-31.json",
+  "measured_at": "2026-12-31T12:25:09Z",
   "measured_at_from": "the measurement",
   "repos": [
     {

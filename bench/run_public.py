@@ -93,12 +93,16 @@ def main() -> int:
     ap.add_argument("--trees", help="a directory of prepared trees, one per repository, named "
                                     "owner__repo, each carrying a .keyhawk-sha marker naming the "
                                     "commit it was cut from")
+    ap.add_argument("--labels", default=os.path.join(HERE, "bench", "labels.json"),
+                    help="the judgement file for THIS corpus; one label file per corpus, because a "
+                         "label belongs to a run and a merged file makes every figure compute over "
+                         "both")
     ap.add_argument("--recorded", help="a results file to read each repository's recorded commit "
                                        "from, so a re-run scans the commit the page cites rather "
                                        "than today's default-branch HEAD")
     args = ap.parse_args()
 
-    labels = json.load(open(os.path.join(HERE, "bench", "labels.json")))
+    labels = json.load(open(args.labels, encoding="utf-8"))
     recorded = {}
     if args.recorded:
         with open(args.recorded, encoding="utf-8") as handle:
@@ -117,7 +121,7 @@ def main() -> int:
               "rule_note": "keyhawk's JSON report carries a rule id on every finding, so .rule is "
                            "that id; the 2026-12-27 file beside this one recorded null on every "
                            "finding because the reader looked for a key the report never had",
-              "labels_source": "bench/labels.json"}
+              "labels_source": os.path.relpath(args.labels, HERE).replace(os.sep, "/")}
     try:
         for name in args.repos.split(","):
             name = name.strip()

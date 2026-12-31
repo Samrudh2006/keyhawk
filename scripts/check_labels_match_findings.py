@@ -32,10 +32,17 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # file. Two corpora are measured now - ten repositories at recorded commits and six more at their
 # commits on 2026-12-31 - and a label has to cover a finding in whichever run reports it, while a
 # label no current run reports is still a claim about a run that no longer exists.
-RUNS = [os.path.join(ROOT, "bench", "results", "public.json"),
-        os.path.join(ROOT, "bench", "results", "public-larger-2026-12-31.json")]
-RESULTS = RUNS[0]
-LABELS = os.path.join(ROOT, "bench", "labels.json")
+# Each run with the label file that judges it. One label file per corpus: merging them made the
+# figure generators compute the ten-repository rows over sixteen repositories and publish
+# "8 of 6", a precision no corpus can have.
+RUNS = [
+    (os.path.join(ROOT, "bench", "results", "public.json"),
+     os.path.join(ROOT, "bench", "labels.json")),
+    (os.path.join(ROOT, "bench", "results", "public-larger-2026-12-31.json"),
+     os.path.join(ROOT, "bench", "labels-larger-2026-12-31.json")),
+]
+RESULTS = RUNS[0][0]
+LABELS = RUNS[0][1]
 RUNNER = os.path.join(ROOT, "bench", "run_public.py")
 
 
@@ -53,18 +60,20 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--results", default=RESULTS)
     args = ap.parse_args(argv)
 
-    runs = [(args.results, json.load(open(args.results, encoding="utf-8")))]
     if args.results == RESULTS:
-        runs = [(path, json.load(open(path, encoding="utf-8"))) for path in RUNS if os.path.exists(path)]
-    labels = json.load(open(args.labels, encoding="utf-8"))
+        pairs = [(where, labels_path) for where, labels_path in RUNS if os.path.exists(where)]
+    else:
+        pairs = [(args.results, args.labels)]
     rp = runner()
 
-    judged_labels = labels.get("labels", {})
     failures: list[str] = []
     reproduced = 0
     findings = []
     every_key: set = set()
-    for where, run in runs:
+    for where, labels_path in pairs:
+        run = json.load(open(where, encoding="utf-8"))
+        labels = json.load(open(labels_path, encoding="utf-8"))
+        judged_labels = labels.get("labels", {})
         names = os.path.basename(where)
         keys = {rp.label_key(repo["repo"], f["path"]): (repo["repo"], f)
                 for repo in run["repos"] for f in repo["findings"]}
@@ -88,10 +97,12 @@ def main(argv: list[str] | None = None) -> int:
                     reproduced += 1
 
     # A label for a finding no current run reports.
-    for key in judged_labels:
-        if key not in every_key:
-            failures.append("bench/labels.json judges %r, which no current run reports: a label for a "
-                            "finding that left the run is a claim about a run that no longer exists" % key)
+    for labels_path in {p for _w, p in pairs}:
+        for key in json.load(open(labels_path, encoding="utf-8")).get("labels", {}):
+            if key not in every_key:
+                failures.append("bench/labels.json judges %r, which no current run reports: a label "
+                                "for a finding that left the run is a claim about a run that no "
+                                "longer exists" % key)
 
     tally: dict[str, int] = {}
     for _repo, f, _names in findings:
@@ -103,8 +114,8 @@ def main(argv: list[str] | None = None) -> int:
         print("%d of %d findings disagree with the judgements" % (len(failures), len(findings)))
         return 1
     print("bench/labels.json and the committed runs are the same set: %d judgements cover %d findings "
-          "(%s), and %d committed verdicts are reproduced from the label file"
-          % (len(judged_labels), len(findings),
+          "(%s), and %d committed verdicts are reproduced from the label files"
+          % (len(every_key), len(findings),
              ", ".join("%d %s" % (n, name) for name, n in sorted(tally.items())), reproduced))
     return 0
 

@@ -574,10 +574,7 @@ def main(argv: list[str] | None = None) -> int:
     # counts imported above, or named in ALLOWED with its reason. A presence check
     # lets a wrong figure sit beside a right one; this does not.
     values: list = []
-    sources = [RESULTS, COVERAGE, COVERAGE_PUBLIC, REMOVAL, os.path.join(ROOT, "bench", "labels.json")]
-    if os.path.exists(LARGER):
-        sources += [LARGER, LARGER_LIST]
-    for path in sources:
+    for path in (RESULTS, COVERAGE, COVERAGE_PUBLIC, REMOVAL, os.path.join(ROOT, "bench", "labels.json")):
         with open(path) as fh:
             numbers_in(json.load(fh), values)
     # The page states the four-tool comparison, and a comparison is counts over hits, which the
@@ -614,9 +611,17 @@ def main(argv: list[str] | None = None) -> int:
         for repo in larger["repos"]:
             for finding in repo["findings"]:
                 judged[finding.get("judged")] = judged.get(finding.get("judged"), 0) + 1
+            # Its own counts, and the lines its findings sit on, are figures the page states.
+            values.extend([repo["files"], repo["finding_count"]])
+            values.extend(f["line"] for f in repo["findings"] if f.get("line"))
         values.extend([larger["totals"]["files"] + run["totals"]["files"],
                        larger["totals"]["findings"] + run["totals"]["findings"],
-                       larger["totals"]["repos"] + run["totals"]["repos"]])
+                       larger["totals"]["repos"] + run["totals"]["repos"],
+                       larger["totals"]["files"], larger["totals"]["findings"],
+                       larger["totals"]["repos"]])
+        # The run's date, which the page states as the day it was measured.
+        for part in re.findall(r"\d+", str(larger.get("measured_at", ""))[:10]):
+            values.append(int(part))
     values.extend(judged.values())
     # The page says how many of the rules fired on this corpus. That is a count over the run's
     # own rule ids, so it is derived here rather than left to match a number by luck.

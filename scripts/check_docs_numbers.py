@@ -50,8 +50,6 @@ _spec.loader.exec_module(check_page)
 
 DOCS = ["README.md", os.path.join("bench", "RESULTS.md")]
 RESULT_FILES = ["bench/results/public.json",
-                "bench/results/public-larger-2026-12-31.json",
-                "bench/corpus-larger-2026-12-31.json",
                 "bench/results/perf-2026-12-28.json",
                 "bench/results/scanline-experiments-2026-12-28.json",
                 "bench/results/perf-2026-12-28-after-candidate-index.json",
@@ -124,7 +122,14 @@ def accounted_values() -> set:
             judged[finding.get("judged")] = judged.get(finding.get("judged"), 0) + 1
     values.extend([larger["totals"]["files"] + run["totals"]["files"],
                    larger["totals"]["findings"] + run["totals"]["findings"],
-                   larger["totals"]["repos"] + run["totals"]["repos"]])
+                   larger["totals"]["repos"] + run["totals"]["repos"],
+                   larger["totals"]["files"], larger["totals"]["findings"],
+                   larger["totals"]["repos"]])
+    for repo in larger["repos"]:
+        values.extend([repo["files"], repo["finding_count"]])
+        values.extend(f["line"] for f in repo["findings"] if f.get("line"))
+    for part in str(larger.get("measured_at", ""))[:10].replace("-", " ").split():
+        values.append(int(part))
     values.extend(judged.values())
     out = set()
     for value in values:
