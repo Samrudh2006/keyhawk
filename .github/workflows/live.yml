@@ -1,10 +1,25 @@
 name: live
 
-# The one guard a push cannot run: scripts/check_live.py compares the page GitHub Pages is
-# serving with the copy in this checkout, and a push runs before the deploy exists. It is
-# excluded from the ci profile in scripts/check_all.json by name, with this file as its route,
-# and scripts/check_ci_parity.py fails if this file stops running it.
+# The one guard a push cannot run at the moment it runs: scripts/check_live.py compares the
+# page GitHub Pages is serving with the copy in this checkout, and a push starts before the
+# deploy exists. It is excluded from the ci profile in scripts/check_all.json by name, with
+# this file as its route, and scripts/check_ci_parity.py fails if this file stops running it.
+#
+# The schedule alone was not enough. The cron was registered on 30 Dec 12:09:57Z and by 31 Dec
+# 15:00Z it had produced no run at all - total_count 0 for event=schedule - while the 31 Dec
+# 02:17Z fire came and went. Measured on this account over the week to 31 Dec 15:00Z: a
+# scheduled workflow that fires at all fires 3.46 to 8.71 hours after its cron asked, and three
+# of the fleet's twelve scheduled routes fired nothing in the window. A clock this account does
+# not keep cannot be a guard's only route to being proved.
+#
+# So it runs on the push as well, and waits for the deploy rather than racing it. A push that
+# changes docs/index.html is briefly in exactly the state check_live reports as a mismatch -
+# the served page is the previous commit's copy - and failing a good push for the deploy's
+# timing is the failure this file exists to avoid. The loop below gives the deploy ten minutes
+# and then reports whatever the check says, which is a real answer either way.
 on:
+  push:
+    branches: [main]
   schedule:
     - cron: "17 2 * * *"
   workflow_dispatch:
@@ -12,6 +27,7 @@ on:
 jobs:
   live:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,4 +36,21 @@ jobs:
         with:
           python-version: "3.12"
       - name: the served page is this checkout's page
-        run: python3 scripts/check_live.py
+        run: |
+          # `python3 ... || rc=$?` and not `python3 ...; rc=$?`: this shell runs with -e, so a
+          # bare failing command ends the step before its status can be read, and every
+          # unverified exit would arrive as a crash with no words from the check.
+          for attempt in $(seq 1 20); do
+            rc=0
+            python3 scripts/check_live.py || rc=$?
+            if [ "$rc" -eq 0 ]; then
+              echo "verified on attempt $attempt of 20"
+              exit 0
+            fi
+            echo "attempt $attempt of 20: not this checkout's page yet; the deploy gets ten minutes"
+            sleep 30
+          done
+          echo "ten minutes gone and the check still says:"
+          rc=0
+          python3 scripts/check_live.py || rc=$?
+          exit "$rc"

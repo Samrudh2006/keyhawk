@@ -8,7 +8,7 @@
       "exclude": {
         "scripts/check_live.py": {
           "reason": "it compares the page GitHub Pages is serving with the copy in this checkout, and on a push the deploy has not happened yet, so it would report the deploy lagging behind the commit rather than a stale page; it is the one guard whose subject is the deployed site, not the tree",
-          "route": "nightly .github/workflows/live.yml runs it at 02:17 UTC against main, after the day's deploys have settled"
+          "route": "nightly .github/workflows/live.yml runs it at 02:17 UTC against main, and the same file runs it on every push to main as well, retrying for up to ten minutes while the deploy catches up rather than racing it, so a missed cron is not the only thing between this guard and being proved"
         }
       }
     }
