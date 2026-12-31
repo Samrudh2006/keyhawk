@@ -202,6 +202,11 @@ def run_suite(verbose: bool = True) -> int:
 
 def run_all(verbose: bool = True, suite: bool = True, profile: str = "") -> int:
     failures = 0
+    # Aggregates inherit the codes they aggregate: 1 when something failed, 3 when nothing failed
+    # but something could not be decided, 0 only when every check decided and agreed. Flattening
+    # 3 into 1 makes a gate red for a known reason on every push, and a gate that is red for a
+    # known reason teaches people to ignore red (fleet standard, 2026-12-31).
+    undecided = []
     before = _tree_state()
     selected = guards()
     exclusions: dict = {}
@@ -223,6 +228,12 @@ def run_all(verbose: bool = True, suite: bool = True, profile: str = "") -> int:
             reason = next((line.strip() for line in text.splitlines()
                            if any(marker in line for marker in nothing)), "")
             print("skip %s  %s" % (name, reason))
+            continue
+        if result.returncode == 3:
+            # Could not ask the question. Not a failure, and named so a reader sees the reason.
+            tail = (result.stdout + result.stderr).strip().splitlines()
+            undecided.append((name, tail[-1] if tail else "exit 3"))
+            print("cannot decide %s  %s" % (name, tail[-1] if tail else "exit 3"))
             continue
         if result.returncode != 0:
             failures += 1
@@ -254,8 +265,16 @@ def run_all(verbose: bool = True, suite: bool = True, profile: str = "") -> int:
         print("\nFAIL only %d guards ran and the floor is %d, so a guard was removed from the "
               "repository rather than from a list" % (ran, floor), file=sys.stderr)
     if failures:
-        print("\n%d guard(s) failed  %s" % (failures, tail), file=sys.stderr)
+        print("\n%d failed, %d could not be decided  %s" % (failures, len(undecided), tail),
+              file=sys.stderr)
+        for name, why in undecided:
+            print("  cannot decide %s  %s" % (name, why), file=sys.stderr)
         return 1
+    if undecided:
+        print("\n0 failed, %d could not be decided  %s" % (len(undecided), tail))
+        for name, why in undecided:
+            print("  cannot decide %s  %s" % (name, why))
+        return 3
     print("\nall guards pass  %s" % tail)
     return 0
 
