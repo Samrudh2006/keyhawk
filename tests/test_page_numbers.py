@@ -76,7 +76,9 @@ class PageNumberTests(unittest.TestCase):
                  8: "Eight", 9: "Nine", 10: "Ten", 11: "Eleven", 12: "Twelve"}
         claim = "%s findings is a small sample" % words[self.findings]
         self.assertIn(claim, self.page)
-        self.assert_fails(self.page.replace(claim, "Twenty findings is a small sample", 1),
+        # Every occurrence: the page states this sentence twice now, and replacing one of them
+        # leaves the claim present, which the guard is right to accept.
+        self.assert_fails(self.page.replace(claim, "Twenty findings is a small sample"),
                           "small sample")
 
     def test_the_guard_fails_when_the_rule_counts_move(self):
