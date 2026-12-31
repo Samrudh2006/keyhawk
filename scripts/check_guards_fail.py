@@ -49,6 +49,7 @@ REASONS = {
             "harness can fail",
 }
 DECLARED = {
+    "scripts/check_unverified_exit.py": "fixture",
     "scripts/check_page.py": "generator",
     "scripts/check_page_stamp.py": "generator",
     "scripts/check_docs_numbers.py": "generator",
@@ -181,6 +182,24 @@ def bump_number(root: str, rel: str, pattern: str) -> bool:
     return True
 
 
+def decrement(root: str, rel: str, pattern: str) -> bool:
+    """Lower the first number a pattern captures, by one: the direction that stayed green."""
+    import re
+    path = os.path.join(root, rel)
+    with open(path, encoding="utf-8") as handle:
+        text = handle.read()
+    matches = list(re.finditer(pattern, text))
+    if not matches:
+        raise SystemExit("the case for %s cannot be planted: %r matches nothing" % (rel, pattern))
+    changed = text
+    for match in reversed(matches):
+        value = int(match.group(1).replace(",", ""))
+        changed = changed[:match.start(1)] + str(value - 1) + changed[match.end(1):]
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(changed)
+    return True
+
+
 def digest(root: str) -> str:
     """A hash of every file in the tree: the proof that a mutation changed something, anywhere."""
     running = hashlib.sha256()
@@ -263,6 +282,18 @@ CASES = [
      lambda r: (bump_number(r, "README.md", r"\| Files scanned \| ([\d,]+) \|"),
                 git(r, "commit", "-qam", "case"))[0],
      "a README row whose number its file does not carry"),
+    # A one-digit figure specifically: these were exempt from the comparison until 2026-12-31,
+    # and a case that only ever moves a multi-digit figure would not notice the exemption return.
+    ("scripts/check_readme_row_numbers.py",
+     lambda r: (bump_number(r, "README.md", r"\| Findings on the ten-repository corpus \| (\d+) \|"),
+                git(r, "commit", "-qam", "case: one-digit row figure"))[0],
+     "a one-digit figure in a README row, changed by one"),
+    # A row resolved through an exact #count: pointer, changed downwards: this is the shape that
+    # stayed green while the pointer was unread and the figure was a single digit.
+    ("scripts/check_readme_row_numbers.py",
+     lambda r: (decrement(r, "README.md", r"\| Findings judged real \| (\d+) \|"),
+                git(r, "commit", "-qam", "case: #count row figure down by one"))[0],
+     "a #count row's figure, decremented"),
 ]
 
 

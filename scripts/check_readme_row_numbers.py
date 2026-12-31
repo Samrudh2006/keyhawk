@@ -45,7 +45,7 @@ import sys
 
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 SOURCE = re.compile(r"`?(?:([A-Za-z0-9_.-]+):)?`?`?([\w./-]+\.(?:json|csv|md|txt|html))`?"
-                    r"(?:\s*(?:->|→)\s*`?([\w.\[\]]+)`?)?")
+                    r"(?:\s*(?:->|→)\s*`?([\w.\[\]#:-]+)`?)?")
 CELL = re.compile(r"^\|(.*)\|\s*$")
 POINTER = re.compile(r"([A-Za-z_][\w-]*)((?:\[\d+\])*)")
 SOURCE_HEADER = re.compile(r"read from|source", re.I)
@@ -198,6 +198,21 @@ def source_numbers(repo: str, name: str, path: str, pointer: str, cache: dict) -
     if raw is None:
         cache[key] = None
         return None
+    if path.endswith(".json") and "#count:" in pointer:
+        # "labels#count:known-real" is a count of entries, not a path to a number. Nothing here
+        # understood the notation until 2026-12-31, and the row it sits in passed because its
+        # figure was a single digit and single digits were filtered out before the comparison.
+        label = pointer.split("#count:", 1)[1]
+        try:
+            doc = json.loads(raw)
+        except ValueError:
+            cache[key] = None
+            return None
+        entries = doc.get("labels") or {}
+        counted = sum(1 for value in entries.values()
+                      if (value.get("label") if isinstance(value, dict) else value) == label)
+        cache[key] = {str(counted)}
+        return cache[key]
     if path.endswith(".json"):
         try:
             node = walk(json.loads(raw), pointer)
@@ -273,8 +288,14 @@ def check(repo: str, ref: str = "HEAD") -> tuple[list[str], int, int, int]:
         # "per 1,000 events" is a scale, not a measurement: 1,000 appears in every row that
         # states a rate, so it says nothing about where a number belongs.
         body = [re.sub(r"per\s+1,?000", "per thousand", cell) for cell in body]
+        # Single digits were dropped here with `len(norm(n)) > 1` until 2026-12-31, which exempted
+        # every one-digit figure in every row from the comparison - and a one-digit figure is
+        # exactly the shape a real drift takes. A sibling repository proved it both ways: 9 -> 8 in
+        # a row was accepted, 9 -> 77 in the same row was caught, and the checked count moved by
+        # one, which was the tell. Only 0 and 1 are noise: "0 false positives" and "1 of 300"
+        # appear in rows that are about something else.
         stated = {norm(n) for cell in body for n in NUMBER.findall(cell)
-                  if len(norm(n)) > 1}
+                  if norm(n) not in ("0", "1")}
         found = SOURCE.findall(cells[column])
         matches = []
         for name, path, pointer in found:
