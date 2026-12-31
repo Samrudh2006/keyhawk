@@ -55,26 +55,43 @@ def _first_commit_time(root: str) -> int:
     return min(stamps) if stamps else 0
 
 
+def _record(stamp: dict, ignored) -> dict:
+    """The stamp, plus why an epoch was thrown away if one was."""
+    if ignored:
+        stamp["ignored_epoch"] = ignored
+    return stamp
+
+
 def stamp_of(root: str, paths) -> dict:
     """The timestamp a generated file should carry, and which of the three sources it came from.
 
     The source is part of the answer. A bare timestamp does not tell a reader whether it is the
     capture time, the commit time or a checkout artefact, and on 2026-12-31 an mtime-derived stamp
     put 2022-01-01 into a December file because this sandbox's checkout mtimes are pinned there.
+
+    A SOURCE_DATE_EPOCH that was set and rejected is part of the answer too, so the record carries
+    `ignored_epoch` with the reason and leaves it out when no epoch was rejected.
     """
     epoch = os.environ.get("SOURCE_DATE_EPOCH", "").strip()
+    # Why an epoch was thrown away, when one was. Saying it on stdout is not enough: a build's
+    # stdout is not kept, so a rejected epoch left the artefact identical to one built with no
+    # epoch at all, and a reader could not tell the two apart. Measured 2026-12-31, both cases
+    # produced {"time": ..., "from": "commit time of the newest input"} and nothing else.
+    ignored = None
     if epoch:
         try:
             value = int(epoch)
         except ValueError:
             # Said out loud and refused: a malformed SOURCE_DATE_EPOCH that was silently ignored
             # would leave a build that looks pinned and is not.
+            ignored = "not a number"
             print("note: SOURCE_DATE_EPOCH=%r is not a number, so the stamp comes from the inputs"
                   % epoch)
             value = None
         if value is not None:
             first = _first_commit_time(root)
             if first and value < first:
+                ignored = "earlier than the first commit"
                 # An epoch older than the repository is an environment leak, not a build epoch: a
                 # deliberate one is set by someone who knows what the artefact is. Honouring it
                 # silently is how 2022-01-01 reached a December 2026 file on 2026-12-31.
@@ -89,8 +106,8 @@ def stamp_of(root: str, paths) -> dict:
     inputs = [rel for rel in paths if rel not in GENERATED]
     newest = max([_commit_time(root, rel) for rel in inputs] or [0])
     if newest:
-        return {"time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(newest)),
-                "from": "commit time of the newest input"}
+        return _record({"time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(newest)),
+                        "from": "commit time of the newest input"}, ignored)
     newest = 0.0
     for rel in inputs:
         try:
@@ -98,12 +115,13 @@ def stamp_of(root: str, paths) -> dict:
         except OSError:
             continue
     if newest:
-        return {"time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(newest)),
-                "from": "mtime of the newest input (no git history)"}
+        return _record({"time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(newest)),
+                        "from": "mtime of the newest input (no git history)"}, ignored)
     # No inputs to point at. Zero is not a plausible time to publish, so say so rather than write
     # 1970 into a file and let a reader think it means something.
     print("note: no input file was readable, so the stamp falls back to the clock")
-    return {"time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "from": "the clock"}
+    return _record({"time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "from": "the clock"},
+                   ignored)
 
 
 def measurement_time() -> dict:

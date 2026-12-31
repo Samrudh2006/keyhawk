@@ -73,6 +73,30 @@ class BuildStampIsDerivedFromInputs(unittest.TestCase):
         self.assertIn("earlier than this repository's first commit", said)
         self.assertEqual(derived["from"], "commit time of the newest input")
 
+    def test_a_malformed_epoch_is_recorded_in_the_stamp_not_only_printed(self):
+        os.environ["SOURCE_DATE_EPOCH"] = "not-a-number"
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed):
+            derived = stamp.stamp_of(ROOT, ["bench/labels.json"])
+        self.assertIn("not a number", printed.getvalue())
+        self.assertEqual(derived["from"], "commit time of the newest input")
+        self.assertEqual(derived["ignored_epoch"], "not a number")
+
+    def test_an_epoch_older_than_the_repository_is_recorded_as_ignored(self):
+        os.environ["SOURCE_DATE_EPOCH"] = "1641013200"
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed):
+            derived = stamp.stamp_of(ROOT, ["bench/labels.json"])
+        self.assertEqual(derived["ignored_epoch"], "earlier than the first commit")
+
+    def test_no_ignored_epoch_is_recorded_when_none_was_rejected(self):
+        os.environ.pop("SOURCE_DATE_EPOCH", None)
+        self.assertNotIn("ignored_epoch", stamp.stamp_of(ROOT, ["bench/labels.json"]))
+        os.environ["SOURCE_DATE_EPOCH"] = "1900000000"
+        honoured = stamp.stamp_of(ROOT, ["bench/labels.json"])
+        self.assertEqual(honoured["from"], "SOURCE_DATE_EPOCH")
+        self.assertNotIn("ignored_epoch", honoured)
+
     def test_the_build_stamp_says_which_source_it_came_from(self):
         os.environ.pop("SOURCE_DATE_EPOCH", None)
         derived = stamp.stamp_of(ROOT, ["bench/labels.json"])
