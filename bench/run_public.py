@@ -101,7 +101,9 @@ def main() -> int:
     labels = json.load(open(os.path.join(HERE, "bench", "labels.json")))
     recorded = {}
     if args.recorded:
-        for entry in json.load(open(args.recorded)).get("repos", []):
+        with open(args.recorded, encoding="utf-8") as handle:
+            recorded_run = json.load(handle)
+        for entry in recorded_run.get("repos", []):
             if entry.get("commit"):
                 recorded[entry["repo"]] = entry["commit"]
     root = tempfile.mkdtemp(prefix="keyhawk-public-")
@@ -138,7 +140,8 @@ def main() -> int:
                 if not os.path.isdir(dest) or not os.path.exists(marker):
                     result["repos"].append({"repo": name, "error": "no prepared tree at %s" % dest})
                     continue
-                got = open(marker, encoding="utf-8").read().strip()
+                with open(marker, encoding="utf-8") as handle:
+                    got = handle.read().strip()
                 if want and got != want:
                     result["repos"].append({"repo": name,
                                             "error": "tree is %s, the record says %s" % (got, want)})
