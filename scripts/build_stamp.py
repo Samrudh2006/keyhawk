@@ -38,7 +38,21 @@ STAMP = re.compile(r'<meta name="build" content="([^"]*)">')
 
 
 def digest(path: str) -> str:
-    return hashlib.sha256(open(path, "rb").read()).hexdigest()[:16]
+    """A hash of the file's content, with line endings folded so a Windows checkout agrees.
+
+    GitHub Pages serves LF, and a checkout with core.autocrlf writes CRLF for the same blob, so a
+    hash over raw bytes differs on the leg nobody runs locally - the Windows one. Text is hashed
+    after folding CRLF to LF. A file that is not UTF-8, or carries a NUL in its first 8 KiB, is
+    hashed as bytes: a binary is never normalised into something a reader does not download.
+    """
+    raw = open(path, "rb").read()
+    if b"\0" in raw[:8192]:
+        return hashlib.sha256(raw).hexdigest()[:16]
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return hashlib.sha256(raw).hexdigest()[:16]
+    return hashlib.sha256(text.replace("\r\n", "\n").encode("utf-8")).hexdigest()[:16]
 
 
 def page_digest() -> str:
