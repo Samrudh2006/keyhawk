@@ -144,7 +144,10 @@ def problems(root: str = ROOT) -> list:
     """Everything wrong with the files and the writers under `root`."""
     found = []
     for path in files(root):
-        rel = os.path.relpath(path, root)
+        # Forward slashes on every platform: WRITERS and DECLARED are written with them, and a
+        # backslash path matches none of them - on Windows every writer read as missing and every
+        # artefact as unclaimed, which is what CI reported at 05:26Z on 2026-12-31.
+        rel = os.path.relpath(path, root).replace(os.sep, "/")
         size = os.path.getsize(path)
         floor = MIN_JSON_BYTES if path.endswith(".json") else MIN_BYTES
         if size < floor:
