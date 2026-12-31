@@ -121,6 +121,22 @@ def git(root: str, *args: str) -> None:
                    + list(args), check=True, capture_output=True, text=True)
 
 
+def delete_a_test_file(root: str) -> bool:
+    """Remove one test module and commit it, so the suite shrinks with nothing saying why.
+
+    The guard's subject is a change in the suite's size between HEAD~1 and HEAD, so the fault has
+    to be a real commit: a deleted file left uncommitted would show the guard a tree it is right
+    to call clean.
+    """
+    path = os.path.join(root, "tests", "test_canary_guard.py")
+    if not os.path.exists(path):
+        return False
+    os.unlink(path)
+    git(root, "add", "-A")
+    git(root, "commit", "-qm", "case: a test file deleted with nothing said about it")
+    return True
+
+
 def plant_unverified_return_zero(root: str) -> bool:
     """Put a `return 0` under the first branch that prints an unverified line.
 
@@ -337,6 +353,11 @@ CASES = [
     ("scripts/check_test_count.py",
      lambda r: bump_number(r, "README.md", r"tests-(\d+)%20passing"),
      "the README test count changed"),
+    # The count guard above compares the README with the suite, which is the tree agreeing with
+    # itself. This one compares the suite with the previous commit, so the fault is a commit
+    # that shrank the suite and said nothing.
+    ("scripts/check_test_count_delta.py", delete_a_test_file,
+     "a test file deleted in a commit that does not say why the suite shrank"),
     ("scripts/check_docs_guard_counts.py",
      lambda r: bump_number(r, "README.md", r"(\d+) of the \d+ guards"),
      "a guard count in the README that the runner does not produce"),

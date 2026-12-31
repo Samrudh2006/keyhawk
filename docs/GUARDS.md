@@ -50,7 +50,7 @@ The job now runs one command, `python3 scripts/check_all.py --profile ci`, and t
 - a guard the profile does not list runs in CI, because the profile is a filter on the enumeration
   rather than a list of its own;
 - an excluded guard is printed by name on every run, with its reason and its route, and counted in
-  the verdict line ("47 guards ran, 1 excluded by profile ci, floor 47");
+  the verdict line ("48 guards ran, 1 excluded by profile ci, floor 48");
 - an exclusion that names a guard this repository does not have fails the run, and so does one
   with no reason or no route. A typo in a path is a guard that stopped running quietly;
 - a route names one of nightly, post-deploy or a fetched dependency, and
