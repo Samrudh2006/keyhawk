@@ -151,10 +151,15 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
 
     if not args.staged_identity and shallow_clone():
-        print("REFUSED: this clone is shallow, so the last %d commits are not the history "
-              "this check reads. A shallow clone answers with the commits it has and reads "
-              "green while seeing one. Fetch the full history - actions/checkout with "
-              "fetch-depth: 0, or git fetch --unshallow - and run again." % args.limit,
+        # Named, not formatted: --limit defaults to None, so "%d" printed "the last 0 commits"
+        # in a shallow clone - a refusal with a wrong number in it, which is the same family as
+        # the crash the same line had in anveshana. Found by running the branch in a real
+        # --depth 1 clone on 2026-12-31.
+        scope = ("the last %d commits" % args.limit) if args.limit else "the commits in this clone"
+        print("REFUSED: this clone is shallow, so %s are not the history this check reads. A "
+              "shallow clone answers with the commits it has and reads green while seeing one. "
+              "Fetch the full history - actions/checkout with fetch-depth: 0, or git fetch "
+              "--unshallow - and run again." % scope,
               file=sys.stderr)
         return 3
     problems = staged_identity() if args.staged_identity else check_history(args.limit)
