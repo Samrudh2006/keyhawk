@@ -370,7 +370,10 @@ def self_test() -> int:
             shutil.rmtree(os.path.dirname(broken_path), ignore_errors=True)
             if rejected:
                 caught += 1
-        floor = _floor()
+        # The floor is the number of figures this self-test breaks, so a page that gains a
+        # figure no guard reads is a red build. The stated number may only raise the bar: a
+        # typed floor of 5 against 8 figures let three guards narrow in silence.
+        floor = max(_floor(), len(figures))
         print("%s %d of %d broken numbers rejected by a page guard (floor %d)"
               % ("ok  " if caught >= floor else "FAIL", caught, len(figures), floor))
         return 0 if caught >= floor else 1
@@ -387,7 +390,7 @@ def self_test() -> int:
     finally:
         atomic_io.write_text(page, original)
     if caught:
-        floor = _floor()
+        floor = max(_floor(), len(figures))
         print("%s %d of %d broken numbers rejected (page restored, floor %d)"
               % ("ok  " if caught >= floor else "FAIL", caught, len(figures), floor))
         return 0 if caught >= floor else 1
