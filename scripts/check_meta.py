@@ -15,11 +15,31 @@ from __future__ import annotations
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# The file currently carrying a mutation, and the copy that puts it back. A `finally` restores on
+# a normal exit and on an exception, but not when the process is killed - and a killed run leaves
+# the artefact holding a broken number, which is what makes a gate that writes during a check
+# untrustworthy: the next run reads a tree the last one corrupted. Measured 2026-12-31: a
+# check_meta.py killed at a 12-second timeout left docs/index.html saying 88 content rules where
+# HEAD says 87.
+_ACTIVE = {"path": None, "backup": None}
+
+
+def _restore_now(signum=None, frame=None):
+    """Put the artefact back, then leave with 3: interrupted is "cannot decide", not a failure."""
+    path, backup = _ACTIVE["path"], _ACTIVE["backup"]
+    if path and backup and os.path.exists(backup):
+        shutil.copy2(backup, path)
+        os.unlink(backup)
+        _ACTIVE["path"] = _ACTIVE["backup"] = None
+        print("restored %s after signal %s" % (path, signum), file=sys.stderr)
+    raise SystemExit(3)
 NUMBER = re.compile(r"(?<![\w.])(\d+)(?![\w])")
 
 # artefact, the check that owns it
@@ -59,6 +79,17 @@ def mutations(text: str, limit: int = 60):
 
 
 def main() -> int:
+    # A mutation must not start from a file nobody committed: the restore would put back a state
+    # HEAD does not have, and the difference would be invisible afterwards.
+    dirty = subprocess.run(["git", "-C", ROOT, "status", "--porcelain", "--"]
+                           + [rel for rel, _ in ARTEFACTS],
+                           capture_output=True, text=True).stdout.strip()
+    if dirty:
+        print("REFUSED: these artefacts already differ from HEAD, so a mutation here would restore "
+              "them to a state nobody committed:\n%s" % dirty, file=sys.stderr)
+        return 3
+    signal.signal(signal.SIGTERM, _restore_now)
+    signal.signal(signal.SIGINT, _restore_now)
     failures = []
     checked = 0
     for rel, check in ARTEFACTS:
@@ -68,6 +99,7 @@ def main() -> int:
         backup = tempfile.NamedTemporaryFile(delete=False)
         backup.close()
         shutil.copy2(path, backup.name)
+        _ACTIVE["path"], _ACTIVE["backup"] = path, backup.name
         caught = None
         tried = 0
         try:
@@ -82,6 +114,7 @@ def main() -> int:
         finally:
             shutil.copy2(backup.name, path)
             os.unlink(backup.name)
+            _ACTIVE["path"] = _ACTIVE["backup"] = None
         checked += 1
         if caught is None:
             failures.append("%s: %s rejected none of %d broken numbers, so its check cannot fail on this "
