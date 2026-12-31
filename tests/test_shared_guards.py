@@ -71,6 +71,18 @@ class TestCheckStaged(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("not staged", result.stdout + result.stderr)
 
+    def test_a_clean_tree_with_nothing_named_passes_and_says_so(self):
+        result = run(STAGED, "--intends-all", "--root", self.repo)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("nothing staged, nothing to check", result.stdout)
+
+    def test_an_untracked_file_is_still_a_failure_when_all_is_intended(self):
+        with open(os.path.join(self.repo, "newfile.py"), "w", encoding="utf-8") as fh:
+            fh.write("x = 1\n")
+        result = run(STAGED, "--intends-all", "--root", self.repo)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("newfile.py", result.stdout + result.stderr)
+
     def test_a_staged_edit_passes(self):
         with open(self.path, "w", encoding="utf-8") as fh:
             fh.write("bbbb\n")
