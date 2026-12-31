@@ -12,6 +12,18 @@ throughput and scan-line paragraphs names its run, so the theory exempted exactl
 most likely to move, and changing one of them kept the guard green. The section exemption is
 what protects an unbacked run; a figure's own date is not one.
 
+A range is not a claim about one value. "five to seven sources" states an interval, and its
+upper bound is not the number the sentence asserts - ioctrace's source-count guard read exactly
+that as a claim of seven and failed a correct page. So a number that is a bound of a range in
+front of a claim noun is skipped here, and how many bounds were skipped is printed rather than
+swallowed: a guard that examined nothing must not print success, and one that skipped something
+says so.
+
+One form this guard does not read at all: a figure written as a dash range, "5-7 files". The
+number patterns need whitespace after the number, and the lookbehind that keeps "2026-12-24" from
+reading as "24" blocks the second bound too, so that form is unchecked rather than passed. It is
+written down here because a gap on the record is not the same as a green line.
+
 Two measurements share the README: the current corpus in `bench/results/public.json`
 and the 2026-12-24 four-tool comparison, which left no result file. So the guard
 is section-scoped: a section whose heading names the dated comparison is exempt
@@ -112,7 +124,43 @@ def accounted_values() -> set:
 CLAIM_NOUNS = (r"(?:findings?|files?|real|not secrets|secrets|repositories|precision|false positives?"
                 r"|seconds?|minutes?|files/s|MiB/s|bytes|percent|rules?|calls?|lines?|entries|checks?)")
 CLAIM_DIGITS = re.compile(r"(?<![\w.-])(\d[\d,]*(?:\.\d+)?%?)\s+(?:\w+\s+){0,2}?" + CLAIM_NOUNS + r"\b", re.I)
-CLAIM_WORDS = re.compile(r"\b(" + "|".join(sorted(check_page.word_numbers(), key=len, reverse=True)) + r")\s+(?:\w+\s+){0,2}?" + CLAIM_NOUNS + r"\b", re.I)
+NUMBER_WORDS = "|".join(sorted(check_page.word_numbers(), key=len, reverse=True))
+CLAIM_WORDS = re.compile(r"\b(" + NUMBER_WORDS + r")\s+(?:\w+\s+){0,2}?" + CLAIM_NOUNS + r"\b", re.I)
+# "5 to 7 findings", "between five and seven files", "5-7 rules": a bound is not the claim.
+# The dash form has digits on both sides only, so "thirty-three repositories" stays one number
+# instead of reading as the range "thirty to three": a rule that skipped it would stop checking
+# a figure the docs really state.
+RANGE = re.compile(r"(?<![\w.-])(?P<a>\d[\d,]*(?:\.\d+)?%?|" + NUMBER_WORDS + r")\s*"
+                   r"(?:(?:to|through|and|\u2013|\u2014)\s*|(?<=\d)-(?=\d)\s*)"
+                   r"(?P<b>\d[\d,]*(?:\.\d+)?%?|" + NUMBER_WORDS + r")\s+"
+                   r"(?:\w+\s+){0,2}?" + CLAIM_NOUNS + r"\b", re.I)
+
+
+def number_of(token: str, words: dict) -> float | None:
+    token = token.replace(",", "").rstrip("%")
+    if re.fullmatch(r"\d+(?:\.\d+)?", token):
+        return float(token)
+    return float(words[token.lower()]) if token.lower() in words else None
+
+
+def range_bounds(text: str, words: dict) -> list:
+    """The spans of every range bound.
+
+    No ordering rule: the docs compare runs, so "171.1 to 169.3 files/s" is a fall and
+    "55.3 to 49.0 seconds" is a gain. A rule that both bounds must increase would fail the
+    correct sentences this repository is full of.
+    """
+    spans: list = []
+    for match in RANGE.finditer(text):
+        if number_of(match.group("a"), words) is None or number_of(match.group("b"), words) is None:
+            continue
+        spans.append(match.span("a"))
+        spans.append(match.span("b"))
+    return spans
+
+
+def in_a_range(span: tuple, spans: list) -> bool:
+    return any(span[0] >= start and span[1] <= end for start, end in spans)
 
 
 def claims_per_rule_rates(text: str) -> bool:
@@ -145,16 +193,25 @@ def check_dated_sections(text: str, where: str) -> list:
     return failures
 
 
-def check_section(text: str, accounted: set, allowed: set, where: str) -> list:
+def check_section(text: str, accounted: set, allowed: set, where: str, stats: dict | None = None) -> list:
     failures = []
     words = check_page.word_numbers()
+    spans = range_bounds(text, words)
     for match in CLAIM_DIGITS.finditer(text):
+        if in_a_range(match.span(1), spans):
+            if stats is not None:
+                stats["skipped"] = stats.get("skipped", 0) + 1
+            continue
         raw = match.group(1)
         key = raw.replace(",", "").rstrip("%")
         if key in accounted or key in allowed:
             continue
         failures.append("%s states %r and no committed file produces it" % (where, raw))
     for match in CLAIM_WORDS.finditer(text):
+        if in_a_range(match.span(1), spans):
+            if stats is not None:
+                stats["skipped"] = stats.get("skipped", 0) + 1
+            continue
         word = match.group(1).lower()
         if str(words[word]) in accounted or str(words[word]) in allowed:
             continue
@@ -163,11 +220,56 @@ def check_section(text: str, accounted: set, allowed: set, where: str) -> list:
     return failures
 
 
-def main() -> int:
+def self_test(verbose: bool = True) -> int:
+    """The cases this guard has to tell apart, on text, without reading the repository.
+
+    Both directions matter: a range's bound must not be a claim, and a plain number in front of
+    the same noun must still be one - a guard taught only the first half stops checking prose.
+    """
+    accounted = {"9"}
+    allowed: set = set()
+    cases = [
+        ("a range's upper bound is not a claim", "5 to 7 findings came back", 0, 1),
+        ("a number in front of a claim noun is still a claim", "9 findings came back", 0, 0),
+        ("an unaccounted number outside a range still fails", "5 to 7 findings and 40 files", 1, 1),
+        ("a falling range is not a failure", "171.1 to 169.3 files/s over the run", 0, 1),
+        ("a range whose noun is not a claim noun is left alone", "5 to 7 repos", 0, 0),
+        ("a range written with number words", "between five and seven files", 0, 1),
+        ("a hyphenated number word is one number, not a range",
+         "thirty-three repositories were scanned", 1, 0),
+    ]
+    failed = 0
+    for name, text, want_failures, want_skipped in cases:
+        stats = {"skipped": 0}
+        failures = check_section(text, accounted, allowed, "case", stats)
+        ok = len(failures) == want_failures and stats["skipped"] == want_skipped
+        failed += 0 if ok else 1
+        if verbose or not ok:
+            print("%s %s: expected %d failure(s) and %d skipped, got %d and %d%s"
+                  % ("ok  " if ok else "FAIL", name, want_failures, want_skipped,
+                     len(failures), stats["skipped"],
+                     "" if ok else " - " + "; ".join(failures)))
+    print("%d of %d cases behaved as the guard claims" % (len(cases) - failed, len(cases)))
+    return 0 if failed == 0 else 1
+
+
+def main(argv: list | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if "--self-test" in argv:
+        return self_test()
+    if argv:
+        print("usage: check_docs_numbers.py [--self-test]")
+        return 2
+    # The cases run on every invocation, not only under --self-test: a guard whose own cases
+    # have drifted is not a guard whose green line means anything.
+    if self_test(verbose=False) != 0:
+        print("FAIL the guard's own cases do not hold, so its verdict on the docs is not trustworthy")
+        return 1
     accounted = accounted_values()
     allowed = {key.replace(",", "").rstrip("%") for key in check_page.ALLOWED}
     failures: list = []
     checks = 0
+    stats = {"skipped": 0}
 
     for rel in DOCS:
         with open(os.path.join(ROOT, rel), encoding="utf-8") as fh:
@@ -265,7 +367,7 @@ def main() -> int:
             plain = strip_code(body)
             where = "%s%s" % (rel, (": " + heading) if heading else "")
             checks += 1
-            failures.extend(check_section(plain, accounted, allowed, where))
+            failures.extend(check_section(plain, accounted, allowed, where, stats))
 
     for failure in failures:
         print("FAIL " + failure)
@@ -273,7 +375,8 @@ def main() -> int:
         print("%d of %d checks failed" % (len(failures), checks))
         return 1
     print("README and bench/RESULTS.md state only figures the committed files produce "
-          "(%d sections checked)" % checks)
+          "(%d sections checked, %d range bound(s) skipped: a range's bound is not a claim "
+          "about a single value)" % (checks, stats["skipped"]))
     return 0
 
 
