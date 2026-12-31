@@ -121,6 +121,26 @@ def git(root: str, *args: str) -> None:
                    + list(args), check=True, capture_output=True, text=True)
 
 
+def plant_unverified_return_zero(root: str) -> bool:
+    """Put a `return 0` under the first branch that prints an unverified line.
+
+    The guard's whole claim is that no branch reports success for not running, so the fault to
+    plant is exactly that: one honest line, then a zero exit. Taken from the file rather than
+    written by hand so the case cannot drift from the wording the guard matches.
+    """
+    path = os.path.join(root, "scripts", "check_live.py")
+    with open(path, encoding="utf-8") as handle:
+        lines = handle.read().split("\n")
+    for index, line in enumerate(lines):
+        if "print(" in line and ("unverified:" in line or "could not" in line):
+            indent = line[:len(line) - len(line.lstrip())]
+            lines.insert(index + 1, indent + "return 0")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write("\n".join(lines))
+            return True
+    return False
+
+
 def plant_build_file(root: str) -> bool:
     os.makedirs(os.path.join(root, "build", "lib"), exist_ok=True)
     with open(os.path.join(root, "build", "lib", "probe.py"), "w", encoding="utf-8") as handle:
@@ -231,6 +251,9 @@ CASES = [
     ("scripts/check_assets.py",
      lambda r: append(r, "docs/index.html", '<img src="docs/does-not-exist.png" alt="">\n'),
      "a page pointing at a local file that is not there"),
+
+    ("scripts/check_unverified_exit.py", plant_unverified_return_zero,
+     "an unverified branch returning 0"),
 
     ("scripts/check_tracked_build_output.py", plant_build_file,
      "a build artefact committed to the index"),

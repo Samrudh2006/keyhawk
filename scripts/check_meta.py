@@ -5,9 +5,16 @@ Every generated file in this repository has a check that is supposed to notice
 when it drifts. A check that cannot fail is a script that prints OK, and the
 only way to know which kind you have is to break the artefact and watch.
 
-For each artefact below: copy it, change one number, run the owning check,
-require a non-zero exit, put the file back. The restore happens in a finally, so
-an interrupted run leaves the repository as it was.
+For each artefact below: change one number in a scratch copy of the repository,
+run the owning check there, and require a non-zero exit.
+
+The copy is the point. An earlier version mutated the real artefact and restored
+it in a finally, which covers a normal exit and an exception and not a kill - and
+a kill inside that window leaves a broken artefact on disk for the next run to
+read as truth. Measured on 2026-12-31 in two repositories: killed at twelve
+seconds, the page read "88 content rules" where HEAD says 87. A harness that
+cannot touch the working tree has no window to survive, no restore path to get
+right, and no write-mode open for check_page_complete to flag.
 """
 
 from __future__ import annotations
@@ -15,31 +22,16 @@ from __future__ import annotations
 import os
 import re
 import shutil
-import signal
 import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import atomic_io  # noqa: E402  - the writer that cannot leave a partial file
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# The file currently carrying a mutation, and the copy that puts it back. A `finally` restores on
-# a normal exit and on an exception, but not when the process is killed - and a killed run leaves
-# the artefact holding a broken number, which is what makes a gate that writes during a check
-# untrustworthy: the next run reads a tree the last one corrupted. Measured 2026-12-31: a
-# check_meta.py killed at a 12-second timeout left docs/index.html saying 88 content rules where
-# HEAD says 87.
-_ACTIVE = {"path": None, "backup": None}
-
-
-def _restore_now(signum=None, frame=None):
-    """Put the artefact back, then leave with 3: interrupted is "cannot decide", not a failure."""
-    path, backup = _ACTIVE["path"], _ACTIVE["backup"]
-    if path and backup and os.path.exists(backup):
-        shutil.copy2(backup, path)
-        os.unlink(backup)
-        _ACTIVE["path"] = _ACTIVE["backup"] = None
-        print("restored %s after signal %s" % (path, signum), file=sys.stderr)
-    raise SystemExit(3)
 NUMBER = re.compile(r"(?<![\w.])(\d+)(?![\w])")
 
 # artefact, the check that owns it
@@ -79,48 +71,34 @@ def mutations(text: str, limit: int = 60):
 
 
 def main() -> int:
-    # A mutation must not start from a file nobody committed: the restore would put back a state
-    # HEAD does not have, and the difference would be invisible afterwards.
-    dirty = subprocess.run(["git", "-C", ROOT, "status", "--porcelain", "--"]
-                           + [rel for rel, _ in ARTEFACTS],
-                           capture_output=True, text=True).stdout.strip()
-    if dirty:
-        print("REFUSED: these artefacts already differ from HEAD, so a mutation here would restore "
-              "them to a state nobody committed:\n%s" % dirty, file=sys.stderr)
-        return 3
-    signal.signal(signal.SIGTERM, _restore_now)
-    signal.signal(signal.SIGINT, _restore_now)
     failures = []
     checked = 0
-    for rel, check in ARTEFACTS:
-        path = os.path.join(ROOT, rel)
-        with open(path, encoding="utf-8") as fh:
-            original = fh.read()
-        backup = tempfile.NamedTemporaryFile(delete=False)
-        backup.close()
-        shutil.copy2(path, backup.name)
-        _ACTIVE["path"], _ACTIVE["backup"] = path, backup.name
-        caught = None
-        tried = 0
-        try:
+    with tempfile.TemporaryDirectory() as tmp:
+        # One copy of the tree, made once: every mutation and every check runs inside it, so this
+        # repository is never written to.
+        copy = os.path.join(tmp, "repo")
+        shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        for rel, check in ARTEFACTS:
+            path = os.path.join(copy, rel)
+            with open(path, encoding="utf-8") as fh:
+                original = fh.read()
+            caught = None
+            tried = 0
             for broken, what in mutations(original):
                 tried += 1
-                with open(path, "w", encoding="utf-8") as fh:
-                    fh.write(broken)
-                result = subprocess.run([sys.executable] + check, cwd=ROOT, capture_output=True, text=True)
+                atomic_io.write_text(path, broken)
+                result = subprocess.run([sys.executable] + check, cwd=copy,
+                                        capture_output=True, text=True)
+                atomic_io.write_text(path, original)
                 if result.returncode != 0:
                     caught = what
                     break
-        finally:
-            shutil.copy2(backup.name, path)
-            os.unlink(backup.name)
-            _ACTIVE["path"] = _ACTIVE["backup"] = None
-        checked += 1
-        if caught is None:
-            failures.append("%s: %s rejected none of %d broken numbers, so its check cannot fail on this "
-                            "artefact" % (check[0], rel, tried))
-        else:
-            print("ok   %-42s %-28s caught %s" % (rel, check[0], caught))
+            checked += 1
+            if caught is None:
+                failures.append("%s: %s rejected none of %d broken numbers, so its check cannot "
+                                "fail on this artefact" % (check[0], rel, tried))
+            else:
+                print("ok   %-42s %-28s caught %s" % (rel, check[0], caught))
     for failure in failures:
         print("FAIL " + failure)
     if failures:
