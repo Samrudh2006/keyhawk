@@ -10,6 +10,12 @@ build, and a guard can fail when the stamp is stale.
 This repository deploys Pages from the branch, not from a workflow, so there is no CI step to hook:
 the stamp is written and committed with the change it describes.
 
+The commit the stamp records has to exist in this repository, and that is checked rather than
+assumed. A patch applied with a plain `git am` re-commits with a new committer date and produces
+new shas, so a stamp naming the sha it was written under names a commit no repository will ever
+have - and the hashes cannot catch it, because they are the identity and the commit is only the
+record. A clone that cannot answer says so with exit 3 instead of passing.
+
     python3 scripts/stamp_build.py            # stamp the current checkout
     python3 scripts/stamp_build.py --check    # fail when the stamp does not match the tree
 """
@@ -67,6 +73,13 @@ def head() -> str:
     return result.stdout.strip() if result.returncode == 0 else "unknown"
 
 
+def commit_exists(sha: str) -> bool:
+    """Is this a commit in this repository at all? A sha nothing points at is a phantom."""
+    result = subprocess.run(["git", "-C", ROOT, "cat-file", "-e", sha + "^{commit}"],
+                            capture_output=True, text=True)
+    return result.returncode == 0
+
+
 def wanted() -> dict:
     return {"commit": head(), "page_sha256": page_digest(),
             "css_sha256": digest(os.path.join(ROOT, "docs", "system.css")),
@@ -83,6 +96,7 @@ def main(argv=None) -> int:
     have = json.load(open(OUT, encoding="utf-8")) if os.path.isfile(OUT) else {}
     if args.check:
         problems = []
+        undecided = False
         if not found:
             problems.append("docs/index.html carries no build meta tag")
         # The commit a stamp records is the commit that carried it, so it is stale by exactly one
@@ -95,11 +109,25 @@ def main(argv=None) -> int:
         elif found and found.group(1) != want["page_sha256"]:
             problems.append("the page's build meta says %r and the page hashes to %r"
                             % (found.group(1), want["page_sha256"]))
+        # Not compared with HEAD - it is stale by one commit by design - but it has to name a commit
+        # this repository has. A sha that no repository has is a page naming a phantom, and the
+        # hash comparison above cannot see it, because the field is deliberately not compared.
+        recorded = have.get("commit")
+        if recorded and want["commit"] == "unknown":
+            undecided = True
+        elif recorded and not commit_exists(recorded):
+            problems.append("docs/build.json names commit %s, which is not a commit in this "
+                            "repository: a stamp applied with a plain `git am` carries a sha that "
+                            "the application replaced" % recorded)
         for problem in problems:
             print("FAIL " + problem)
         if problems:
             print("FAIL the build stamp is stale, so a measurement cannot name what it measured")
             return 1
+        if undecided:
+            print("cannot decide: this checkout cannot ask git for the commit docs/build.json "
+                  "names, so a phantom sha would pass here")
+            return 3
         print("build stamp: commit %s, page %s, css %s, theme %s - the page names its own build"
               % (want["commit"], want["page_sha256"], want["css_sha256"], want["theme_sha256"]))
         return 0
