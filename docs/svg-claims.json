@@ -1,7 +1,20 @@
 {
   "docs/img/keyhawk-header.svg": [
-    {"figure": "Findings judged real", "label": "REAL SECRETS FOUND"},
-    {"figure": "Files scanned", "label": "FILES SCANNED"},
-    {"figure": "Findings that are not secrets", "label": "FALSE POSITIVE"}
+    {
+      "figure": "Findings judged real",
+      "label": "REAL SECRETS FOUND"
+    },
+    {
+      "figure": "Files scanned",
+      "label": "FILES SCANNED"
+    },
+    {
+      "figure": "Findings that are not secrets",
+      "label": "NOT A SECRET"
+    },
+    {
+      "figure": "Findings on the ten-repository corpus",
+      "label": "FINDINGS"
+    }
   ]
 }

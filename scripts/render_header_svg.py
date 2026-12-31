@@ -55,8 +55,8 @@ TEMPLATE = """<svg xmlns="http://www.w3.org/2000/svg" width="940" height="240" v
     <text x="352" y="192" fill="#5D7478" font-size="11.5" letter-spacing="0.8">{repos_word} PUBLIC REPOS</text>
     <animate attributeName="opacity" from="0" to="1" dur="0.45s" begin="0.5s" fill="freeze"/>
     <rect x="624" y="100" width="276" height="104" fill="#FBFCFC" stroke="#BFCBCD"/>
-    <text x="644" y="152" fill="#0E7C86" font-size="38" font-weight="700">{false_positives}</text>
-    <text x="644" y="176" fill="#5D7478" font-size="11.5" letter-spacing="0.8">FALSE POSITIVE</text>
+    <text x="644" y="152" fill="#0E7C86" font-size="38" font-weight="700">{not_a_secret}</text>
+    <text x="644" y="176" fill="#5D7478" font-size="11.5" letter-spacing="0.8">NOT A SECRET</text>
     <text x="644" y="192" fill="#5D7478" font-size="11.5" letter-spacing="0.8">ACROSS {findings} FINDINGS</text>
     <animate attributeName="opacity" from="0" to="1" dur="0.45s" begin="0.85s" fill="freeze"/>
   </g>
@@ -81,16 +81,25 @@ def figures(results: str = RESULTS) -> dict:
         "findings": totals["findings"],
         "files": f"{totals['files']:,}",
         "repos_word": WORDS[repos].upper() if repos < len(WORDS) else str(repos),
-        "false_positives": judged.get("false-positive", 0),
+        # The third card used to draw the false-positive count, which is now zero while one
+        # finding is a real finding that is not a credential. A picture that says "0 false
+        # positive" beside a page that says one of six is not a secret is not wrong about either
+        # number - it is drawing a different question. It draws what the page says.
+        "not_a_secret": judged.get("not-a-secret", 0),
     }
 
 
 def alt_sentence(f: dict) -> str:
     """The image's alt text, so the words beside the picture cannot drift from it either."""
-    fp = f["false_positives"]
-    fp_phrase = "no false positive" if fp == 0 else "%d false positive%s" % (fp, "" if fp == 1 else "s")
-    return "keyhawk: %d real secrets found and %s across %s files from %s public repositories" % (
-        f["real"], fp_phrase, f["files"], f["repos_word"].lower())
+    not_a_secret = f["not_a_secret"]
+    if not_a_secret == 0:
+        tail = "and nothing that is not a credential"
+    elif not_a_secret == 1:
+        tail = "and one finding that is not a credential"
+    else:
+        tail = "and %d findings that are not credentials" % not_a_secret
+    return "keyhawk: %d real secrets found %s across %s files from %s public repositories" % (
+        f["real"], tail, f["files"], f["repos_word"].lower())
 
 
 def render(f: dict) -> str:
