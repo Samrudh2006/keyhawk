@@ -23,6 +23,7 @@ tests/test_generated_is_reproducible.py asserts that by hashing two builds a sec
 from __future__ import annotations
 
 import os
+import subprocess
 import time
 
 # Files this pipeline writes. Excluded from the input scan, because their modification time is a
@@ -36,28 +37,53 @@ GENERATED = {
 }
 
 
-def source_time(root: str, paths) -> str:
-    """The UTC timestamp a generated file should carry, as YYYY-MM-DDTHH:MM:SSZ."""
+def _commit_time(root: str, rel: str) -> int:
+    """When this input last changed in git, or 0 when git cannot say."""
+    out = subprocess.run(["git", "-C", root, "log", "-1", "--format=%ct", "--", rel],
+                         capture_output=True, text=True)
+    try:
+        return int(out.stdout.strip() or 0)
+    except ValueError:
+        return 0
+
+
+def stamp_of(root: str, paths) -> dict:
+    """The timestamp a generated file should carry, and which of the three sources it came from.
+
+    The source is part of the answer. A bare timestamp does not tell a reader whether it is the
+    capture time, the commit time or a checkout artefact, and on 2026-12-31 an mtime-derived stamp
+    put 2022-01-01 into a December file because this sandbox's checkout mtimes are pinned there.
+    """
     epoch = os.environ.get("SOURCE_DATE_EPOCH", "").strip()
     if epoch:
         try:
-            return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(int(epoch)))
+            return {"time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(int(epoch))),
+                    "from": "SOURCE_DATE_EPOCH"}
         except ValueError:
-            # Said out loud: a malformed SOURCE_DATE_EPOCH that was silently ignored would leave a
-            # build that looks pinned and is not.
+            # Said out loud and refused: a malformed SOURCE_DATE_EPOCH that was silently ignored
+            # would leave a build that looks pinned and is not.
             print("note: SOURCE_DATE_EPOCH=%r is not a number, so the stamp comes from the inputs"
                   % epoch)
+    inputs = [rel for rel in paths if rel not in GENERATED]
+    newest = max([_commit_time(root, rel) for rel in inputs] or [0])
+    if newest:
+        return {"time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(newest)),
+                "from": "commit time of the newest input"}
     newest = 0.0
-    for rel in paths:
-        if rel in GENERATED:
-            continue
+    for rel in inputs:
         try:
             newest = max(newest, os.path.getmtime(os.path.join(root, rel)))
         except OSError:
             continue
-    if newest == 0.0:
-        # No inputs to point at. Zero is not a plausible time to publish, so say so rather than
-        # write 1970 into a file and let a reader think it means something.
-        print("note: no input file was readable, so the stamp falls back to the clock")
-        newest = time.time()
-    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(newest))
+    if newest:
+        return {"time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(newest)),
+                "from": "mtime of the newest input (no git history)"}
+    # No inputs to point at. Zero is not a plausible time to publish, so say so rather than write
+    # 1970 into a file and let a reader think it means something.
+    print("note: no input file was readable, so the stamp falls back to the clock")
+    return {"time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "from": "the clock"}
+
+
+def source_time(root: str, paths) -> str:
+    """The UTC timestamp alone, for callers that only need the value."""
+    return stamp_of(root, paths)["time"]

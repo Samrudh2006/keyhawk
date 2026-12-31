@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import subprocess
 import json
 import os
 import sys
@@ -49,6 +50,17 @@ class StampIsDerivedFromInputs(unittest.TestCase):
             value = stamp.source_time(ROOT, ["bench/labels.json"])
         self.assertIn("SOURCE_DATE_EPOCH", printed.getvalue())
         self.assertNotEqual(value, "2023-11-14T22:13:20Z")
+
+    def test_the_stamp_says_which_of_the_three_sources_it_came_from(self):
+        os.environ.pop("SOURCE_DATE_EPOCH", None)
+        derived = stamp.stamp_of(ROOT, ["bench/labels.json"])
+        self.assertEqual(derived["from"], "commit time of the newest input")
+        committed = subprocess.run(["git", "-C", ROOT, "log", "-1", "--format=%ct", "--",
+                                    "bench/labels.json"], capture_output=True, text=True).stdout
+        self.assertEqual(derived["time"], time.strftime("%Y-%m-%dT%H:%M:%SZ",
+                                                         time.gmtime(int(committed.strip()))))
+        os.environ["SOURCE_DATE_EPOCH"] = "1700000000"
+        self.assertEqual(stamp.stamp_of(ROOT, ["bench/labels.json"])["from"], "SOURCE_DATE_EPOCH")
 
     def test_the_stamp_does_not_move_between_two_calls_a_second_apart(self):
         os.environ.pop("SOURCE_DATE_EPOCH", None)

@@ -82,11 +82,12 @@ def _write(out: str, repos: dict, rules: set, args, final: bool) -> None:
     for repo in repos.values():
         for finding in repo["findings"]:
             by_rule[finding["rule"]] = by_rule.get(finding["rule"], 0) + 1
+    _stamp = stamp.stamp_of(HERE, ["bench/labels.json"])
     payload = {
         "tool": "keyhawk",
         "measurement": "own-repositories",
         "complete": final,
-        "measured_at": stamp.source_time(HERE, ["bench/labels.json"]),
+        "measured_at": _stamp["time"], "measured_at_from": _stamp["from"],
         "rules": sorted(rules) or ["every rule"],
         "limits": {
             "max_files_per_repo": args.max_files_per_repo,

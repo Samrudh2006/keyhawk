@@ -86,8 +86,9 @@ def main() -> int:
     seconds = sum(r["seconds"] for r in rows)
     files = sum(r["files"] for r in rows)
     size = sum(r["bytes"] for r in rows)
+    _stamp = stamp.stamp_of(HERE, ["keyhawk"])
     result = {
-        "measured_at": stamp.source_time(HERE, ["keyhawk", "bench/results/public.json"]),
+        "measured_at": _stamp["time"], "measured_at_from": _stamp["from"],
         "corpus": os.path.abspath(args.corpus),
         "note": "one pass per tree in the scanner's default configuration, timed with "
                 "time.perf_counter around scan_tree; the rate is for the machine below, "
