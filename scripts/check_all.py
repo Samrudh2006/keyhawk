@@ -187,13 +187,19 @@ def _profile_floor(name: str, exclusions: dict) -> int:
     lowers the count by exactly the one guard that was named, and deleting a second one still
     fails. A profile may state its own floor instead.
     """
+    implied = max(1, _guard_floor() - len(exclusions))
     try:
         stated = (profiles().get(name) or {}).get("floor")
         if stated is not None:
-            return int(stated)
+            # A stated floor may only raise the bar. Taking it as given let a profile lower its
+            # own floor by one and drop a guard in the same commit: the exclusion lowered the
+            # arithmetic and the edit lowered the number, so the two cancelled and the build
+            # stayed green. The arithmetic is the floor; the stated number is a promise to run
+            # at least that many, and a promise below the arithmetic is not a promise.
+            return max(int(stated), implied)
     except (OSError, ValueError):
         pass
-    return max(1, _guard_floor() - len(exclusions))
+    return implied
 
 
 def _tree_state() -> str:
