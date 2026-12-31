@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" data-build="2026-12-31a"><head>
 <meta charset="utf-8">
-<meta name="build" content="4d79b96c31806e4a"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="build" content="92bf06125b28c4dd"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>keyhawk - secret scanning that publishes its own error rate</title>
 <meta name="description" content="keyhawk finds leaked credentials in a repository, a directory or a paste, gives every finding a confidence score, and publishes how often that score was wrong on real code.">
 <meta name="theme-color" content="var(--paper)">
@@ -400,7 +400,7 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
     MSSQL container image documents, and the test suite starts that container with it. A published sample for a
     local service is not a credential anyone can use.</li>
     <li><span class="mono">tiangolo/typer</span> <span class="mono">.env</span> - the file holds
-    <span class="mono">TERMINAL_WIDTH=3000</span> for the test run and nothing secret-shaped. The env-file rule
+    <span class="mono">TERMINAL_WIDTH</span> for the test run and nothing secret-shaped. The env-file rule
     reports the file by name, so its content is what decides, and here it decides against.</li>
   </ul>
   <p class="note">Across both corpora that is <b>14 findings in 18,364 files from sixteen repositories, 10 of them

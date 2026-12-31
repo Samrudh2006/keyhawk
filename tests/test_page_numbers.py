@@ -78,8 +78,8 @@ class PageNumberTests(unittest.TestCase):
         self.assertIn(claim, self.page)
         # Every occurrence: the page states this sentence twice now, and replacing one of them
         # leaves the claim present, which the guard is right to accept.
-        self.assert_fails(self.page.replace(claim, "Twenty findings is a small sample"),
-                          "small sample")
+        self.assert_fails(self.page.replace(claim, "Ninety-nine findings is a small sample"),
+                          "no committed file produces 99")
 
     def test_the_guard_fails_when_the_rule_counts_move(self):
         """The counts are imported from the package, so a typed one cannot pass."""
