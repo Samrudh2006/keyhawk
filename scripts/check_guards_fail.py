@@ -209,6 +209,15 @@ def set_value(root: str, rel: str, pattern: str, value: str = "9999") -> bool:
     """
     import re
     path = os.path.join(root, rel)
+    # The assertion the docstring above only claims: the value must not already sit in the tree,
+    # or the case passes whether or not the guard works. Checked before writing, so the mutation
+    # itself cannot be mistaken for a source that carries the value.
+    carried = git(root, "grep", "-l", "--fixed-strings", value, "--", ".", ":!" + rel) or ""
+    if carried.strip():
+        raise SystemExit(
+            "the case for %s cannot be planted: %s is already carried by %s"
+            % (rel, value, carried.strip().replace("\n", " ")))
+    print("  %s carried by the tree before the mutation? %s" % (value, "yes" if carried.strip() else "no"))
     with open(path, encoding="utf-8") as handle:
         text = handle.read()
     match = re.search(pattern, text)
