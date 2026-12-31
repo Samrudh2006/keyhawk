@@ -380,8 +380,11 @@ def main(argv: list[str] | None = None) -> int:
     try:
         problems, rows, checked, unownable = check(repo, args.ref)
     except SystemExit as exc:
-        print("skip  %s: %s" % (name, exc))
-        return 0
+        # Not a pass: the repository could not be read, so nothing was checked. Measured
+        # 2026-12-31, this printed "skip <name>: <why>" and exited 0, which reads as "checked and
+        # fine". Exit 3 is "the question could not be asked".
+        print("skip  %s: %s" % (name, exc), file=sys.stderr)
+        return 3
     # A unit note is not a defect: the row states the right number in the unit a reader wants,
     # and the file stores it in another. It is worth printing and not worth failing.
     notes = [p for p in problems if p.startswith("NOTE")]

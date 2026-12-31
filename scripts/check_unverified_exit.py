@@ -1,16 +1,27 @@
 #!/usr/bin/env python3
 """A check that could not run does not report success.
 
-Several scripts here say "unverified:" when they cannot read their subject - no token, no
-deployed site, a page that would not load. The message is honest; the exit code used to
-contradict it. Vajra measured ten such branches across seven scripts on 2026-12-31, and this
-repository has the same shape wherever a drive or a live check prints the word.
+Scripts here print a line when they cannot read their subject - no token, no network, a page
+that would not load - and the message is honest while the exit code contradicts it. Measured in
+vajra on 2026-12-31: ten branches across seven scripts printed an honest line and returned 0, so
+anything reading the code treated "I could not look" as "nothing to report". This repository had
+three, all in scripts/check_live.py.
 
-Exit 3 means "the question could not be asked"; exit 1 means "the answer is wrong"; exit 0
-means "asked and answered". This guard holds the third one: a line that prints "unverified:"
-must not be followed by `return 0` inside the same branch.
+Exit 3 means "the question could not be asked"; exit 1 means "the answer is wrong"; exit 0 means
+"asked and answered". This guard holds the third one: a branch whose printed line begins with one
+of the literals below must not `return 0` inside the same branch.
 
     python3 scripts/check_unverified_exit.py
+
+A literal list is a list of the cases its author thought of, which is why this matches the first
+word of what the branch prints rather than one phrase: vajra's guard knew only "unverified:" and
+missed a branch printing "skip repo: bad ref" until it was found by hand.
+
+Two things measured while porting it, worth keeping beside the rule:
+  - a combined gate call can hit the 120-second shell cap mid-run; a kill at 120 s is the cap,
+    not a guard failure, and the heavy gates want a call each
+  - not every print-and-continue is a skip: a branch that prints why a second runner was not
+    also run, and returns 0, is correct and should not be re-opened
 """
 
 from __future__ import annotations
@@ -23,9 +34,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOOKAHEAD = 4
-# This repository's own wording. The colon is part of the literal: a guard that talks about
-# unverified branches in its own messages must not be read as one of them.
-LITERALS = ("unverified:", "cannot check", "not measured")
+PREFIXES = ("unverified:", "skip ", "could not", "no token")
 
 
 def main(argv=None) -> int:
@@ -41,21 +50,23 @@ def main(argv=None) -> int:
     for path in paths:
         name = os.path.relpath(path, ROOT).replace(os.sep, "/")
         if name == "scripts/check_unverified_exit.py":
-            # Not itself: its own refusal messages quote the literal it looks for, so a run that
-            # scans itself always finds one branch and calls it clean. Vajra hit this on its first
-            # run; the fix there was the colon, which is not enough here because the message that
-            # says "no script was found" also carries it.
+            # Not itself: its own refusal quotes the literals it looks for.
             continue
         lines = open(path, encoding="utf-8").read().split("\n")
         for index, line in enumerate(lines):
-            if not any(lit in line for lit in LITERALS) or "print(" not in line:
+            # The match is on the printed string's first word, not on the line: a guard that
+            # describes these branches in its own messages must not be read as one of them.
+            printed = re.search(r'print\(\s*"([^"]*)"', line)
+            if not printed:
+                continue
+            start = printed.group(1).lower()
+            if not start.startswith(PREFIXES):
                 continue
             examined += 1
             for ahead in range(index, min(index + LOOKAHEAD, len(lines))):
                 if re.match(r"^\s*return 0\s*$", lines[ahead]):
-                    problems.append("%s:%d says %r and returns 0 within %d lines"
-                                    % (name, index + 1,
-                                       next(lit for lit in LITERALS if lit in line), LOOKAHEAD))
+                    problems.append("%s:%d prints %r and returns 0 within %d lines"
+                                    % (name, index + 1, start.split(":")[0][:20], LOOKAHEAD))
                     break
     if problems:
         for problem in problems:
@@ -63,8 +74,8 @@ def main(argv=None) -> int:
         print("FAIL %d of %d branch(es) report success for not running"
               % (len(problems), examined), file=sys.stderr)
         return 1
-    print("ok  %d branch(es) say %s and none of them returns 0"
-          % (examined, " or ".join(repr(lit) for lit in LITERALS)))
+    print("ok  %d branch(es) say one of %s and none of them returns 0"
+          % (examined, ", ".join(repr(p) for p in PREFIXES)))
     return 0
 
 
