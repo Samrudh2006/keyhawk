@@ -97,16 +97,30 @@
     return s;
   }
 
-  /* 1. hero headline, word by word */
+  /* 1. hero headline, word by word. The words are wrapped where they are, in the text nodes, so a
+     headline that carries markup - every headline on this site does - still splits: the guard this
+     replaces was `innerHTML.indexOf('<') < 0`, which skipped every one of them, so the branch never
+     ran anywhere and the code read as a feature the page did not have. */
   var h1 = document.querySelector('h1');
-  if (h1 && h1.innerHTML.indexOf('<') < 0) {
-    var words = h1.textContent.split(/(\s+)/), out = '', n = 0;
-    for (var i = 0; i < words.length; i++) {
-      if (/^\s+$/.test(words[i]) || !words[i]) { out += words[i]; continue; }
-      out += '<span class="mo-w" style="transition-delay:' + Math.min(n * 24, 240) + 'ms">' + words[i] + '</span>';
-      n++;
+  if (h1 && h1.textContent.replace(/\s+/g, '')) {
+    var walker = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT), nodes = [], tn;
+    while ((tn = walker.nextNode())) nodes.push(tn);
+    var n = 0;
+    for (var i = 0; i < nodes.length; i++) {
+      var parts = nodes[i].nodeValue.split(/(\s+)/), frag = document.createDocumentFragment(), split = false;
+      for (var p = 0; p < parts.length; p++) {
+        if (!parts[p]) continue;
+        if (/^\s+$/.test(parts[p])) { frag.appendChild(document.createTextNode(parts[p])); continue; }
+        var sp = document.createElement('span');
+        sp.className = 'mo-w';
+        sp.style.transitionDelay = Math.min(n * 24, 240) + 'ms';
+        sp.textContent = parts[p];
+        n++;
+        split = true;
+        frag.appendChild(sp);
+      }
+      if (split) nodes[i].parentNode.replaceChild(frag, nodes[i]);
     }
-    h1.innerHTML = out;
     var ws = h1.querySelectorAll('.mo-w');
     for (var w = 0; w < ws.length; w++) armed.push(ws[w]);
     requestAnimationFrame(function () { for (var j = 0; j < ws.length; j++) reveal(ws[j]); });
