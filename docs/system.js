@@ -1,4 +1,9 @@
-/* system.js - shared motion for the twelve pages. No library.
+/* system.js - shared motion. No library.
+   This file is copied, never imported: the same code runs on the sibling sites in the family
+   (sakshi, dangle, chainfish, beaconhunter, anveshana), fifteen pages in six repositories today,
+   so a change here is a change that has to be made there too, by hand. The copies are already not
+   the same file - this one has the build-stamp guard below and they do not - so the first thing to
+   check before editing is which of them the change belongs to.
    The served HTML is the source of truth: every figure is in the DOM at its real
    value, and every section is visible, before this file does anything.
    Hiding is opt-in: this script arms the page, and a safety timer reveals what is
