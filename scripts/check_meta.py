@@ -5,9 +5,15 @@ Every generated file in this repository has a check that is supposed to notice
 when it drifts. A check that cannot fail is a script that prints OK, and the
 only way to know which kind you have is to break the artefact and watch.
 
-For each artefact below: copy it, change one number, run the owning check,
-require a non-zero exit, put the file back. The restore happens in a finally, so
-an interrupted run leaves the repository as it was.
+For each artefact below: change one number in a scratch copy of the repository,
+run the owning check there, and require a non-zero exit.
+
+The copy is the point. An earlier version mutated the real artefact and restored
+it in a finally, which covers a normal exit and an exception and not a kill - and a
+kill inside that window leaves a broken artefact on disk for the next run to read
+as truth. Measured on 2026-12-31 in two repositories: killed at twelve seconds, the
+page read "88 content rules" where HEAD says 87. A harness that cannot touch the
+working tree has no window to survive.
 """
 
 from __future__ import annotations
@@ -62,6 +68,21 @@ ARTEFACTS = [
 ]
 
 
+def scratch_copy(root: str, target: str) -> None:
+    """A copy of the tree that shares bytes with the original where the filesystem allows.
+
+    Hard links make the copy cheap and still safe: atomic_io.write_text replaces the path with a
+    new file rather than writing through the link, so the original is untouched. Where the
+    filesystem refuses a link, the file is copied instead.
+    """
+    try:
+        shutil.copytree(root, target, copy_function=os.link,
+                        ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    except OSError:
+        shutil.rmtree(target, ignore_errors=True)
+        shutil.copytree(root, target, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+
+
 def mutations(text: str, limit: int = 60):
     """Yield (broken text, what changed) for the first numbers in the file.
 
@@ -112,11 +133,10 @@ def main() -> int:
         try:
             for broken, what in mutations(original):
                 tried += 1
-                # Atomic: this writes a tracked artefact and restores it in a finally. A kill
-                # inside a truncate-and-fill leaves a prefix of the broken copy on disk, which is
-                # the very artefact the next run reads.
                 atomic_io.write_text(path, broken)
-                result = subprocess.run([sys.executable] + check, cwd=ROOT, capture_output=True, text=True)
+                result = subprocess.run([sys.executable] + check, cwd=copy,
+                                        capture_output=True, text=True)
+                atomic_io.write_text(path, original)
                 if result.returncode != 0:
                     caught = what
                     break

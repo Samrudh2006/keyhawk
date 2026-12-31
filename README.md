@@ -325,7 +325,7 @@ beside a floor, and fails when fewer did. Each guard checks a claim against the 
 `scripts/check_meta.py` proves the guards can fail by breaking one number in each generated artefact and
 requiring the owning check to reject it.
 
-The sweep takes about two minutes on one core, so it is one command where commands are not capped, and two
+The sweep takes about two and a half minutes on one core, so it is one command where commands are not capped, and two
 where a single command is capped: `python3 scripts/check_all.py --guards` and then `--suite`, each of which says
 in its last line that it is half of the gate. `docs/GUARDS.md` has the two forms, what a guard has to be, and
 why a guard that is not enumerated does not exist.

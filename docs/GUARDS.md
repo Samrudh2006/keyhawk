@@ -8,7 +8,9 @@ does, or if fewer guards ran than the floor in `scripts/check_all.json`.
 ## The sweep takes about two minutes
 
 On one core of the machine this repository is written on, measured on 2026-12-29: 101 seconds for
-the guards, 22 for the suite, 124 for the sweep; the same tree took about 100 seconds later the
+the guards, 22 for the suite, 124 for the sweep; measured again on 2026-12-31 after the mutation
+harnesses landed, about 130 seconds for the guards - check_meta copies the tree and check_guards_fail
+copies it once per case - and 20 for the suite; the same tree took about 100 seconds later the
 same day, which is the argument for the two-command form in one number - anything built on "it fits
 inside a command cap" would fail intermittently and read as a flaky guard rather than as a limit.
 Those are timings, not figures the repository
