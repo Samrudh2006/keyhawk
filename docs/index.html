@@ -305,7 +305,7 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
     </div>
     <figcaption class="note" style="margin-top:var(--sp-2)">Of 12,590 files considered on the ten public repositories: 10,971 read, 1,619 skipped with the reason named. Drawn from <code>bench/results/coverage-public-2026-12-27.json</code>, the same file the paragraph above is checked against.</figcaption>
   </figure>
-  <div class="limits"><ol data-mo="steps"><li><span class="n">01</span><p><b>Six findings is a small sample.</b> 6 are real, 0 are not secrets. No finding on this corpus is a false positive, so the precision on this corpus is 6 of 6 and rests on six judgements. Two findings that used to sit here are gone from the run rather than relabelled: a client library's .netrc fixture with example values, and a docstring that breaks a URL into its parts, both quiet now because the engine reads what a file holds instead of what its name suggests.</p></li><li><span class="n">02</span><p><b>The corpus is ten public repositories at one commit each,</b> not a scan of the internet.</p></li><li><span class="n">03</span><p><b><a href="https://github.com/Yelp/detect-secrets">detect-secrets</a> does not finish the django tree in one pass.</b> That cell is the union of a scan of the tree's parts, and the comparison file records the split beside the cell instead of leaving it blank.</p></li><li><span class="n">04</span><p><b>trufflehog was run with verification off</b> to keep the run offline and repeatable. That is a different tool from trufflehog with verification on, and it is labelled that way.</p></li><li><span class="n">05</span><p><b>Verification is a canary, not a live check of a leaked key.</b> <span class="mono">--verify-canary</span> sends exactly one request, to an endpoint you name, and only with a value you planted for the purpose. Every other finding is reported unverified with the reason, because a key found in a repository is evidence of a leak and not permission to use it.</p></li></ol></div>
+  <div class="limits"><ol data-mo="steps"><li><span class="n">01</span><p><b>Six findings is a small sample.</b> 5 are real. One is not a secret: flask's committed .env holds test filler, and it was counted real until the file was opened. No finding on this corpus is a false positive, and the precision on this corpus, corrected, is 5 of 6 - it rests on six judgements. Two findings that used to sit here are gone from the run rather than relabelled: a client library's .netrc fixture with example values, and a docstring that breaks a URL into its parts, both quiet now because the engine reads what a file holds instead of what its name suggests.</p></li><li><span class="n">02</span><p><b>The corpus is ten public repositories at one commit each,</b> not a scan of the internet.</p></li><li><span class="n">03</span><p><b><a href="https://github.com/Yelp/detect-secrets">detect-secrets</a> does not finish the django tree in one pass.</b> That cell is the union of a scan of the tree's parts, and the comparison file records the split beside the cell instead of leaving it blank.</p></li><li><span class="n">04</span><p><b>trufflehog was run with verification off</b> to keep the run offline and repeatable. That is a different tool from trufflehog with verification on, and it is labelled that way.</p></li><li><span class="n">05</span><p><b>Verification is a canary, not a live check of a leaked key.</b> <span class="mono">--verify-canary</span> sends exactly one request, to an endpoint you name, and only with a value you planted for the purpose. Every other finding is reported unverified with the reason, because a key found in a repository is evidence of a leak and not permission to use it.</p></li></ol></div>
 </div></div></section>
 
 <section id="claims"><div class="sys-wrap">
@@ -315,7 +315,7 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
     <thead><tr><th>claim</th><th>status</th><th>reason</th><th>proof</th></tr></thead>
     <tbody>
       <tr><td class="crit">Every finding it reports is a real secret</td><td><span class="st nm">not measured</span></td>
-        <td class="why">6 findings on 12,625 files: all six are real credentials, with no false positive on this corpus. Every one is named below.</td>
+        <td class="why">6 findings on 12,625 files: five are real credentials, the sixth is an env file of test filler, and none is a false positive on this corpus. Every one is named below.</td>
         <td class="proof"><a href="https://github.com/Samrudh2006/keyhawk/blob/main/bench/RESULTS.md">bench/RESULTS.md</a></td></tr>
       <tr><td class="crit">It reports fewer false positives than other tools</td><td><span class="st nm">not measured</span></td>
         <td class="why">Measured, and on this corpus it is the other way round. keyhawk reports 5 files a hand judgement calls not a secret, against 0 for gitleaks, 0 for trufflehog and 1 for detect-secrets. What it wins is recall: 9 of 9 known-real files, against 5 of 9 for each of the three. The comparison is skewed against keyhawk by construction, because the judgements were written on its own findings, so a file it flagged and a human rejected costs it a point the others never had to earn.</td>
@@ -352,7 +352,7 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
 <tr class="grp"><th colspan="4"><b>axios/axios</b> <span class="mono">f62b93b99eaa</span> &middot; 541 files &middot; 1 finding</th></tr>
 <tr><td class="fp">tests/unit/adapters/key.pem</td><td class="ln">1</td><td><span class="sev">critical</span></td><td class="jd"><b>known real: test private key</b></td></tr>
 <tr class="grp"><th colspan="4"><b>pallets/flask</b> <span class="mono">49943b5a9441</span> &middot; 236 files &middot; 1 finding</th></tr>
-<tr><td class="fp">tests/test_apps/.env</td><td class="ln">&ndash;</td><td><span class="sev">high</span></td><td class="jd"><b>known real</b></td></tr>
+<tr><td class="fp">tests/test_apps/.env</td><td class="ln">&ndash;</td><td><span class="sev">high</span></td><td class="jd"><b>not a secret: test filler in a .env</b></td></tr>
 </tbody></table></div>
 <!-- findings-table:end -->
   <h3 class="sys-h3" style="margin-top:var(--sp-4)">The same run, per rule</h3>
@@ -361,8 +361,8 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
 <!-- rule-table:begin -->
 <div class="invscroll" style="overflow-x:auto"><table class="bench inv"><thead><tr><th>rule</th><th>findings</th><th>real</th><th>not a secret</th><th>false positive</th></tr></thead><tbody>
 <tr><td class="fp">private-key-file</td><td class="ln">4</td><td class="ln">4</td><td class="ln">0</td><td class="ln">0</td></tr>
-<tr><td class="fp">env-file</td><td class="ln">1</td><td class="ln">1</td><td class="ln">0</td><td class="ln">0</td></tr>
 <tr><td class="fp">private-key-block</td><td class="ln">1</td><td class="ln">1</td><td class="ln">0</td><td class="ln">0</td></tr>
+<tr><td class="fp">env-file</td><td class="ln">1</td><td class="ln">0</td><td class="ln">1</td><td class="ln">0</td></tr>
 </tbody></table></div>
 <p class="note">3 of the 87 rules fired on this corpus and the other 84 did not, so this table states a rate only where there is a finding to rate. A rule that never fired on ten repositories has no error rate here - not a perfect one.</p>
 <!-- rule-table:end -->
@@ -375,45 +375,55 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
   on Budibase and <span class="mono">env-get-default</span> on CoPilot - and an entry it misses stays in the file as
   a miss rather than being dropped.</p>
   <p class="note"><b>Every row is a finding, grouped by the repository it came from, and every one was opened
-  at the recorded commit rather than judged by its path.</b> All six are real credentials: the committed
-  <span class="mono">.env</span> in flask, the four private keys under psf/requests
-  <span class="mono">tests/certs</span>, and axios's TLS test key, which the run reports twice - once as the key block and
-  once as the file. None is a false positive, so precision on this corpus is 6 of 6. Two findings that were not secrets
+  at the recorded commit rather than judged by its path.</b> Five of the six hold a real credential: the four
+  private keys under psf/requests <span class="mono">tests/certs</span> and axios's TLS test key, which the run
+  reports twice - once as the key block and once as the file. The sixth, flask's committed
+  <span class="mono">tests/test_apps/.env</span>, does not: it holds
+  <span class="mono">FOO=env</span>, <span class="mono">SPAM=1</span>, <span class="mono">EGGS=2</span> and
+  <span class="mono">HAM=火腿</span>, and it was counted real for a month on the strength of a description of the
+  file rather than the file. Opened on 2026-12-31, it is test filler, and it is now judged that way: precision on
+  this corpus, corrected, is 5 of 6. Two findings that were not secrets
   at all have left the run rather than been relabelled: a client library's <span class="mono">.netrc</span> fixture with
   example values, and a docstring that breaks a URL into its parts, both quiet now because the engine reads what the file
   holds instead of what its name suggests. The false positive this corpus produced once,
   <span class="mono">django/db/models/base.py</span> (<span class="mono">errors.setdefault(key, [])</span>, a finding on
   the variable name), is gone because the env-style rule stopped matching lower-case names.</p>
-  <h3 class="sys-h3" style="margin-top:var(--sp-4)">A larger sample: six more repositories, and what it says about six of six</h3>
+  <h3 class="sys-h3" style="margin-top:var(--sp-4)">A larger sample, and the three rules it corrected</h3>
   <p class="note">Six findings is a small sample, and it was the only claim on this page resting on one. So the
   same measurement was run again on six more maintained public repositories, fetched at their commits on
-  2026-12-31 and recorded in <code>bench/corpus-larger-2026-12-31.json</code>: <b>8 findings in 5,739 files</b>.
-  Four of the eight hold a real credential - urllib3's dummy-server private keys, each reported twice, once as the
-  key block and once as the file. The other four hold nothing secret, and each one is named with the reason it was
-  counted that way rather than dropped:</p>
+  2026-12-31 and recorded in <code>bench/corpus-larger-2026-12-31.json</code>. As the tool stood that day it
+  reported <b>8 findings in 5,739 files</b> there, and <b>14 findings in 18,364 files from sixteen repositories</b>
+  across both corpora, of which nine held a real credential and five did not. Every one of the fourteen carries a
+  hand judgement and the reason for it.</p>
+  <p class="note">The five that were not credentials were each a shape rather than a one-off, so each was answered
+  with a rule narrowed and then measured on all sixteen repositories rather than on the case in front of it:</p>
   <ul class="note" style="margin-left:1.1em">
-    <li><span class="mono">pydantic/pydantic</span> <span class="mono">mkdocs.yml:283</span> - the matched text is a
-    documentation path, <span class="mono">'usage/types/secrets.md': 'api/types.md#pydantic.types.Secret'</span>.
-    A path that spells a credential type is not a value.</li>
-    <li><span class="mono">sqlalchemy/sqlalchemy</span> <span class="mono">setup.cfg:51</span> and
-    <span class="mono">:53</span> - <span class="mono">scott:tiger^5HHH@mssql2022</span> is the sample login the
-    MSSQL container image documents, and the test suite starts that container with it. A published sample for a
-    local service is not a credential anyone can use.</li>
-    <li><span class="mono">tiangolo/typer</span> <span class="mono">.env</span> - the file holds
-    <span class="mono">TERMINAL_WIDTH</span> for the test run and nothing secret-shaped. The env-file rule
-    reports the file by name, so its content is what decides, and here it decides against.</li>
+    <li><b>a documentation link</b> (<span class="mono">credential-named-key</span>, removed 1): pydantic's
+    <span class="mono">mkdocs.yml:283</span> maps a page to <span class="mono">'api/types.md#pydantic.types.Secret'</span>,
+    and a path that spells a credential type is not a value.</li>
+    <li><b>a vendor's sample login</b> (<span class="mono">generic-password-in-url</span>, removed 2):
+    <span class="mono">scott:tiger@mssql2022</span> and <span class="mono">scott:tiger@oracle23c</span> in
+    sqlalchemy's <span class="mono">setup.cfg</span> are the logins the MSSQL and Oracle images document, on
+    container names rather than hosts that resolve.</li>
+    <li><b>an env file of test filler</b> (<span class="mono">env-file</span>, removed 2): typer's
+    <span class="mono">.env</span> sets a terminal width, and flask's holds the four values quoted above. The rule
+    reports a file by its name; the content is what decides, and here it decides against both.</li>
   </ul>
-  <p class="note">Across both corpora that is <b>14 findings in 18,364 files from sixteen repositories, 10 of them
-  real</b>. The ten were re-run on 2026-12-31 at the commits the earlier run recorded, and reproduced it exactly;
-  the six were fetched at the commit each repository stood on that day. The route is recorded per repository in
-  each result file (<code>bench/results/public.json</code> and <code>bench/results/public-larger-2026-12-31.json</code>),
-  so the difference between the two is written down rather than assumed, and every one of the 14 findings carries
-  a hand judgement and the reason for it in <code>bench/labels.json</code>.</p>
+  <p class="note">After those three narrowings, on the same sixteen repositories and the same commits, the tool
+  reports <b>9 findings in 18,364 files, and all nine hold a real credential</b> - five in the ten-repository
+  corpus and four in the six. That is measured after the rules changed, not before: the same corpus reported 14
+  findings an hour earlier, and the five that left are the five named above, so the movement is a rule decision
+  with its cases on the page rather than a better sample.</p>
+  <p class="note">The correction is part of the record, not a quiet edit. One finding this project published as a
+  real credential - flask's committed <span class="mono">.env</span> - was test filler, and the reason attached to
+  it described a file nobody had opened. The label is corrected, the run it appeared in is kept beside the run
+  that replaced it, and the row above states the corrected precision rather than the original 6 of 6.</p>
   <p class="note"><b>What this sample cannot say.</b> All sixteen are maintained projects with CI and review, so the
   base rate of committed credentials in them is far below a random or abandoned repository: precision measured
   here is not a claim about code in general. Recall is not measured by this at all. The only recall figure on this
   page is the six known disclosures in <code>bench/results/secret-corpus.json</code>, and a larger set of real
-  disclosures is what would move it.</p>
+  disclosures is what would move it. The three narrowings each remove one shape; a shape that has not appeared in
+  sixteen repositories is not measured by them.</p>
   <p class="note" style="margin-top:var(--sp-3)"><b>Latest entry: 2026-12-28</b> &middot; keyhawk 1.0.0, 6 findings on
   12,625 files at recorded HEADs. An earlier version of this table covered a smaller set with a shorter list of findings, every one
   labelled by hand, and put two other scanners beside them. bench/results/public.json records only keyhawk, so no run

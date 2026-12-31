@@ -1,0 +1,159 @@
+{
+  "cloned_at_head": false,
+  "labels_source": "bench/labels.json",
+  "measured_at": "2026-12-31T12:50:13Z",
+  "measured_at_from": "the measurement",
+  "repos": [
+    {
+      "commit": "49943b5a94413a530761350f04e896f76e8d620e",
+      "commit_matches_record": true,
+      "files": 236,
+      "finding_count": 0,
+      "findings": [],
+      "repo": "pallets/flask",
+      "tree_source": "codeload tarball at the recorded commit"
+    },
+    {
+      "commit": "c184a0aa7339f34552864ca8adcd1b9b5191e9ea",
+      "commit_matches_record": true,
+      "files": 128,
+      "finding_count": 4,
+      "findings": [
+        {
+          "confidence": 0.85,
+          "judged": "known-real",
+          "judged_reason": "a committed private key, expired, and still a real credential",
+          "line": 0,
+          "path": "tests/certs/expired/ca/ca-private.key",
+          "rule": "private-key-file",
+          "rule_name": "Private key file",
+          "severity": "critical"
+        },
+        {
+          "confidence": 0.85,
+          "judged": "known-real",
+          "judged_reason": "a committed private key, expired, and still a real credential",
+          "line": 0,
+          "path": "tests/certs/expired/server/server.key",
+          "rule": "private-key-file",
+          "rule_name": "Private key file",
+          "severity": "critical"
+        },
+        {
+          "confidence": 0.85,
+          "judged": "known-real",
+          "judged_reason": "a committed private key for a mutual-TLS test client",
+          "line": 0,
+          "path": "tests/certs/mtls/client/client.key",
+          "rule": "private-key-file",
+          "rule_name": "Private key file",
+          "severity": "critical"
+        },
+        {
+          "confidence": 0.85,
+          "judged": "known-real",
+          "judged_reason": "a committed private key, still valid",
+          "line": 0,
+          "path": "tests/certs/valid/server/server.key",
+          "rule": "private-key-file",
+          "rule_name": "Private key file",
+          "severity": "critical"
+        }
+      ],
+      "repo": "psf/requests",
+      "tree_source": "codeload tarball at the recorded commit"
+    },
+    {
+      "commit": "df1d3f5ff2cc0496689fa393beaefd8ae6ba0afe",
+      "commit_matches_record": true,
+      "files": 218,
+      "finding_count": 0,
+      "findings": [],
+      "repo": "expressjs/express",
+      "tree_source": "codeload tarball at the recorded commit"
+    },
+    {
+      "commit": "f62b93b99eaaa19562792d22d249039ca8ec0d9a",
+      "commit_matches_record": true,
+      "files": 541,
+      "finding_count": 1,
+      "findings": [
+        {
+          "confidence": 0.97,
+          "judged": "known-real",
+          "judged_reason": "a committed RSA private key used as a TLS test fixture: a real key, test-scoped, and the same category as the requests keys",
+          "line": 1,
+          "path": "tests/unit/adapters/key.pem",
+          "rule": "private-key-block",
+          "rule_name": "Private key block",
+          "severity": "critical"
+        }
+      ],
+      "repo": "axios/axios",
+      "tree_source": "codeload tarball at the recorded commit"
+    },
+    {
+      "commit": "3c09ba28f63082a0ff1ab44ad699596d7f4d3673",
+      "commit_matches_record": true,
+      "files": 3318,
+      "finding_count": 0,
+      "findings": [],
+      "repo": "tiangolo/fastapi",
+      "tree_source": "codeload tarball at the recorded commit"
+    },
+    {
+      "commit": "5f877541b4050cec98ed613259ddf1eb9a298765",
+      "commit_matches_record": true,
+      "files": 7063,
+      "finding_count": 0,
+      "findings": [],
+      "repo": "django/django",
+      "tree_source": "codeload tarball at the recorded commit"
+    },
+    {
+      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "commit_matches_record": true,
+      "files": 125,
+      "finding_count": 0,
+      "findings": [],
+      "repo": "encode/httpx",
+      "tree_source": "codeload tarball at the recorded commit"
+    },
+    {
+      "commit": "fb0a8e1a6283e5267478120a6cc0a01909fff3b0",
+      "commit_matches_record": true,
+      "files": 234,
+      "finding_count": 0,
+      "findings": [],
+      "repo": "pallets/click",
+      "tree_source": "codeload tarball at the recorded commit"
+    },
+    {
+      "commit": "f958484d6643629abad0bed06a971d19e323ad3e",
+      "commit_matches_record": true,
+      "files": 608,
+      "finding_count": 0,
+      "findings": [],
+      "repo": "psf/black",
+      "tree_source": "codeload tarball at the recorded commit"
+    },
+    {
+      "commit": "a82d6354056b4a4e6454d95868677077b7fbb60d",
+      "commit_matches_record": true,
+      "files": 154,
+      "finding_count": 0,
+      "findings": [],
+      "repo": "encode/starlette",
+      "tree_source": "codeload tarball at the recorded commit"
+    }
+  ],
+  "rule_note": "keyhawk's JSON report carries a rule id on every finding, so .rule is that id; the 2026-12-27 file beside this one recorded null on every finding because the reader looked for a key the report never had",
+  "tools": [
+    "keyhawk"
+  ],
+  "totals": {
+    "files": 12625,
+    "findings": 5,
+    "repos": 10
+  }
+}

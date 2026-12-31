@@ -38,7 +38,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RUNS = [
     (os.path.join(ROOT, "bench", "results", "public.json"),
      os.path.join(ROOT, "bench", "labels.json")),
+    (os.path.join(ROOT, "bench", "results", "public-2026-12-31.json"),
+     os.path.join(ROOT, "bench", "labels.json")),
+    (os.path.join(ROOT, "bench", "results", "public-2026-12-31-narrowed.json"),
+     os.path.join(ROOT, "bench", "labels.json")),
     (os.path.join(ROOT, "bench", "results", "public-larger-2026-12-31.json"),
+     os.path.join(ROOT, "bench", "labels-larger-2026-12-31.json")),
+    (os.path.join(ROOT, "bench", "results", "public-larger-2026-12-31-narrowed.json"),
      os.path.join(ROOT, "bench", "labels-larger-2026-12-31.json")),
 ]
 RESULTS = RUNS[0][0]

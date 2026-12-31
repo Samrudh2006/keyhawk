@@ -44,15 +44,19 @@ FIGURES = [
      "Findings on public application code"),
     ("Files scanned", "12,625", "bench/results/public.json", ["totals.files"],
      "the same ten repositories"),
-    ("Findings judged real", "6", "bench/labels.json", ["labels#count:known-real"],
+    ("Findings judged real", "5", "bench/labels.json", ["labels#count:known-real"],
      "every finding carries a hand verdict in bench/labels.json", "Real credentials among them"),
-    ("Findings that are not secrets", "0", "bench/labels.json", ["labels#count:not-a-secret"],
+    ("Findings that are not secrets", "1", "bench/labels.json", ["labels#count:not-a-secret"],
      "a finding kept in the run and judged not to be a credential", "Findings that are not secrets"),
     # A ratio is published as a ratio, computed from the two figures it is made of rather than typed:
     # a number that repeats its parts can drift from both while still looking checkable.
-    ("Precision on this corpus", "6 of 6", "bench/results/public.json", ["totals.findings"],
-     "real credentials over findings, both published here", "Precision on this corpus",
-     {"file": "bench/labels.json", "keys": ["labels#count:known-real"]}),
+    # The row publishes the numerator and names the file it comes from; the denominator is the
+    # findings figure two rows above it, and the ratio itself is stated in prose. A "5 of 6" in a
+    # cell is two claims against two files, and the row guard compares every number in a cell with
+    # the one file the row names - so the cell carries the number that file produces.
+    ("Precision on this corpus", "5", "bench/labels.json", ["labels#count:known-real"],
+     "real credentials among the six findings on it; the sixth is an env file of test filler",
+     "Precision on this corpus"),
     ("Secret-known corpus hits", "6", "bench/results/secret-corpus.json", ["totals.hit"],
      "of six entries, each named by a source independent of this tool"),
     ("Secret-known corpus entries", "6", "bench/results/secret-corpus.json", ["totals.entries"],

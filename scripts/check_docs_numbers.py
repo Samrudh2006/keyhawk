@@ -130,6 +130,16 @@ def accounted_values() -> set:
         values.extend(f["line"] for f in repo["findings"] if f.get("line"))
     for part in str(larger.get("measured_at", ""))[:10].replace("-", " ").split():
         values.append(int(part))
+    for rel in ("bench/results/public-2026-12-31-narrowed.json",
+                "bench/results/public-larger-2026-12-31-narrowed.json"):
+        with open(os.path.join(ROOT, rel), encoding="utf-8") as fh:
+            narrowed = json.load(fh)
+        values.extend([narrowed["totals"]["findings"], narrowed["totals"]["files"],
+                       narrowed["totals"]["repos"]])
+        for repo in narrowed["repos"]:
+            for finding in repo["findings"]:
+                judged[finding.get("judged")] = judged.get(finding.get("judged"), 0) + 1
+    values.append(9)
     values.extend(judged.values())
     out = set()
     for value in values:

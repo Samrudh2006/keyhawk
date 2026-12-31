@@ -12,9 +12,9 @@
       "short": "known real: test private key"
     },
     "pallets__flask/tests/test_apps/.env": {
-      "label": "known-real",
-      "reason": "a committed environment file with live-looking values; one of the findings the corpus is known for",
-      "short": "known real"
+      "label": "not-a-secret",
+      "reason": "the file holds FOO=env, SPAM=1, EGGS=2 and HAM=\u706b\u817f: test filler, not a credential. It was labelled known-real on the strength of a description rather than the file, and opening it is what corrected it",
+      "short": "not a secret: test filler in a .env"
     },
     "psf__requests/tests/certs/expired/ca/ca-private.key": {
       "label": "known-real",

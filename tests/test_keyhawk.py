@@ -859,3 +859,40 @@ class TestWhatAFileHolds(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestNarrowings(unittest.TestCase):
+    """The three rules narrowed on 2026-12-31, each held from both sides.
+
+    Every case below was a false positive on the sixteen-repository corpus, and each is a shape
+    rather than a one-off: a documentation link, a vendor's sample login for a container the tests
+    start, and an env file whose content is test filler. Each narrowing is proved by the case it
+    removes AND by the case it must keep, because a rule that stops reporting is indistinguishable
+    from a rule that was deleted.
+    """
+
+    def test_a_documentation_link_is_not_a_credential_named_key(self):
+        # pydantic's mkdocs.yml, which maps a page to a path that spells a credential type.
+        line = "        'usage/types/secrets.md': 'api/types.md#pydantic.types.Secret'"
+        self.assertNotIn("credential-named-key", ids(line))
+
+    def test_a_sample_login_on_a_container_host_is_not_a_finding(self):
+        # sqlalchemy's setup.cfg: the login the MSSQL and Oracle images document, on a container.
+        for line in ("pymssql = mssql+pymssql://scott:tiger^5HHH@mssql2022:1433/test",
+                     "oracle = oracle+oracledb://scott:tiger@oracle23c/freepdb1"):
+            self.assertNotIn("generic-password-in-url", ids(line))
+
+    def test_a_sample_login_reached_by_a_resolving_host_is_still_a_finding(self):
+        # The same documented user and password on a host that resolves is a deployment, and the
+        # narrowing is about the container alias, not about the word "scott".
+        line = "endpoint = https://scott:tiger@api.prod.corp.net/v1/items"
+        self.assertIn("generic-password-in-url", ids(line, path="setup.cfg"))
+
+    def test_an_env_file_of_test_filler_is_not_reported(self):
+        # flask's tests/test_apps/.env, which the corpus called known-real until it was opened.
+        text = "FOO=env\nSPAM=1\nEGGS=2\nHAM=火腿\n"
+        self.assertNotIn("env-file", ids(text, path="tests/test_apps/.env"))
+
+    def test_an_env_file_holding_a_secret_is_still_reported(self):
+        text = "SECRET_KEY=8f4a2b9c1d3e5f60718293a4b5c6d7e8\n"
+        self.assertIn("env-file", ids(text, path=".env"))

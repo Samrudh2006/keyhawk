@@ -12,8 +12,8 @@
       "findings": [
         {
           "confidence": 0.8,
-          "judged": "known-real",
-          "judged_reason": "a committed environment file with live-looking values; one of the findings the corpus is known for",
+          "judged": "not-a-secret",
+          "judged_reason": "the file holds FOO=env, SPAM=1, EGGS=2 and HAM=\u706b\u817f: test filler, not a credential. It was labelled known-real on the strength of a description rather than the file, and opening it is what corrected it",
           "line": 0,
           "path": "tests/test_apps/.env",
           "rule": "env-file",

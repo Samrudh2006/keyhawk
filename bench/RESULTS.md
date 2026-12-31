@@ -234,10 +234,10 @@ per-tool timeout, so it was scanned in the tree's parts and the union recorded.
 
 | Tool | Findings | Files | Known-real found | Recall | Noise files |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| keyhawk | 11 | 10 | 6 | 6/6 | 0 |
-| gitleaks | 41 | 31 | 5 | 5/6 | 0 |
-| trufflehog | 71 | 35 | 5 | 5/6 | 0 |
-| detect-secrets | 537 | 258 | 5 | 5/6 | 0 |
+| keyhawk | 11 | 10 | 5 | 5/5 | 1 |
+| gitleaks | 41 | 31 | 5 | 5/5 | 0 |
+| trufflehog | 71 | 35 | 5 | 5/5 | 0 |
+| detect-secrets | 537 | 258 | 5 | 5/5 | 0 |
 
 Scanned in parts rather than one pass, the union recorded: detect-secrets on django/django. A tree whose single pass does not finish inside the per-tool timeout is split at its directories, and every tool here reads each file on its own, so the union is the same set of findings a finished pass would have produced.
 <!-- comparison-table:end -->
@@ -370,3 +370,24 @@ commits on 2026-12-31. Each result file records its route per repository, so the
 The limits: all sixteen are maintained projects with CI, so the base rate of committed credentials is far below a
 random or abandoned repository, and this measures precision only. Recall is the six known disclosures in
 `bench/results/secret-corpus.json`.
+
+## The three narrowings and the correction, 2026-12-31
+
+As the tool stood on 2026-12-31 it reported 14 findings across the sixteen repositories, of which nine held a
+real credential. Five did not, and each was a shape rather than a one-off. Three rules were narrowed, each
+measured on all sixteen repositories at the same commits:
+
+| narrowing | rule | removed | the case |
+| --- | --- | ---: | --- |
+| a documentation link is not a value | `credential-named-key` | 1 | pydantic `mkdocs.yml:283`, `'usage/types/secrets.md': 'api/types.md#pydantic.types.Secret'` |
+| a vendor's sample login on a container name | `generic-password-in-url` | 2 | sqlalchemy `setup.cfg:51` and `:53`, `scott:tiger` on `mssql2022` and `oracle23c` |
+| an env file whose content is test filler | `env-file` | 2 | typer's `.env` (a terminal width) and flask's `tests/test_apps/.env` (`FOO=env`, `SPAM=1`, `EGGS=2`, `HAM=火腿`) |
+
+After them: `bench/results/public-2026-12-31-narrowed.json` (ten repositories, 5 findings, all real) and
+`bench/results/public-larger-2026-12-31-narrowed.json` (six repositories, 4 findings, all real) - nine findings
+in 18,364 files, all nine real, measured after the rules changed rather than before.
+
+The correction: flask's committed `tests/test_apps/.env` was published as a real credential and is test filler.
+Its label in `bench/labels.json` now says so, with the file's contents as the reason, and the ten-repository
+corpus reads 5 of 6 corrected rather than 6 of 6. The runs from before the change are kept beside the runs that
+replaced them, with their own dates.

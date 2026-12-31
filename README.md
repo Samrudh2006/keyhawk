@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/Samrudh2006/keyhawk/main/docs/img/keyhawk-header.svg" alt="keyhawk: 6 real secrets found and no false positive across 12,625 files from ten public repositories" width="940">
+  <img src="https://raw.githubusercontent.com/Samrudh2006/keyhawk/main/docs/img/keyhawk-header.svg" alt="keyhawk: 5 real secrets found and no false positive across 12,625 files from ten public repositories" width="940">
 </div>
 
 **[Live page: samrudh2006.github.io/keyhawk](https://samrudh2006.github.io/keyhawk/)** &nbsp;·&nbsp; runs in the browser, no install, no account, no key
@@ -12,7 +12,7 @@ Measured on the current corpus: **6 findings on 12,625 files from ten real publi
 <p align="center">
   <a href="https://github.com/Samrudh2006/keyhawk/actions/workflows/ci.yml"><img src="https://github.com/Samrudh2006/keyhawk/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
   <img src="https://img.shields.io/badge/python-3.8%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="python 3.8+">
-  <img src="https://img.shields.io/badge/tests-233%20passing-2ea043?style=flat-square" alt="233 tests">
+  <img src="https://img.shields.io/badge/tests-238%20passing-2ea043?style=flat-square" alt="238 tests">
   <img src="https://img.shields.io/badge/precision-8%2F8%20on%20real%20findings-E2542B?style=flat-square" alt="precision 8/8">
   <img src="https://img.shields.io/badge/network%20calls-0-EFE9DD?style=flat-square&labelColor=101114" alt="no network">
   <img src="https://img.shields.io/badge/license-MIT-6e7681?style=flat-square" alt="MIT">
@@ -153,9 +153,9 @@ row, so a reader can open it at HEAD and check the value without asking anyone.
 | --- | ---: | --- |
 | Findings on the ten-repository corpus | 6 | `bench/results/public.json` -> `totals.findings` |
 | Files scanned | 12,625 | `bench/results/public.json` -> `totals.files` |
-| Findings judged real | 6 | `bench/labels.json` -> `labels#count:known-real` |
-| Findings that are not secrets | 0 | `bench/labels.json` -> `labels#count:not-a-secret` |
-| Precision on this corpus | 6 of 6 | `bench/results/public.json` -> `totals.findings` |
+| Findings judged real | 5 | `bench/labels.json` -> `labels#count:known-real` |
+| Findings that are not secrets | 1 | `bench/labels.json` -> `labels#count:not-a-secret` |
+| Precision on this corpus | 5 | `bench/labels.json` -> `labels#count:known-real` |
 | Secret-known corpus hits | 6 | `bench/results/secret-corpus.json` -> `totals.hit` |
 | Secret-known corpus entries | 6 | `bench/results/secret-corpus.json` -> `totals.entries` |
 | Throughput | 169.3 | `bench/results/perf-2026-12-29.json` -> `totals.files_per_second` |
@@ -168,14 +168,28 @@ row, so a reader can open it at HEAD and check the value without asking anyone.
 
 Six findings on 12,625 files was the smallest number this repository published, so the same measurement was run
 again on six more maintained public repositories at their commits on 2026-12-31, listed in
-`bench/corpus-larger-2026-12-31.json` and scanned the same way: **8 findings in 5,739 files**, recorded in
-`bench/results/public-larger-2026-12-31.json`. Four of the eight hold a real credential (urllib3's dummy-server
-private keys, each reported twice). The other four hold nothing secret, and each is named with the reason it was
-counted that way in `bench/labels.json`: a pydantic documentation path that spells a credential type, two
-`scott:tiger` sample logins for the local MSSQL container sqlalchemy's tests start, and a typer `.env` holding a
-terminal width.
+`bench/corpus-larger-2026-12-31.json` and scanned the same way. As the tool stood on that date it reported
+**8 findings in 5,739 files** there and **14 findings in 18,364 files from sixteen repositories** across both
+corpora, of which nine held a real credential. The five that did not were each a shape rather than a one-off -
+a documentation path that spells a credential type, two `scott:tiger` sample logins for the containers
+sqlalchemy's tests start, and two `.env` files of test filler - so each was answered with a rule narrowed and
+measured on all sixteen repositories:
 
-Across both corpora that is **14 findings in 18,364 files from sixteen repositories, 10 of them real**. The ten
+| narrowing | rule | removed |
+| --- | --- | ---: |
+| a documentation link is not a value | `credential-named-key` | 1 |
+| a vendor's sample login on a container name | `generic-password-in-url` | 2 |
+| an env file whose content is test filler | `env-file` | 2 |
+
+After those three, on the same sixteen repositories at the same commits, the tool reports **9 findings, and all
+nine hold a real credential** (`bench/results/public-2026-12-31-narrowed.json` and
+`bench/results/public-larger-2026-12-31-narrowed.json`). That figure is measured after the rules changed: the
+same corpus reported 14 an hour earlier, and the five that left are the five named above.
+
+The correction that came out of this is kept rather than absorbed. One finding this repository published as a
+real credential, flask's committed `tests/test_apps/.env`, holds `FOO=env`, `SPAM=1`, `EGGS=2` and `HAM=火腿`:
+test filler, counted real for a month on the strength of a description rather than the file. It is judged
+`not-a-secret` now, and the ten-repository corpus reads **5 of 6** corrected rather than 6 of 6. The ten
 were re-run on 2026-12-31 at the commits the earlier run recorded and reproduced it exactly; the six were fetched
 at the commit each repository stood on that day, and each result file records the route it came by, so the
 difference between the two is written down rather than assumed.
@@ -327,7 +341,7 @@ as a pre-commit hook or a CI gate.
 ## Tests and CI
 
 ```bash
-python3 -m unittest discover -s tests -v     # 233 tests
+python3 -m unittest discover -s tests -v     # 238 tests
 ```
 
 CI runs the unit tests on **ubuntu-latest, windows-latest and macos-latest** across **Python 3.8, 3.11 and

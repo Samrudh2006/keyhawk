@@ -25,7 +25,7 @@
    "value": "12,625"
   },
   {
-   "computed": 6,
+   "computed": 5,
    "derivable": true,
    "file": "bench/labels.json",
    "hub_name": "Real credentials among them",
@@ -34,10 +34,10 @@
    ],
    "name": "Findings judged real",
    "note": "every finding carries a hand verdict in bench/labels.json",
-   "value": "6"
+   "value": "5"
   },
   {
-   "computed": 0,
+   "computed": 1,
    "derivable": true,
    "file": "bench/labels.json",
    "hub_name": "Findings that are not secrets",
@@ -46,25 +46,19 @@
    ],
    "name": "Findings that are not secrets",
    "note": "a finding kept in the run and judged not to be a credential",
-   "value": "0"
+   "value": "1"
   },
   {
-   "computed": "6 of 6",
+   "computed": 5,
    "derivable": true,
-   "file": "bench/results/public.json",
+   "file": "bench/labels.json",
    "hub_name": "Precision on this corpus",
    "keys": [
-    "totals.findings"
+    "labels#count:known-real"
    ],
    "name": "Precision on this corpus",
-   "note": "real credentials over findings, both published here",
-   "ratio": {
-    "file": "bench/labels.json",
-    "keys": [
-     "labels#count:known-real"
-    ]
-   },
-   "value": "6 of 6"
+   "note": "real credentials among the six findings on it; the sixth is an env file of test filler",
+   "value": "5"
   },
   {
    "computed": 6,

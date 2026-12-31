@@ -426,6 +426,32 @@ BARE_KEY_RE = re.compile(r"""(?<![A-Za-z0-9_])["\']?(?:key|Key|KEY)["\']?\s*[:=]
 HEADER_NAME_RE = re.compile(r"[A-Z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)+")
 
 
+# A link to a documentation page, which a credential-shaped name can sit inside without being one.
+DOC_LINK_RE = re.compile(r"\.(?:md|rst|html?|adoc)(?:#|$|\b)", re.IGNORECASE)
+
+# The sample logins a vendor documents for its own container image. The pair matters: "root" on
+# its own is a real account name, root:root on a single-label host is the image's documented login.
+SAMPLE_LOGINS = {
+    "scott": ("tiger",),          # Oracle and MySQL documentation
+    "root": ("root",),            # MySQL and MariaDB images
+    "postgres": ("postgres",),    # the postgres image
+    "sa": ("sa", "password", "yourstrong(!)password"),  # MSSQL image
+}
+
+
+def _is_sample_local_login(line: str) -> bool:
+    """A published sample login for a single-label host, which is how a test container is named."""
+    for match in re.finditer(r"://([^\s:/@]{1,40}):([^\s@/]{1,60})@([^\s:/?#]{1,60})", line):
+        user, password, host = match.group(1).lower(), match.group(2).lower(), match.group(3)
+        if "." in host or host.lower() in ("localhost", "127.0.0.1", "::1"):
+            # A host that resolves, or the loopback address by name, is not a container alias.
+            # (loopback is judged by the address, which a reader cannot mistake for a service.)
+            continue
+        if user in SAMPLE_LOGINS and password.startswith(SAMPLE_LOGINS[user]):
+            return True
+    return False
+
+
 def _rule_extra_check(rule: Rule, value: str, path: str = "", line: str = "") -> bool:
     # A value with an ellipsis in it is a shape shown in documentation - "sk-...", "eyJ...",
     # "<your-key>" - and no credential carries three dots in the middle of itself.
@@ -496,6 +522,11 @@ def _rule_extra_check(rule: Rule, value: str, path: str = "", line: str = "") ->
         # enough to be generated, is a value somebody may be running on.
         return any(ch.isdigit() for ch in value) or len(value) >= 12
     if rule.id == "credential-named-key":
+        # A documentation link is not a value. pydantic's mkdocs.yml maps
+        # 'usage/types/secrets.md' to 'api/types.md#pydantic.types.Secret', and a path that
+        # spells a credential type is the name of a page, not a key.
+        if DOC_LINK_RE.search(value):
+            return False
         # A value that is itself an environment variable's name is a reference, not a value:
         # TOKEN_VAR = "PHISHSCOPE_INGEST_TOKEN" names the variable the token will come from.
         if ENV_NAME_RE.match(value):
@@ -552,7 +583,14 @@ def _rule_extra_check(rule: Rule, value: str, path: str = "", line: str = "") ->
     if rule.id == "generic-password-in-url":
         # A URL built from a secret at run time is not a committed credential:
         # https://x-access-token:$TOK@github.com/... is how a workflow signs in.
-        return not (value.startswith(("$", "{{", "<%", "%(")) or "${" in value)
+        if value.startswith(("$", "{{", "<%", "%(")) or "${" in value:
+            return False
+        # A documented sample login for a service the tests start locally is the same kind of
+        # thing: sqlalchemy's setup.cfg carries scott:tiger@oracle23c and the MSSQL image's
+        # documented login for a container on the test network. The pair has to be a published
+        # sample and the host a single label, because a real internal database is reached by a
+        # name that resolves - db.internal, mssql2022.corp.example - not by a container alias.
+        return not _is_sample_local_login(line)
     if rule.id == "database-url":
         # A connection string whose password field is "password" is a template.
         return _database_url_has_credentials(value)
@@ -1031,6 +1069,27 @@ def scan_file_rules(path: str) -> List[Finding]:
     return findings
 
 
+def _env_file_holds_a_secret(text: str) -> bool:
+    """True when a committed env file holds a value with the shape of a credential."""
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        name, _, value = line.partition("=")
+        value = value.strip().strip("\"'")
+        if not value or value.lower() in PLACEHOLDER_WORDS or _is_placeholder(value):
+            continue
+        # A number, a switch, a short word or a path is a setting, not a secret.
+        if re.fullmatch(r"-?\d+(?:\.\d+)?", value):
+            continue
+        if re.fullmatch(r"(?i)true|false|yes|no|on|off|debug|info|warning|error", value):
+            continue
+        if len(value) < 8:
+            continue
+        return True
+    return False
+
+
 def _netrc_is_a_fixture(text: str) -> bool:
     """A .netrc whose only password is an example is a fixture, not a credential."""
     passwords = re.findall(r"(?im)^\s*password\s+(\S+)", text)
@@ -1060,6 +1119,12 @@ def scan_text(
             # The same rule as .netrc: the name is a hint, the content is the evidence. A .key
             # file holding "correct horse battery staple" is a passphrase in a key-shaped file.
             if found.rule_id == "private-key-file" and "PRIVATE KEY" not in text:
+                continue
+            # An env file is judged by what it holds, like the two above. typer's carries a
+            # terminal width for its tests and flask's carries FOO=env, SPAM=1, EGGS=2 and
+            # HAM=火腿; neither holds a credential. A file whose name says .env and whose content
+            # says otherwise is a file type, not a secret.
+            if found.rule_id == "env-file" and not _env_file_holds_a_secret(text):
                 continue
             findings.append(found)
     minified = is_minified(path, text)

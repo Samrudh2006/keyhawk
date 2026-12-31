@@ -24,6 +24,11 @@ RESULTS = os.path.join(ROOT, "bench", "results", "public.json")
 # numbers are figures a committed file produces, so the page may state them, and the totals across
 # both corpora are derived here rather than typed on the page.
 LARGER = os.path.join(ROOT, "bench", "results", "public-larger-2026-12-31.json")
+# The same two corpora after the three rules were narrowed on 2026-12-31. The page states both the
+# state before the change and the state after it, so both sets of figures are figures a committed
+# file produces, and neither is typed.
+NARROWED = [os.path.join(ROOT, "bench", "results", "public-2026-12-31-narrowed.json"),
+            os.path.join(ROOT, "bench", "results", "public-larger-2026-12-31-narrowed.json")]
 LARGER_LIST = os.path.join(ROOT, "bench", "corpus-larger-2026-12-31.json")
 COVERAGE = os.path.join(ROOT, "bench", "results", "coverage-2026-12-27.json")
 COVERAGE_PUBLIC = os.path.join(ROOT, "bench", "results", "coverage-public-2026-12-28.json")
@@ -343,7 +348,12 @@ def main(argv: list[str] | None = None) -> int:
     words = {1: "One", 6: "Six", 7: "Seven", 8: "Eight", 9: "Nine", 10: "Ten", 11: "Eleven"}
     breakdown = [
         (counts["known-real"], f"{counts['known-real']} are real", "real credentials"),
-        (counts["not-a-secret"], f"{words.get(counts['not-a-secret'], counts['not-a-secret'])} are not secrets",
+        # Singular reads as a sentence too: a corpus with one non-secret is the ordinary case
+        # now, and "One are not secrets" is the guard asking the page to write badly.
+        (counts["not-a-secret"],
+         (f"{words.get(counts['not-a-secret'], counts['not-a-secret'])} is not a secret"
+          if counts["not-a-secret"] == 1 else
+          f"{words.get(counts['not-a-secret'], counts['not-a-secret'])} are not secrets"),
          "findings that are not secrets"),
         # Zero is a claim too, and it is written as a sentence rather than "0 is a false positive".
         (counts["false-positive"],
@@ -622,6 +632,18 @@ def main(argv: list[str] | None = None) -> int:
         # The run's date, which the page states as the day it was measured.
         for part in re.findall(r"\d+", str(larger.get("measured_at", ""))[:10]):
             values.append(int(part))
+    if all(os.path.exists(path) for path in NARROWED):
+        total = 0
+        for path in NARROWED:
+            with open(path) as fh:
+                narrowed = json.load(fh)
+            values.extend([narrowed["totals"]["findings"], narrowed["totals"]["files"],
+                           narrowed["totals"]["repos"]])
+            total += narrowed["totals"]["findings"]
+            for repo in narrowed["repos"]:
+                for finding in repo["findings"]:
+                    judged[finding.get("judged")] = judged.get(finding.get("judged"), 0) + 1
+        values.append(total)
     values.extend(judged.values())
     # The page says how many of the rules fired on this corpus. That is a count over the run's
     # own rule ids, so it is derived here rather than left to match a number by luck.
