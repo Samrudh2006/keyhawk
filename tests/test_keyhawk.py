@@ -18,6 +18,7 @@ GHP = "ghp_" + "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8"
 AWS_ID = "AKIA" + "QYLPMN5HHHFPZAM2"
 STRIPE = "sk_live_" + "4eC39HqLyjWDarjtT1zdp7dcZZ"
 OPENAI = "sk-proj-" + "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789"
+FINE_GRAINED = "github_pat_" + "u8jzPde0IgxLd6GncfB9Qm" + "_" + "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8S9t0U1v2W3x4Y5z6A7b8C9d"
 DB_URL = "postgres://admin:" + "Sup3rS3cretPw" + "@db.internal:5432/app"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -29,6 +30,18 @@ def ids(text, **kw):
 class TestDetection(unittest.TestCase):
     def test_github_pat(self):
         self.assertIn("github-pat-classic", ids('token = "' + GHP + '"'))
+
+    def test_github_fine_grained_pat(self):
+        # The format GitHub has issued since 2022, and the one its docs tell you to create.
+        # The rule existed, but a thirty-six character length check written for the classic
+        # family rejected every fine-grained token, so this shape was never reported.
+        self.assertIn("github-fine-grained", ids("GH_TOKEN=" + FINE_GRAINED))
+        self.assertIn("github-fine-grained",
+                      ids("here is a token " + FINE_GRAINED + " in a sentence"))
+
+    def test_github_fine_grained_pat_truncated_is_not_one(self):
+        # A paste that lost its tail is not a credential, and the rule's shape says so.
+        self.assertNotIn("github-fine-grained", ids("GH_TOKEN=" + FINE_GRAINED[:-4]))
 
     def test_aws_key_id(self):
         self.assertIn("aws-access-key-id", ids("AWS_ACCESS_KEY_ID=" + AWS_ID))

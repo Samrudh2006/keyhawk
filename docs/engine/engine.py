@@ -576,6 +576,17 @@ def _rule_extra_check(rule: Rule, value: str, path: str = "", line: str = "") ->
             return False
         return _valid_jwt(value)
     if rule.id.startswith("github-"):
+        # The classic family - ghp_, gho_, ghs_, ghr_ - carries exactly thirty-six characters
+        # after its prefix. A fine-grained token is a different shape: github_pat_, then a
+        # twenty-two character account id, an underscore, and a fifty-nine character secret.
+        # The thirty-six check was applied to every github- rule, so the fine-grained rule could
+        # never fire: its value splits to 86 characters after the first underscore, fails a test
+        # written for the classic format, and the token falls through to the generic
+        # assignment rule at 0.76 instead of this one at 0.95. Every fine-grained token in a
+        # file without a credential-shaped name was missed outright.
+        if rule.id == "github-fine-grained":
+            parts = value.split("_")
+            return (len(parts) == 4 and len(parts[2]) == 22 and len(parts[3]) == 59)
         return len(value.split("_", 1)[1]) == 36 if "_" in value else True
     return True
 
