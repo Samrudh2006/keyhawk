@@ -80,10 +80,40 @@ def commit_exists(sha: str) -> bool:
     return result.returncode == 0
 
 
+def files_map() -> dict:
+    """{path as served: sha256 of its bytes} for every file under the Pages root.
+
+    The record named the page, the stylesheet, the theme and a commit, and nothing could compare the
+    rest of what the site hands a reader - a served-files sweep found this repository among the ones
+    that cannot prove what they serve. The map is walked from docs/ rather than typed, so it cannot
+    drift from the directory Pages publishes.
+
+    Keys are relative to docs/, which is the Pages root: a key carrying the repository path would be
+    wrong by one directory and the whole map uncheckable. The record itself is left out, or it would
+    have to hash the bytes it is about to write.
+
+    Raw bytes, not digest()'s folded form: a served-files check compares what the server hands over,
+    and folding line endings there would hide a file that really did change.
+    """
+    found = {}
+    root = os.path.join(ROOT, "docs")
+    for base, _dirs, names in os.walk(root):
+        for name in sorted(names):
+            full = os.path.join(base, name)
+            rel = os.path.relpath(full, root).replace(os.sep, "/")
+            if rel == "build.json":
+                continue
+            with open(full, "rb") as handle:
+                found[rel] = hashlib.sha256(handle.read()).hexdigest()
+    return found
+
+
 def wanted() -> dict:
     return {"commit": head(), "page_sha256": page_digest(),
             "css_sha256": digest(os.path.join(ROOT, "docs", "system.css")),
-            "theme_sha256": digest(os.path.join(ROOT, "docs", "theme.css"))}
+            "theme_sha256": digest(os.path.join(ROOT, "docs", "theme.css")),
+            # every file under the Pages root, by the bytes a reader is handed
+            "files": files_map()}
 
 
 def main(argv=None) -> int:
