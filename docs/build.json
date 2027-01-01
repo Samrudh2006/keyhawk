@@ -1,8 +1,7 @@
 {
-  "commit": "e98e888",
+  "commit": "2989465",
   "css_sha256": "4332ea73fbf8b830",
   "files": {
-    ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "GUARD-RULES.md": "4de9927f0e57f475e822462c81324697d53315ce0dc7f0b09855c401bcacd52d",
     "GUARDS.md": "d807804a6f1e341c13f49a74c8ebba0bc6f160b5fa2afca458eb96f37565e1f0",
     "SCORES.md": "8902047aeba6ae4cf6fcd60fac5c6ff8ca70ebbe0ad3e0d8e788e9428933681c",

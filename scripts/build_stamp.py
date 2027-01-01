@@ -103,7 +103,11 @@ def files_map() -> dict:
                             text=True)
     for path in sorted(listed.stdout.splitlines()):
         rel = path[len("docs/"):]
-        if rel == "build.json" or not os.path.isfile(os.path.join(root, rel)):
+        # A dotfile at the Pages root is a control file, not a file a reader fetches: .nojekyll
+        # tells Pages to skip Jekyll and answers 404 to anyone who asks for it. Recording it made
+        # the record uncheckable against the site - a record that names a file nobody can download
+        # cannot be compared to what a reader receives.
+        if rel.startswith(".") or rel == "build.json" or not os.path.isfile(os.path.join(root, rel)):
             continue
         with open(os.path.join(root, rel), "rb") as handle:
             found[rel] = hashlib.sha256(handle.read()).hexdigest()
