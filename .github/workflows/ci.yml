@@ -66,6 +66,11 @@ jobs:
           python scripts/check_assets.py
       - name: the numbers on the page match the committed results
         run: python scripts/check_page.py
+      - name: the build record describes the files the site serves
+        # The record carries a map of every served file by the sha256 of its bytes. Nothing read it
+        # on a push until now: build_stamp.py --check compares the record against this tree, and it
+        # was a script a person ran by hand, which is the same as not having it.
+        run: python3 scripts/build_stamp.py --check
       - name: the README test count matches the suite
         run: python3 scripts/check_test_count.py
       - name: the README rule counts match the code
