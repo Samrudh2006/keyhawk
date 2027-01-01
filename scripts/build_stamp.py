@@ -97,14 +97,16 @@ def files_map() -> dict:
     """
     found = {}
     root = os.path.join(ROOT, "docs")
-    for base, _dirs, names in os.walk(root):
-        for name in sorted(names):
-            full = os.path.join(base, name)
-            rel = os.path.relpath(full, root).replace(os.sep, "/")
-            if rel == "build.json":
-                continue
-            with open(full, "rb") as handle:
-                found[rel] = hashlib.sha256(handle.read()).hexdigest()
+    # Tracked files, not a directory walk: a walk records an untracked file as served, and a map
+    # that names something git never publishes is a record that cannot be true.
+    listed = subprocess.run(["git", "-C", ROOT, "ls-files", "--", "docs"], capture_output=True,
+                            text=True)
+    for path in sorted(listed.stdout.splitlines()):
+        rel = path[len("docs/"):]
+        if rel == "build.json" or not os.path.isfile(os.path.join(root, rel)):
+            continue
+        with open(os.path.join(root, rel), "rb") as handle:
+            found[rel] = hashlib.sha256(handle.read()).hexdigest()
     return found
 
 
