@@ -135,9 +135,33 @@ def main(argv=None) -> int:
         # commit the moment the stamp is committed. The hashes are the identity; the commit is
         # what a reader wants to see, not a thing to compare.
         compared = {k: v for k, v in want.items() if k != "commit"}
-        if {k: v for k, v in have.items() if k != "commit"} != compared:
-            problems.append("docs/build.json says %r and the tree is %r"
-                            % ({k: v for k, v in have.items() if k != "commit"}, compared))
+        recorded_fields = {k: v for k, v in have.items() if k != "commit"}
+        if recorded_fields != compared:
+            # Name the files. The first version of this printed both dictionaries, which is a wall
+            # of JSON that tells a reader the record is wrong and not what to run - and a guard
+            # nobody can act on is a guard people route around.
+            before = recorded_fields.get("files") or {}
+            after = compared.get("files") or {}
+            if isinstance(before, dict) and isinstance(after, dict):
+                changed = sorted(path for path in set(before) & set(after)
+                                 if before[path] != after[path])
+                added = sorted(set(after) - set(before))
+                gone = sorted(set(before) - set(after))
+                for path in changed:
+                    problems.append("docs/%s is not the byte the record names" % path)
+                for path in added:
+                    problems.append("docs/%s is served and the record does not name it" % path)
+                for path in gone:
+                    problems.append("the record names docs/%s, which is not served here" % path)
+                others = sorted(key for key in set(recorded_fields) | set(compared)
+                                if key != "files"
+                                and recorded_fields.get(key) != compared.get(key))
+                for key in others:
+                    problems.append("%s says %r and the tree is %r"
+                                    % (key, recorded_fields.get(key), compared.get(key)))
+            else:
+                problems.append("docs/build.json says %r and the tree is %r"
+                                % (recorded_fields, compared))
         elif found and found.group(1) != want["page_sha256"]:
             problems.append("the page's build meta says %r and the page hashes to %r"
                             % (found.group(1), want["page_sha256"]))
