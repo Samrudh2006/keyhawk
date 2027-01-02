@@ -178,6 +178,28 @@ therefore an act a reader can see in the diff and disagree with, rather than a l
 The two Lighthouse rows from 2026-12-24 are the exemptions today: that run left no result file, so
 its figures cannot be derived from the tree and re-running today measures a different page.
 
+## Three open decisions, written down so they are revisited on purpose
+
+Each of these looks like a defect when a lane meets it cold, and each is a trade somebody decided.
+They are here rather than in a conversation so that changing one is a deliberate act.
+
+**The console scores 69 for performance, and that is the Python runtime doing its job.** The page
+fetches 12.4 MB from a CDN and starts it in the tab, which is why Total Blocking Time is eight
+seconds. Making the score higher means not running a scanner in the browser, which is a product
+decision rather than a performance fix, and the number is recorded in `docs/SCORES.md` so nobody
+chases it as a regression.
+
+**The two 2026-12-24 Lighthouse rows have no record behind them.** That run left no result file, so
+its figures cannot be derived from the tree and re-running today measures a different page. They are
+exemptions by name in `scripts/check_docs_numbers.py`, each carrying a reason, the date it was granted
+and who decided it stays. Deleting the two rows is the fix if anyone wants it, and the guard will not
+object.
+
+**trufflehog runs with verification off** in the comparison, so a live credential and a dead one look
+the same to it there. Turning verification on makes the run depend on the network and no longer
+repeatable offline, and the comparison file records the choice as not-measured rather than hiding it.
+That trade needs someone who knows what the comparison is for, not a lane fixing a number.
+
 ## What a guard has to be
 
 - **Wired.** A guard that exists and is not enumerated does not run. Enumeration is by glob, so a
