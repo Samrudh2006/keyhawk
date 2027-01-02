@@ -2,8 +2,10 @@
 
 `python3 scripts/check_all.py` is the gate. It enumerates every `scripts/check_*.py` and every
 `scripts/render_*.py` or `scripts/build_*.py` that knows a `--check` mode, runs each one, runs the
-193-test suite, and fails if any guard fails, if a guard examines nothing without declaring that it
+test suite, and fails if any guard fails, if a guard examines nothing without declaring that it
 does, or if fewer guards ran than the floor in `scripts/check_all.json`.
+
+FLEET-GATE-REFERENCE: docs/check-all-timings.md - the fleet reference for what a gate costs, what a green is worth, and the three outcomes (red, cannot-decide, green). Canonical copy: https://github.com/Samrudh2006/soc-suite/blob/main/docs/check-all-timings.md. This repository carries a pointer, not a copy.
 
 ## A long test night that dies with "Too many links"
 
@@ -35,7 +37,7 @@ Where a single command is capped at 120 seconds, the same gate is two commands, 
 
 ```bash
 python3 scripts/check_all.py --guards   # 49 guards, the floor, and the declared skips
-python3 scripts/check_all.py --suite    # the 193-test suite
+python3 scripts/check_all.py --suite    # the test suite
 ```
 
 Neither half is a pass on its own, and each one says so in its last line. Running only the half
