@@ -8,6 +8,7 @@
   "corpus": "the sixteen repositories of bench/results/public.json (ten at recorded commits) and bench/corpus-larger-2026-12-31.json (six at their commits on 2026-12-31)",
   "date": "2026-12-31",
   "detect_secrets": {
+    "cap_seconds": 300,
     "findings": 3774,
     "known_real_files": 7,
     "known_real_source": "re-run on the three trees that hold them (psf/requests, axios/axios, urllib3/urllib3 at the commits in bench/results/public.json and bench/corpus-larger-2026-12-31.json) and read as the files that carry hits: five keys under psf/requests tests/certs, axios tests/unit/adapters/key.pem, and urllib3 dummyserver/certs/{cacert,server}.key",
@@ -30,13 +31,15 @@
       "tiangolo/typer": 2,
       "urllib3/urllib3": 35
     },
+    "previous_cap_seconds": 60,
     "status": "complete",
     "timings_seconds": {
       "axios/axios": 53,
       "django/django": 106,
       "sqlalchemy/sqlalchemy": 76,
       "tiangolo/fastapi": 68
-    }
+    },
+    "trees": 16
   },
   "judgements": {
     "a contested sample": "pydantic docs/extra/third-party.yml:365 carries SECRET_ACCESS_KEY: polar123456789. gitleaks reports it and trufflehog does not. It was flagged for a second look and judged a placeholder by its form - low entropy, matching the documented sandbox example rather than a live key - so it is counted not a secret, and the judgement is recorded rather than the verdict alone.",

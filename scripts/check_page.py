@@ -643,7 +643,10 @@ def main(argv: list[str] | None = None) -> int:
                        comparison["detect_secrets"].get("known_real_files") or 0,
                        comparison["judgements"]["groups"]["gitleaks"],
                        comparison["judgements"]["groups"]["trufflehog"],
-                       comparison["judgements"]["sampled_reads"]])
+                       comparison["judgements"]["sampled_reads"],
+                       comparison["detect_secrets"].get("cap_seconds") or 0])
+        # Every per-tree timing the page quotes, and the cap the run was given.
+        values.extend(comparison["detect_secrets"].get("timings_seconds", {}).values())
         for tool in ("gitleaks", "trufflehog"):
             values.extend([comparison["totals"][tool]["findings"], comparison["totals"][tool]["known_real"],
                            comparison["totals"][tool]["not_a_secret"]])

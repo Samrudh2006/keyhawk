@@ -44,6 +44,9 @@ SIXTEEN = os.path.join(ROOT, "bench", "results", "comparison-2026-12-31.json")
 BEGIN = "<!-- comparison-table:begin -->"
 END = "<!-- comparison-table:end -->"
 PAGE = os.path.join(ROOT, "docs", "index.html")
+NOTE_BEGIN = "<!-- detect-secrets-note:begin -->"
+NOTE_END = "<!-- detect-secrets-note:end -->"
+
 PAGE16_BEGIN = "<!-- comparison-sixteen:page:begin -->"
 PAGE16_END = "<!-- comparison-sixteen:page:end -->"
 
@@ -247,6 +250,36 @@ def page_sixteen(measured: dict, run: dict) -> str:
     return "\n".join(lines)
 
 
+def detect_secrets_note(run: dict) -> str:
+    """The page's sentence about whether detect-secrets finished, generated from its own run.
+
+    This sentence said the tool could not finish the django tree in one pass and that its cell was
+    a union of parts. At a 60-second cap that was true; at 300 seconds it finished every tree. A
+    hand-written sentence cannot know that, so this one is built from the record: the status, the
+    cap, the slowest trees and the finding count.
+    """
+    detect = run["detect_secrets"]
+    timings = detect.get("timings_seconds") or {}
+    slowest = sorted(timings.items(), key=lambda kv: kv[1], reverse=True)[:3]
+    link = ('<a href="https://github.com/Yelp/detect-secrets">detect-secrets</a>')
+    if detect["status"] == "complete":
+        when = ", ".join("%s in %d seconds" % (repo.split("/")[-1], seconds)
+                         for repo, seconds in slowest)
+        text = ("<b>%s finished every tree once the cap was raised.</b> Given %d seconds rather than "
+                "%d it finished all %d trees - %s - and its %s findings are one pass per tree."
+                % (link, detect["cap_seconds"], detect["previous_cap_seconds"],
+                   detect.get("trees") or len(detect["per_repo"]), when,
+                   f"{detect['findings']:,}"))
+        if detect.get("previous_cap_seconds"):
+            text += (" This list used to say it could not finish the django tree in one pass and "
+                     "that its cell was a union of scans of the tree's parts, which was true of the "
+                     "%d-second cap." % detect["previous_cap_seconds"])
+        return text
+    return ("<b>%s did not finish every tree.</b> The result file records which trees it did not "
+            "finish and why, and a cell it did not produce is recorded as missing rather than as a "
+            "zero." % link)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="fail if the document is not the run")
@@ -261,6 +294,7 @@ def main() -> int:
 
     with open(SIXTEEN, encoding="utf-8") as fh:
         run16 = json.load(fh)
+    wanted_note = NOTE_BEGIN + detect_secrets_note(run16) + NOTE_END
     measured16 = measure_sixteen(run16)
     wanted16 = section_sixteen(measured16, run16)
     wanted_page = page_sixteen(measured16, run16)
@@ -271,6 +305,11 @@ def main() -> int:
         print("FAIL the page has no %s/%s markers" % (PAGE16_BEGIN, PAGE16_END))
         return 1
     current_page = page[pstart:pend + len(PAGE16_END)]
+    nstart, nend = page.find(NOTE_BEGIN), page.find(NOTE_END)
+    if nstart < 0 or nend < 0:
+        print("FAIL the page has no %s/%s markers" % (NOTE_BEGIN, NOTE_END))
+        return 1
+    current_note = page[nstart:nend + len(NOTE_END)]
 
     with open(args.doc, encoding="utf-8") as fh:
         text = fh.read()
@@ -287,6 +326,12 @@ def main() -> int:
     current16 = text[start16:end16 + len(END16)]
 
     if args.check:
+        if current_note != wanted_note:
+            print("FAIL the page's detect-secrets completion sentence is not the result file's "
+                  "status")
+            print("  page:   " + current_note[:200])
+            print("  record: " + wanted_note[:200])
+            return 1
         if current_page != wanted_page:
             print("FAIL the page's sixteen-repository table is not the result file")
             for line in [l for l in current_page.splitlines() if l not in wanted_page.splitlines()][:4]:
@@ -311,6 +356,13 @@ def main() -> int:
         return 0
 
     changed = False
+    if current_note != wanted_note:
+        atomic_io.write_text(PAGE, page[:nstart] + wanted_note + page[nend + len(NOTE_END):])
+        print("wrote the page's detect-secrets sentence from %s"
+              % os.path.relpath(SIXTEEN, ROOT))
+        page = open(PAGE, encoding="utf-8").read()
+        pstart, pend = page.find(PAGE16_BEGIN), page.find(PAGE16_END)
+        current_page = page[pstart:pend + len(PAGE16_END)]
     if current_page != wanted_page:
         atomic_io.write_text(PAGE, page[:pstart] + wanted_page + page[pend + len(PAGE16_END):])
         print("wrote the page's sixteen-repository table from %s"
