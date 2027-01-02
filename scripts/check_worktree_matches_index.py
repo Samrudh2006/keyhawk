@@ -104,7 +104,7 @@ def main() -> int:
         # git is the instrument this guard reads the repository with. Without it the guard
         # has not looked, so it cannot decide: 3, with the reason named, rather than a
         # traceback the aggregate would have to guess at.
-        print("cannot decide: git is not on PATH, so this guard cannot look")
+        print("CANNOT DECIDE: git is not on PATH, so this guard cannot read the repository")
         return 3
     try:
         blobs = index_blobs()
