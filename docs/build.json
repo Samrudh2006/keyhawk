@@ -1,5 +1,5 @@
 {
-  "commit": "47a3232",
+  "commit": "0b6df46",
   "css_sha256": "89103e60b1c5252c",
   "files": {
     "GUARD-RULES.md": "4de9927f0e57f475e822462c81324697d53315ce0dc7f0b09855c401bcacd52d",
@@ -96,7 +96,7 @@
     "img/kh-error-1440.png": "0cfeb3d8247a1d63ac89f13f6a04a5cdb38303a5154180e1aef8bd69ad3b1280",
     "img/kh-findings-1440.png": "26902b386ed851bf07e4c6d48e6f7824a4be8611a212a652160f9d3db6254583",
     "img/kh-hero-1440.png": "7697842fc81e33ce3b818374990844e3eb89c51aa04cb0d5d98d18838a8181f4",
-    "index.html": "0ba36d8e4df723cc421c0d045d9bd722c33facb351d627e2441a68297c0dcc00",
+    "index.html": "01b2f10a653eb5877f7020a134b05119ea432acb02a3d1584908ee3ab0f3ad70",
     "mech.js": "9160f9be7f4f3fd22b776b4d4fe0f124165182437a5a5713346f7b97f98b5733",
     "svg-claims.json": "594df8b85b4f582ba490408472124e1e495462bac65872653d97975d1b34b84b",
     "system.css": "89103e60b1c5252c9c956c63cdab97146d14beeec719f37c797c3b9b2a0a6338",
