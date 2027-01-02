@@ -1,9 +1,9 @@
 {
-  "commit": "2989465",
+  "commit": "97685e4",
   "css_sha256": "4332ea73fbf8b830",
   "files": {
     "GUARD-RULES.md": "4de9927f0e57f475e822462c81324697d53315ce0dc7f0b09855c401bcacd52d",
-    "GUARDS.md": "d807804a6f1e341c13f49a74c8ebba0bc6f160b5fa2afca458eb96f37565e1f0",
+    "GUARDS.md": "0142fe07ab9d330164b4074d2a611ccd5dcd1e32d2f7986038930a58f7212ba4",
     "SCORES.md": "8902047aeba6ae4cf6fcd60fac5c6ff8ca70ebbe0ad3e0d8e788e9428933681c",
     "art/scanlines-band.svg": "650171e05fd96a4d4a55dc3e75faca1e9322a1d4768fb80f92cceedcae956a98",
     "art/stdout-band-390.png": "b6e8a271a87812712537ef4568a3a31e08d440a3611970debbca2c882f6b0808",
