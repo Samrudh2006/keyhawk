@@ -149,6 +149,17 @@ unavailable and requires 0 **and** the line naming what it read instead, because
 can see is the fault and an exit code cannot show it.
 Both still looked at the claim they exist for, which is why they answer rather than abstain.
 
+## An exemption says what, when and who
+
+A guard that lets a figure through has to say why, and an allowlist that grows without a record is
+how a guard becomes decoration. Every exemption in `scripts/check_docs_numbers.py` carries three
+fields - the reason it exists, the date it was granted, and who decided it stays - and the guard
+fails on an entry that is a bare string or that leaves any of the three empty. Adding a fourth is
+therefore an act a reader can see in the diff and disagree with, rather than a line nobody reviews.
+
+The two Lighthouse rows from 2026-12-24 are the exemptions today: that run left no result file, so
+its figures cannot be derived from the tree and re-running today measures a different page.
+
 ## What a guard has to be
 
 - **Wired.** A guard that exists and is not enumerated does not run. Enumeration is by glob, so a

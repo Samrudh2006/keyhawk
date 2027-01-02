@@ -59,17 +59,51 @@ DOCS = ["README.md", os.path.join("bench", "RESULTS.md"),
 
 # A document may state a figure that no committed file can produce, if it says why here. The
 # allowance is per document so one page's exception cannot loosen another's.
+# An exemption has to carry three things, because the cost of an allowlist is that it grows where
+# nobody looks: what could not be reproduced, when it was granted, and who decided it stays. A
+# fourth entry without all three fails the guard rather than passing quietly.
+REPRODUCIBLE = "the 2026-12-24 Lighthouse run left no result file, so its figures cannot be derived " \
+               "from the tree and re-running today measures a different page"
 ALLOWED_BY_DOC = {
     os.path.join("docs", "SCORES.md"): {
-        "97": "the 2026-12-24 accessibility score, from a run that predates the result file",
-        "96": "the 2026-12-24 best-practices score, from the same run",
-        "1.44": "the 2026-12-24 Largest Contentful Paint, from the same run",
-        "0.014": "the 2026-12-24 Cumulative Layout Shift, from the same run",
-        "2026-12-24, Lighthouse 12": "a run from before records were committed, kept as a record "
-                                     "of that date and not reproducible from the tree",
-        "before the 2026-12-24 pass": "the state the page was in before that run, kept with it",
+        "97": {"reason": REPRODUCIBLE + " (accessibility)",
+               "granted": "2027-01-02", "decided": "this lane, while putting SCORES.md under the guard"},
+        "96": {"reason": REPRODUCIBLE + " (best practices)",
+               "granted": "2027-01-02", "decided": "this lane, while putting SCORES.md under the guard"},
+        "1.44": {"reason": REPRODUCIBLE + " (Largest Contentful Paint)",
+                 "granted": "2027-01-02", "decided": "this lane, while putting SCORES.md under the guard"},
+        "0.014": {"reason": REPRODUCIBLE + " (Cumulative Layout Shift)",
+                  "granted": "2027-01-02", "decided": "this lane, while putting SCORES.md under the guard"},
+        "2026-12-24, Lighthouse 12": {"reason": REPRODUCIBLE,
+                                      "granted": "2027-01-02",
+                                      "decided": "this lane; the row is kept as the record of that "
+                                                 "date, and the row beside it is the current one"},
+        "before the 2026-12-24 pass": {"reason": REPRODUCIBLE + " (the state before that pass)",
+                                       "granted": "2027-01-02",
+                                       "decided": "this lane; it is kept with the row it is the "
+                                                  "'before' of"},
     },
 }
+EXEMPTION_FIELDS = ("reason", "granted", "decided")
+
+
+def exemption_problems() -> list:
+    """Every exemption says what, when and who - or the guard says which one does not."""
+    problems = []
+    for rel, entries in ALLOWED_BY_DOC.items():
+        for key, entry in entries.items():
+            if not isinstance(entry, dict):
+                problems.append("%s: the exemption for %r is a bare string; it must say what could "
+                                "not be reproduced, when it was granted and who decided it stays"
+                                % (rel, key))
+                continue
+            missing = [field for field in EXEMPTION_FIELDS if not str(entry.get(field, "")).strip()]
+            if missing:
+                problems.append("%s: the exemption for %r does not say %s"
+                                % (rel, key, ", ".join(missing)))
+    return problems
+
+
 RESULT_FILES = ["bench/results/public.json",
                 "bench/results/perf-2026-12-28.json",
                 "bench/results/scanline-experiments-2026-12-28.json",
@@ -414,6 +448,7 @@ def main(argv: list | None = None) -> int:
     if self_test(verbose=False) != 0:
         print("FAIL the guard's own cases do not hold, so its verdict on the docs is not trustworthy")
         return 1
+    failures_exempt = exemption_problems()
     accounted = accounted_values()
     lighthouse = os.path.join(ROOT, "bench", "results", "lighthouse-2027-01-02.json")
     if os.path.exists(lighthouse):
@@ -424,7 +459,7 @@ def main(argv: list | None = None) -> int:
             extra |= check_page.rendered(value)
         accounted |= extra
     allowed = {key.replace(",", "").rstrip("%") for key in check_page.ALLOWED}
-    failures: list = []
+    failures: list = list(failures_exempt)
     checks = 0
     stats = {"skipped": 0, "dash": 0}
 
