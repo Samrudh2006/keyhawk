@@ -58,6 +58,7 @@ WRITERS = [
     "scripts/build_stamp.py",
     "scripts/check_meta.py",
     "scripts/check_test_count.py",
+    "scripts/render_claims.py",
     "scripts/render_comparison_table.py",
     "scripts/render_figures.py",
     "scripts/render_findings_table.py",

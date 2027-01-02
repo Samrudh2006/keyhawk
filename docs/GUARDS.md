@@ -71,6 +71,16 @@ The job now runs one command, `python3 scripts/check_all.py --profile ci`, and t
 `scripts/check_ci_parity.py` also fails the other way, when a workflow runs a check the runner does
 not enumerate, and it prints the two numbers side by side: CI invokes 47 of 48, local runs 48.
 
+### The build record step is red in the middle of a landing, and that is the step working
+
+`docs/build.json` is generated from the tree it describes, so it cannot be part of the commits
+that change the tree: the stamp is regenerated last, at the head that will be pushed. A push of
+those commits without it is red at one step and one step only - "the build record describes the
+files the site serves" - and that red means the record is stale, not that the site is wrong. The
+fix is to regenerate the record at the head and push that; if the red appears at any other step,
+the record is not the cause and the step name says so rather than sending a reader to the wrong
+file.
+
 ## What a guard has to be
 
 - **Wired.** A guard that exists and is not enumerated does not run. Enumeration is by glob, so a

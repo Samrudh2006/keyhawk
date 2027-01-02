@@ -313,13 +313,14 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
   <h2 class="sys-h2">Every claim carries a status and a file.</h2>
   <table class="sys-claims">
     <thead><tr><th>claim</th><th>status</th><th>reason</th><th>proof</th></tr></thead>
+    <!-- claims:begin -->
     <tbody>
       <tr><td class="crit">Every finding it reports is a real secret</td><td><span class="st nm">not measured</span></td>
-        <td class="why">6 findings on 12,625 files: five are real credentials, the sixth is an env file of test filler, and none is a false positive on this corpus. Every one is named below.</td>
+        <td class="why">6 findings on 12,625 files: 5 are real credentials, the sixth is an env file of test filler, and none is a false positive on this corpus. Every one is named below.</td>
         <td class="proof"><a href="https://github.com/Samrudh2006/keyhawk/blob/main/bench/RESULTS.md">bench/RESULTS.md</a></td></tr>
       <tr><td class="crit">It reports fewer false positives than other tools</td><td><span class="st nm">not measured</span></td>
         <td class="why">Measured on the sixteen-repository run, and the answer changed when the judgements were corrected. <b>Recall: a tie.</b> All four tools reported the same 7 real credential files - four private keys under psf/requests tests/certs, axios's TLS test key, and urllib3's two dummy-server keys - so on this corpus keyhawk does not win recall, it matches gitleaks and trufflehog and detect-secrets. <b>Volume: not a tie.</b> The same 7 files are 9 keyhawk findings, because it names urllib3's two keys as both the block and the file, against 161 findings for gitleaks, 240 for trufflehog and 3,774 for detect-secrets. <b>Correction:</b> this row previously read "9 of 9 known-real against 5 of 9 for each of the three", computed on the older six-repository comparison before flask's committed .env was relabelled from a real credential to test filler; on that older run keyhawk carried the only finding judged not a secret.</td>
-        <td class="proof"><a href="https://github.com/Samrudh2006/keyhawk/blob/main/bench/results/comparison-2026-12-28.json">bench/results/comparison-2026-12-28.json</a></td></tr>
+        <td class="proof"><a href="https://github.com/Samrudh2006/keyhawk/blob/main/bench/results/comparison-2026-12-31.json">bench/results/comparison-2026-12-31.json</a></td></tr>
       <tr><td class="crit">It finds secrets it has no rule for</td><td><span class="st unmet">unmet</span></td>
         <td class="why">87 content rules and 10 file rules; a credential none of them matches is not reported.</td>
         <td class="proof"><a href="https://github.com/Samrudh2006/keyhawk/blob/main/keyhawk/rules.py">keyhawk/rules.py</a></td></tr>
@@ -327,12 +328,13 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
         <td class="why">No network calls at all, by design. A key that was rotated still reads as a finding.</td>
         <td class="proof"><a href="https://github.com/Samrudh2006/keyhawk/blob/main/bench/RESULTS.md">bench/RESULTS.md</a></td></tr>
       <tr><td class="crit">Recall is measured on the ten public repositories</td><td><span class="st nm">not measured</span></td>
-        <td class="why">There, recall is only measured against the findings a tool surfaced, and a secret no tool found is invisible. It is measured properly on the secret-known corpus below, where every entry has a source independent of keyhawk: 6 of the 6 entries, found by five distinct rules.</td>
+        <td class="why">There, recall is only measured against the findings a tool surfaced, and a secret no tool found is invisible. It is measured properly on the secret-known corpus below, where every entry has a source independent of keyhawk: 6 of the 6 entries, found by 5 distinct rules.</td>
         <td class="proof"><a href="https://github.com/Samrudh2006/keyhawk/blob/main/bench/RESULTS.md">bench/RESULTS.md</a></td></tr>
       <tr><td class="crit">Six findings is enough to call it a benchmark</td><td><span class="st nm">not measured</span></td>
         <td class="why">Six judgements on the ten-repository corpus and five on the six-repository one is a small sample, and the percentages are indicative. The corpus and the harness are published so anyone can extend them, and the per-rule table above says which rules produced what.</td>
         <td class="proof"><a href="https://github.com/Samrudh2006/keyhawk/blob/main/bench/RESULTS.md">bench/RESULTS.md</a></td></tr>
     </tbody>
+<!-- claims:end -->
   </table>
 </div></section>
 
