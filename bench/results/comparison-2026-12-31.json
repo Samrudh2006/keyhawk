@@ -8,16 +8,33 @@
   "corpus": "the sixteen repositories of bench/results/public.json (ten at recorded commits) and bench/corpus-larger-2026-12-31.json (six at their commits on 2026-12-31)",
   "date": "2026-12-31",
   "detect_secrets": {
-    "axios/axios": {
-      "findings": 80,
-      "seconds": 53
+    "findings": 3774,
+    "note": "All sixteen trees finished once the cap was 300 seconds rather than 60. The earlier \"did not complete\" was two faults: a harness that passed the tree as an argument and scanned nothing, and a cap shorter than the largest trees need. Nothing needed the missing field.",
+    "per_repo": {
+      "axios/axios": 80,
+      "django/django": 266,
+      "encode/httpx": 38,
+      "encode/starlette": 6,
+      "encode/uvicorn": 1,
+      "expressjs/express": 35,
+      "pallets/click": 4,
+      "pallets/flask": 23,
+      "pallets/werkzeug": 19,
+      "psf/black": 10,
+      "psf/requests": 15,
+      "pydantic/pydantic": 2976,
+      "sqlalchemy/sqlalchemy": 132,
+      "tiangolo/fastapi": 132,
+      "tiangolo/typer": 2,
+      "urllib3/urllib3": 35
     },
-    "django/django": {
-      "limit_seconds": 60,
-      "status": "timed out",
-      "why": "it did not finish the tree in one pass at 60 seconds. The earlier \"did not complete\" was a harness error on my side: the tree was passed as an argument instead of scanning from inside it, so it scanned nothing and exited 0. Run from inside the tree it scans; django is simply slower than a minute"
-    },
-    "status": "partial"
+    "status": "complete",
+    "timings_seconds": {
+      "axios/axios": 53,
+      "django/django": 106,
+      "sqlalchemy/sqlalchemy": 76,
+      "tiangolo/fastapi": 68
+    }
   },
   "judgements": {
     "a contested sample": "pydantic docs/extra/third-party.yml:365 carries SECRET_ACCESS_KEY: polar123456789. gitleaks reports it and trufflehog does not. It was flagged for a second look and judged a placeholder by its form - low entropy, matching the documented sandbox example rather than a live key - so it is counted not a secret, and the judgement is recorded rather than the verdict alone.",

@@ -27,6 +27,9 @@ LARGER = os.path.join(ROOT, "bench", "results", "public-larger-2026-12-31.json")
 # The same two corpora after the three rules were narrowed on 2026-12-31. The page states both the
 # state before the change and the state after it, so both sets of figures are figures a committed
 # file produces, and neither is typed.
+# The four-tool comparison over the same sixteen repositories. Its numbers are figures a committed
+# file produces, so a sentence stating them is checkable like any other.
+COMPARISON = os.path.join(ROOT, "bench", "results", "comparison-2026-12-31.json")
 NARROWED = [os.path.join(ROOT, "bench", "results", "public-2026-12-31-narrowed.json"),
             os.path.join(ROOT, "bench", "results", "public-larger-2026-12-31-narrowed.json")]
 LARGER_LIST = os.path.join(ROOT, "bench", "corpus-larger-2026-12-31.json")
@@ -632,6 +635,13 @@ def main(argv: list[str] | None = None) -> int:
         # The run's date, which the page states as the day it was measured.
         for part in re.findall(r"\d+", str(larger.get("measured_at", ""))[:10]):
             values.append(int(part))
+    if os.path.exists(COMPARISON):
+        with open(COMPARISON) as fh:
+            comparison = json.load(fh)
+        values.extend([comparison["keyhawk"]["findings"], comparison["keyhawk"]["known_real"],
+                       comparison["detect_secrets"]["findings"]])
+        for tool in ("gitleaks", "trufflehog"):
+            values.extend([comparison["totals"][tool]["findings"], comparison["totals"][tool]["known_real"]])
     if all(os.path.exists(path) for path in NARROWED):
         total = 0
         for path in NARROWED:
