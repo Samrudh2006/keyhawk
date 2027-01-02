@@ -336,6 +336,18 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
     </tbody>
 <!-- claims:end -->
   </table>
+  <!-- comparison-sixteen:page:begin -->
+  <h3 class="sys-h3" style="margin-top:var(--sp-5)">The same four tools on sixteen repositories</h3>
+  <div class="invscroll" style="overflow-x:auto"><table class="bench inv"><thead><tr><th>tool</th><th>findings</th><th>files with a real credential</th><th>judged real</th><th>judged not a secret</th></tr></thead><tbody>
+  <tr><td class="fp">keyhawk</td><td class="ln">9</td><td class="ln">7</td><td class="ln">9</td><td class="ln">0</td></tr>
+  <tr><td class="fp">gitleaks</td><td class="ln">161</td><td class="ln">7</td><td class="ln">7</td><td class="ln">154</td></tr>
+  <tr><td class="fp">trufflehog</td><td class="ln">240</td><td class="ln">7</td><td class="ln">7</td><td class="ln">233</td></tr>
+  <tr><td class="fp">detect-secrets</td><td class="ln">3,774</td><td class="ln">7</td><td class="ln">not measured</td><td class="ln">not measured</td></tr>
+  </tbody></table></div>
+  <p class="note" style="max-width:72ch">The corpus is the sixteen repositories of bench/results/public.json (ten at recorded commits) and bench/corpus-larger-2026-12-31.json (six at their commits on 2026-12-31). Each tool scanned the identical tree once per repository in its default configuration; keyhawk is the version after the three narrowings. Findings are judged by rule and path - 46 groups for gitleaks and 67 for trufflehog - and one finding from every one of the 113 groups was opened and read against 401 findings. The 7 private keys were opened individually.</p>
+  <p class="note" style="max-width:72ch"><b>What the sample cannot show.</b> A group is only as good as its sample. A group of 64 pydantic manifest entries where one entry happened to be a real key would pass this check, because one read cannot see the other 63. The sample establishes that the grouping rule agrees with reading every finding, not that a misleading path would be caught; a claim that every finding was read would be false.</p>
+  <p class="note" style="max-width:72ch"><b>Not measured, and why.</b> Trufflehog verification: run with --no-verification to keep the run offline, so a live credential and a dead one look the same to it here. Detect-secrets findings, judged one by one: its paths were checked against the seven real credential files and every one carries a hit, but its 3,774 findings were not read individually, so it has a recall row and no precision row. A cell that says not measured is not a zero: detect-secrets' recall row was measured separately, by re-running it on the three trees that hold the seven files and reading which files carry hits.</p>
+  <!-- comparison-sixteen:page:end -->
 </div></section>
 
 <section class="insert sys-glow sys-glow--edge" id="bench"><div class="sys-wrap">

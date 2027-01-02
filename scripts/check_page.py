@@ -639,9 +639,20 @@ def main(argv: list[str] | None = None) -> int:
         with open(COMPARISON) as fh:
             comparison = json.load(fh)
         values.extend([comparison["keyhawk"]["findings"], comparison["keyhawk"]["known_real"],
-                       comparison["detect_secrets"]["findings"]])
+                       comparison["detect_secrets"]["findings"],
+                       comparison["detect_secrets"].get("known_real_files") or 0,
+                       comparison["judgements"]["groups"]["gitleaks"],
+                       comparison["judgements"]["groups"]["trufflehog"],
+                       comparison["judgements"]["sampled_reads"]])
         for tool in ("gitleaks", "trufflehog"):
-            values.extend([comparison["totals"][tool]["findings"], comparison["totals"][tool]["known_real"]])
+            values.extend([comparison["totals"][tool]["findings"], comparison["totals"][tool]["known_real"],
+                           comparison["totals"][tool]["not_a_secret"]])
+        # The judged findings the sample was drawn from, and the figures the method limit states
+        # in prose. Both are numbers the page quotes, so both come from this file.
+        values.append(comparison["totals"]["gitleaks"]["findings"]
+                      + comparison["totals"]["trufflehog"]["findings"])
+        for part in re.findall(r"\d+", comparison.get("method_limit", "")):
+            values.append(int(part))
     if all(os.path.exists(path) for path in NARROWED):
         total = 0
         for path in NARROWED:

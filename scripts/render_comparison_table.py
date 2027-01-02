@@ -43,6 +43,10 @@ SIXTEEN = os.path.join(ROOT, "bench", "results", "comparison-2026-12-31.json")
 
 BEGIN = "<!-- comparison-table:begin -->"
 END = "<!-- comparison-table:end -->"
+PAGE = os.path.join(ROOT, "docs", "index.html")
+PAGE16_BEGIN = "<!-- comparison-sixteen:page:begin -->"
+PAGE16_END = "<!-- comparison-sixteen:page:end -->"
+
 BEGIN16 = "<!-- comparison-sixteen:begin -->"
 END16 = "<!-- comparison-sixteen:end -->"
 
@@ -202,6 +206,47 @@ def section_sixteen(measured: dict, run: dict) -> str:
     return "\n".join(lines)
 
 
+def page_sixteen(measured: dict, run: dict) -> str:
+    """The same figures as the section, as the page's own table.
+
+    One source, two targets: the page and bench/RESULTS.md are rendered from the same measure of
+    the same file, so a figure cannot live in one and not the other. A claim row that quotes a run
+    a reader cannot see is the shape that produced tonight's wrong row.
+    """
+    lines = [PAGE16_BEGIN,
+             '  <h3 class="sys-h3" style="margin-top:var(--sp-5)">The same four tools on sixteen '
+             'repositories</h3>',
+             '  <div class="invscroll" style="overflow-x:auto"><table class="bench inv"><thead><tr>'
+             '<th>tool</th><th>findings</th><th>files with a real credential</th>'
+             '<th>judged real</th><th>judged not a secret</th></tr></thead><tbody>']
+    for row in measured["rows"]:
+        real = "not measured" if row["real"] is None else str(row["real"])
+        noise = "not measured" if row["not_a_secret"] is None else str(row["not_a_secret"])
+        files = "not measured" if row["files"] in (None, 0) else str(row["files"])
+        lines.append('  <tr><td class="fp">%s</td><td class="ln">%s</td><td class="ln">%s</td>'
+                     '<td class="ln">%s</td><td class="ln">%s</td></tr>'
+                     % (row["tool"], f"{row['findings']:,}", files, real, noise))
+    lines.append("  </tbody></table></div>")
+    lines.append('  <p class="note" style="max-width:72ch">The corpus is %s. Each tool scanned the identical tree '
+                 'once per repository in its default configuration; keyhawk is the version after '
+                 'the three narrowings. Findings are judged by rule and path - %d groups for '
+                 'gitleaks and %d for trufflehog - and one finding from every one of the %d groups '
+                 'was opened and read against %s findings. The %d private keys were opened '
+                 'individually.</p>'
+                 % (run["corpus"], run["judgements"]["groups"]["gitleaks"],
+                    run["judgements"]["groups"]["trufflehog"], run["judgements"]["sampled_reads"],
+                    f"{measured['judged']:,}", measured["files_real"]))
+    lines.append('  <p class="note" style="max-width:72ch"><b>What the sample cannot show.</b> %s</p>'
+                 % run["method_limit"])
+    lines.append('  <p class="note" style="max-width:72ch"><b>Not measured, and why.</b> %s '
+                 'A cell that says not measured is not a zero: detect-secrets\' recall row was '
+                 'measured separately, by re-running it on the three trees that hold the seven '
+                 'files and reading which files carry hits.</p>'
+                 % " ".join(item[0].upper() + item[1:].rstrip(".") + "." for item in run["not_measured"]))
+    lines.append("  " + PAGE16_END)
+    return "\n".join(lines)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="fail if the document is not the run")
@@ -216,7 +261,16 @@ def main() -> int:
 
     with open(SIXTEEN, encoding="utf-8") as fh:
         run16 = json.load(fh)
-    wanted16 = section_sixteen(measure_sixteen(run16), run16)
+    measured16 = measure_sixteen(run16)
+    wanted16 = section_sixteen(measured16, run16)
+    wanted_page = page_sixteen(measured16, run16)
+    with open(PAGE, encoding="utf-8") as fh:
+        page = fh.read()
+    pstart, pend = page.find(PAGE16_BEGIN), page.find(PAGE16_END)
+    if pstart < 0 or pend < 0:
+        print("FAIL the page has no %s/%s markers" % (PAGE16_BEGIN, PAGE16_END))
+        return 1
+    current_page = page[pstart:pend + len(PAGE16_END)]
 
     with open(args.doc, encoding="utf-8") as fh:
         text = fh.read()
@@ -233,6 +287,11 @@ def main() -> int:
     current16 = text[start16:end16 + len(END16)]
 
     if args.check:
+        if current_page != wanted_page:
+            print("FAIL the page's sixteen-repository table is not the result file")
+            for line in [l for l in current_page.splitlines() if l not in wanted_page.splitlines()][:4]:
+                print("  page: " + line[:200])
+            return 1
         if current16 != wanted16:
             print("FAIL the sixteen-repository section does not match %s"
                   % os.path.relpath(SIXTEEN, ROOT))
@@ -252,6 +311,10 @@ def main() -> int:
         return 0
 
     changed = False
+    if current_page != wanted_page:
+        atomic_io.write_text(PAGE, page[:pstart] + wanted_page + page[pend + len(PAGE16_END):])
+        print("wrote the page's sixteen-repository table from %s"
+              % os.path.relpath(SIXTEEN, ROOT))
     if current16 != wanted16:
         text = text[:start16] + wanted16 + text[end16 + len(END16):]
         start, end = text.find(BEGIN), text.find(END)
