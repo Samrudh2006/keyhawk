@@ -52,7 +52,6 @@ DECLARED = {
     "scripts/check_page.py": "generator",
     "scripts/check_page_stamp.py": "generator",
     "scripts/check_docs_numbers.py": "generator",
-    "scripts/check_worktree_matches_index.py": "fixture",
     "scripts/check_live.py": "network",
     "scripts/check_readme_render.py": "network",
     "scripts/check_commit_identity.py": "history",
@@ -134,6 +133,24 @@ def delete_a_test_file(root: str) -> bool:
     os.unlink(path)
     git(root, "add", "-A")
     git(root, "commit", "-qm", "case: a test file deleted with nothing said about it")
+    return True
+
+
+def index_stale(root: str) -> bool:
+    """Stage the empty blob for a file that has content: the fault this guard exists for.
+
+    The index holds a blob that is not the bytes on disk, so what a commit would carry is not what
+    the worktree shows. Planted with hash-object and update-index, not `git add`: git add consults
+    the stat cache per path and skips the file it believes is unchanged.
+    """
+    rel = "README.md"
+    empty = subprocess.run(["git", "-C", root, "hash-object", "-t", "blob", "--stdin"],
+                           input=b"", capture_output=True, check=False)
+    sha = empty.stdout.decode().strip()
+    if not sha:
+        return False
+    subprocess.run(["git", "-C", root, "update-index", "--cacheinfo",
+                    "100644,%s,%s" % (sha, rel)], capture_output=True, check=False)
     return True
 
 
@@ -296,6 +313,13 @@ def plant_a_crlf(root: str) -> bool:
 def digest(root: str) -> str:
     """A hash of every file in the tree: the proof that a mutation changed something, anywhere."""
     running = hashlib.sha256()
+    # The index is state a mutation can change on its own: an index_stale fault leaves every file
+    # on disk byte-identical and changes only .git/index, so a digest that skips .git would call
+    # that mutation "no change" and refuse the case.
+    index = os.path.join(root, ".git", "index")
+    if os.path.exists(index):
+        with open(index, "rb") as handle:
+            running.update(hashlib.sha256(handle.read()).digest())
     for folder, dirs, names in os.walk(root):
         dirs[:] = sorted(d for d in dirs if d not in (".git", "__pycache__"))
         for name in sorted(names):
@@ -384,6 +408,12 @@ CASES = [
      lambda r: append(r, "docs/index.html", '<img src="docs/does-not-exist.png" alt="">\n'),
      "a page pointing at a local file that is not there"),
 
+    # The index holding a blob that is not the bytes on disk. The guard skipped exactly this path
+    # until 2027-01-02, because git reports it as changed and the guard treated a reported path as
+    # visible and therefore not its business: it counted 527 files on a clean tree and 526 with the
+    # fault planted, silently dropping the one it could not explain.
+    ("scripts/check_worktree_matches_index.py", index_stale,
+     "an index blob that is not the bytes on disk"),
     ("scripts/check_unverified_exit.py", plant_unverified_return_zero,
      "an unverified branch returning 0"),
 
