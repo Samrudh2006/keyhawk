@@ -16,6 +16,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCORES = os.path.join(ROOT, "docs", "SCORES.md")
 RECORD = os.path.join(ROOT, "bench", "results", "lighthouse-2027-01-02.json")
+CONSOLE_RECORD = os.path.join(ROOT, "bench", "results", "lighthouse-2027-01-02-console.json")
 
 
 class ScoresMatchRecordTests(unittest.TestCase):
@@ -44,6 +45,24 @@ class ScoresMatchRecordTests(unittest.TestCase):
         self.assertIn("Largest Contentful Paint %ss" % stated["lcp_seconds"], self.text)
         self.assertIn("Total Blocking Time %dms" % stated["tbt_ms"], self.text)
         self.assertIn("Cumulative Layout Shift %s" % stated["cls"], self.text)
+
+    def test_the_console_row_is_its_record(self):
+        # The docs guard does not see the figures in this file's tables - a planted 70 for the
+        # console's 69 stayed green - so the table is asserted here, cell by cell.
+        match = re.search(r"^\| console, 2027-01-02 \|([^\n]*)\|\s*$", self.text, re.M)
+        self.assertIsNotNone(match, "docs/SCORES.md has no row for the console page")
+        cells = [cell.strip() for cell in match.group(1).split("|")]
+        record = json.load(open(CONSOLE_RECORD, encoding="utf-8"))
+        stated = record["stated"]
+        self.assertEqual(cells[0], str(stated["performance"]))
+        self.assertEqual(cells[1], str(stated["accessibility"]))
+        self.assertEqual(cells[2], str(stated["best_practices"]))
+        self.assertEqual(cells[3], str(stated["seo"]))
+        self.assertEqual(float(cells[4]), record["metrics"]["cumulative_layout_shift"])
+        self.assertIn("Total Blocking Time {:,}ms".format(stated["tbt_ms"]), self.text)
+        self.assertIn("Largest Contentful Paint %ss" % stated["lcp_seconds"], self.text)
+        self.assertIn("%d" % stated["accessibility_before"], self.text,
+                      "the console's accessibility before the heading fix is not stated")
 
     def test_the_failing_audits_are_named_with_their_counts(self):
         for audit in self.record["failed_audits"]:

@@ -25,3 +25,17 @@ The row above this one used to say "current", which was true on the day it was t
 - A single cold run. Re-running moves each score by a point or two; treat a one-point difference as noise, not a change.
 - Mobile emulation only. Desktop scores are higher and are not shown here.
 - Lighthouse measures the page, not the tool. A 100 here says the page loads fast and is marked up correctly. It says nothing about whether the analyser behind it is right, which is what the measured tables on the page are for.
+
+## The console page, measured the same way
+
+`console.html` is a second page a reader lands on, and it had never been measured. Same Lighthouse 13.9.1, same emulation, the tree served locally:
+
+| run | performance | accessibility | best practices | SEO | CLS |
+|---|---|---|---|---|---|
+| console, 2027-01-02 | 69 | 100 | 81 | 100 | 0.013 |
+
+Largest Contentful Paint 1.95s, Total Blocking Time 8,039ms. Recorded in `bench/results/lighthouse-2027-01-02-console.json`.
+
+**The performance number is the Python runtime, and the page says so itself:** the console fetches about 10 MB from a CDN on first load and starts it in the tab, which is why Total Blocking Time is eight seconds and the score is 69. A page whose job is to run a scanner in the browser is not a page to judge by a load-time score, and this file records the number rather than omitting it.
+
+**Two things were wrong and are fixed.** Accessibility was 98: `div.limits > h3` skipped from the page's `h1`, and it is an `h2` now, with the stylesheet rule moved with it - measured again, accessibility is 100 and `heading-order` passes. Best practices is 81 on one audit, `deprecations`, and that one is not ours to fix: it is `SharedArrayBuffer will require cross-origin isolation`, which the Python runtime asks for, not the page.

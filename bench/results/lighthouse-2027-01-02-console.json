@@ -1,0 +1,61 @@
+{
+  "before_the_heading_fix": {
+    "accessibility": 98
+  },
+  "categories": {
+    "accessibility": 100,
+    "best_practices": 81,
+    "performance": 69,
+    "seo": 100
+  },
+  "emulation": "mobile (moto g power, 4x cpu throttle, slow 4g)",
+  "failed_audits": [
+    {
+      "id": "first-contentful-paint",
+      "instances": 0,
+      "score": 0.95,
+      "title": "First Contentful Paint"
+    },
+    {
+      "id": "largest-contentful-paint",
+      "instances": 0,
+      "score": 0.97,
+      "title": "Largest Contentful Paint"
+    },
+    {
+      "id": "total-blocking-time",
+      "instances": 0,
+      "score": 0,
+      "title": "Total Blocking Time"
+    },
+    {
+      "id": "deprecations",
+      "instances": 1,
+      "score": 0,
+      "title": "Uses deprecated APIs"
+    },
+    {
+      "id": "heading-order",
+      "instances": 1,
+      "score": 0,
+      "title": "Heading elements are not in a sequentially-descending order"
+    }
+  ],
+  "measured_at": "2027-01-02T05:19:00.914Z",
+  "metrics": {
+    "cumulative_layout_shift": 0.013,
+    "largest_contentful_paint_ms": 1951,
+    "total_blocking_time_ms": 8039
+  },
+  "stated": {
+    "accessibility": 100,
+    "accessibility_before": 98,
+    "best_practices": 81,
+    "lcp_seconds": 1.95,
+    "performance": 69,
+    "seo": 100,
+    "tbt_ms": 8039
+  },
+  "tool": "lighthouse 13.9.1",
+  "url": "http://127.0.0.1/console.html (the tree served locally; the live page is measured after a deploy)"
+}
