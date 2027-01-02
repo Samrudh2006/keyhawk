@@ -166,9 +166,9 @@ def main(argv=None) -> int:
             else:
                 problems.append("docs/build.json says %r and the tree is %r"
                                 % (recorded_fields, compared))
-        elif found and found.group(1) != want["page_sha256"]:
+        elif found and found.group(1) != want["commit"]:
             problems.append("the page's build meta says %r and the page hashes to %r"
-                            % (found.group(1), want["page_sha256"]))
+                            % (found.group(1), want["commit"]))
         # Not compared with HEAD - it is stale by one commit by design - but it has to name a commit
         # this repository has. A sha that no repository has is a page naming a phantom, and the
         # hash comparison above cannot see it, because the field is deliberately not compared.
@@ -192,9 +192,10 @@ def main(argv=None) -> int:
               % (want["commit"], want["page_sha256"], want["css_sha256"], want["theme_sha256"]))
         return 0
     atomic_io.write_text(
-        PAGE, STAMP.sub('<meta name="build" content="%s">' % want["page_sha256"], page, count=1))
+        PAGE, STAMP.sub('<meta name="build" content="%s">' % want["commit"], page, count=1))
     atomic_io.write_text(OUT, json.dumps(want, indent=2, sort_keys=True) + "\n")
-    print("stamped build %s into docs/index.html and docs/build.json" % want["page_sha256"])
+    print("stamped build %s (page %s) into docs/index.html and docs/build.json"
+          % (want["commit"], want["page_sha256"]))
     return 0
 
 
