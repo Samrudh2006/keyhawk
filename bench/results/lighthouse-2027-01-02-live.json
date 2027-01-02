@@ -1,0 +1,29 @@
+{
+  "build_served": "60eb791",
+  "categories": {
+    "accessibility": 100,
+    "best-practices": 100,
+    "performance": 100,
+    "seo": 100
+  },
+  "emulation": "mobile (moto g power, 4x cpu throttle, slow 4g)",
+  "failed_audits": [],
+  "measured_at": "2027-01-02T05:23:02.018Z",
+  "metrics": {
+    "cumulative_layout_shift": 0.009,
+    "largest_contentful_paint_ms": 1740,
+    "total_blocking_time_ms": 0
+  },
+  "row": "2027-01-02, after the fixes (live)",
+  "stated": {
+    "accessibility": 100,
+    "best_practices": 100,
+    "cls": 0.009,
+    "lcp_seconds": 1.74,
+    "performance": 100,
+    "seo": 100,
+    "tbt_ms": 0
+  },
+  "tool": "lighthouse 13.9.1",
+  "url": "https://samrudh2006.github.io/keyhawk/"
+}
