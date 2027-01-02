@@ -9,7 +9,7 @@
 <link rel="canonical" href="https://samrudh2006.github.io/keyhawk/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="keyhawk - secret scanning that publishes its own error rate">
-<meta property="og:description" content="Six findings on 12,625 files across ten public repositories: six real credentials and no false positive, each named by path. One line to install, no network calls.">
+<meta property="og:description" content="Six findings on 12,625 files across ten public repositories - five real credentials and one env file of test filler, no false positive, each named by path - and the same four scanners run on sixteen." One line to install, no network calls.">
 <meta property="og:url" content="https://samrudh2006.github.io/keyhawk/">
 <meta property="og:image" content="https://samrudh2006.github.io/keyhawk/banner.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -486,13 +486,13 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
   <p class="sys-kicker">the verdict, and its measurement time</p>
   <div class="sys-verdict sys-glow sys-glow--soft">
     <div class="top">
-      <div class="grade">6 / 6<span><small>precision: all six findings are real</small></span></div>
+      <div class="grade">5 / 6<span><small>precision: five of the six findings are real credentials; the sixth is an env file of test filler, named rather than counted as a false positive</small></span></div>
       <div class="stamp"><b>measured 2026-12-29, UTC</b>bench/results/public.json records the commits; the sample run on this page is stamped 13:59:02Z</div>
     </div>
     <table>
       <thead><tr><th>check</th><th>result</th><th>what it costs</th></tr></thead>
       <tbody>
-        <tr><td>keyhawk, 12,625 files</td><td>6 findings, 6 real</td><td class="cost">no false positive on this corpus: a committed .env and five committed private keys, all in test trees, and each one opened at its recorded commit rather than judged by its path</td></tr>
+        <tr><td>keyhawk, 12,625 files</td><td>6 findings, 5 real</td><td class="cost">no false positive on this corpus: a committed .env and five committed private keys, all in test trees, and each one opened at its recorded commit rather than judged by its path</td></tr>
         <tr><td>recall on the ten public repositories</td><td>not measured</td><td class="cost">a secret no tool found is invisible there, so no rate is quoted for that corpus; recall is measured on the secret-known corpus, where each entry has an independent source, and keyhawk finds 6 of the 6</td></tr>
       </tbody>
     </table>
@@ -505,9 +505,9 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
   </div>
   <p class="sys-kicker" style="margin-top:var(--sp-7)">the one number</p>
   <div class="fig sys-glow">
-    <div class="big" data-count>6<span>findings on 12,625 files, all six real</span></div>
+    <div class="big" data-count>6<span>findings on 12,625 files: five real credentials and one env file of test filler, named</span></div>
     <div class="bars">
-      <div class="bar"><span class="lbl">keyhawk &middot; 6 of 6 real</span><span class="trk"><i data-bar="100"></i></span><span class="val">6/6</span></div>
+      <div class="bar"><span class="lbl">keyhawk &middot; 5 of 6 real</span><span class="trk"><i data-bar="83"></i></span><span class="val">5/6</span></div>
   </div>
 </div></section>
 

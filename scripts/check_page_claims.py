@@ -17,12 +17,14 @@ added in the same commit as the work it describes.
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, "docs", "index.html")
+RUN = os.path.join(ROOT, "bench", "results", "public.json")
 
 
 def section(text: str, ident: str) -> str:
@@ -31,6 +33,20 @@ def section(text: str, ident: str) -> str:
 
 
 VISUAL = re.compile(r"<(img|svg|figure|table|pre)\b")
+
+
+def precision() -> tuple:
+    """The verdict panel's fraction, counted from the run rather than read off the page.
+
+    The panel said 6 of 6 while the corpus holds five real credentials and one env file of test
+    filler, which the page's own limits item had already corrected. A number stated twice with one
+    source is a number that can disagree with itself; this reads the source.
+    """
+    with open(RUN, encoding="utf-8") as fh:
+        run = json.load(fh)
+    findings = [finding for repo in run["repos"] for finding in repo["findings"]]
+    real = sum(1 for finding in findings if finding.get("judged") == "known-real")
+    return real, len(findings)
 
 
 def claims(text: str) -> list:
@@ -45,7 +61,12 @@ def claims(text: str) -> list:
         "trufflehog": "https://github.com/" + "trufflesecurity/trufflehog",
         "detect-" + "secrets": "https://github.com/Yelp/" + "detect-" + "secrets",
     }
+    real, total = precision()
     return [
+        ("the verdict panel's precision is the run's own",
+         '<div class="grade">%d / %d' % (real, total) in text
+         and '<span class="val">%d/%d</span>' % (real, total) in text
+         and "%d findings, %d real" % (total, real) in text),
         ("the hero carries a product visual", bool(VISUAL.search(hero_text))),
         ("#limits carries a visual", bool(VISUAL.search(limits))),
         ("#compare carries the questions it cannot answer",
