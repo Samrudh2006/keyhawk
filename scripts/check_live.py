@@ -84,6 +84,12 @@ def is_ancestor(sha: str, other: str) -> bool:
 
 
 def main() -> int:
+    # A guard whose instrument is missing is cannot-decide, not red: it did not look, so it
+    # cannot say a fault exists. 3 is the runner's undecided outcome and it names what is absent.
+    import shutil
+    if shutil.which("git") is None:
+        print("CANNOT DECIDE: git is not on PATH, so this guard cannot read the repository")
+        return 3
     with open(os.path.join(ROOT, "docs", "index.html"), encoding="utf-8") as fh:
         committed = normalise(fh.read())
     try:

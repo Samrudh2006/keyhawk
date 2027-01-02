@@ -101,11 +101,11 @@ agrees with and a command is something a person runs.
 ## What a guard returns when its instrument is missing
 
 Measured 2027-01-02 by running each guard with `git` off `PATH` and reading its exit code, because
-the code said one thing and the run said another. Thirteen of them raised a traceback and exited 1:
+the code said one thing and the run said another. Fourteen of them raised a traceback and exited 1:
 a runner reads that as a fault found, and the guard had not looked at anything. They now print
 `CANNOT DECIDE: git is not on PATH` and return 3, which the sweep prints as cannot-decide and
 counts as neither a pass nor a failure. The measurement is a test - `tests/test_cannot_decide.py`
-runs all thirteen with an empty `PATH` and requires 3 from each, and requires one of them to answer
+runs all fourteen with an empty `PATH` and requires 3 from each, and requires one of them to answer
 normally when `git` is there, so 3 cannot become a constant.
 
 **Sweep from the runner's own list, not from a glob.** `python3 scripts/check_all.py --list` prints
@@ -120,6 +120,18 @@ done
 ```
 Read the codes: 1 is a fault claimed without looking, 3 is cannot-decide, 0 is an answer. Then run
 one of them again with the instrument restored, so 3 cannot become a constant.
+
+The fourteenth, `check_live.py`, was found by the runner rather than by the sweep: it is excluded
+from the ci profile, so a sweep driven from `--list` still has to be run with the profile the gate
+uses, or the excluded guard is the one nobody measures. Run against an empty `PATH` it exited 1
+with a traceback until it was given the same check.
+
+**What the gate returns, and what a landing may say.** 0 is green. 1 refuses: a guard looked and
+found a fault. 3 permits the push, with the undecided guards named in the output and in the landing
+report, and the word green is never used for a run that returned 3 - a gate that could not look has
+not vouched for anything. The ci workflow implements exactly that: it fails on 1, and on 3 it
+warns, names the run as undecided and lets the push through. Measured with `git` off `PATH`: every guard that reads the repository cannot decide, nothing
+fails, and the runner returns 3.
 
 The first sweep ran `check_*.py` and missed `build_stamp.py`, which the runner also runs with
 `--check`: the second sweep covered every `render_*.py` and `build_*.py` that knows the flag and

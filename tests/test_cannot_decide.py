@@ -17,7 +17,7 @@ import sys
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GUARDS = ["build_stamp.py", "check_staged.py", "check_cited_sources.py", "check_commit_identity.py",
+GUARDS = ["build_stamp.py", "check_live.py", "check_staged.py", "check_cited_sources.py", "check_commit_identity.py",
           "check_index_matches_head.py", "check_readme_row_numbers.py", "check_remote_ahead.py",
           "check_svg_claims.py", "check_tracked_build_output.py", "check_worktree_matches_index.py",
           "check_checkout_bytes.py", "check_test_count_delta.py", "check_guards_fail.py"]

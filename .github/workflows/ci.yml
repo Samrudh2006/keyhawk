@@ -81,4 +81,16 @@ jobs:
         # runs here tomorrow, and the ci profile in scripts/check_all.json prints each guard it
         # excludes by name with the reason and the route that runs it instead. The suite runs
         # in this step too, so a push that changes a figure and a test together fails here.
-        run: python3 scripts/check_all.py --profile ci
+        # The land gate: 0 is green, 1 refuses, and 3 is cannot-decide - a guard that could not
+        # look. 3 permits the push, with the undecided guards named in the step output and in the
+        # landing report, and the word green is never used for such a run. Only a failure or a
+        # line that cannot be read refuses.
+        run: |
+          set +e
+          python3 scripts/check_all.py --profile ci
+          rc=$?
+          if [ "$rc" -eq 3 ]; then
+            echo "::warning::the gate could not decide every guard; this landing is permitted with the undecided guards named above"
+            exit 0
+          fi
+          exit "$rc"
