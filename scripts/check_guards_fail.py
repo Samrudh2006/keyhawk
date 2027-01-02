@@ -345,6 +345,12 @@ def restamp_wrong(root: str) -> bool:
 # guard, mutation, and what the mutation is. Each mutation must change bytes on disk, which is
 # checked rather than assumed: a mutation that writes the same bytes proves nothing.
 CASES = [
+    # The comparison has to add up to itself: a total that disagrees with its own breakdown is
+    # the shape the generated section would otherwise render faithfully.
+    ("scripts/check_comparison_totals.py",
+     lambda r: bump_number(r, "bench/results/comparison-2026-12-31.json",
+                           r"\"findings\": (161)"),
+     "a tool's total findings changed and its per-repository breakdown left alone"),
     # The claim block is generated, so its fault is a sentence that the runs do not produce. The
     # case moves a number inside a generated sentence and leaves every file behind it alone: the
     # guard has to notice that the prose and the render disagree, not that a number is wrong.

@@ -35,7 +35,7 @@ a person's terminal, and CI - and that is the form to use when you can.
 Where a single command is capped at two minutes, the same gate is two commands, in this order:
 
 ```bash
-python3 scripts/check_all.py --guards   # 49 guards, the floor, and the declared skips
+python3 scripts/check_all.py --guards   # 50 guards, the floor, and the declared skips
 python3 scripts/check_all.py --suite    # the test suite
 ```
 
@@ -60,7 +60,7 @@ The job now runs one command, `python3 scripts/check_all.py --profile ci`, and t
 - a guard the profile does not list runs in CI, because the profile is a filter on the enumeration
   rather than a list of its own;
 - an excluded guard is printed by name on every run, with its reason and its route, and counted in
-  the verdict line ("49 guards ran, 1 excluded by profile ci, floor 49");
+  the verdict line ("50 guards ran, 1 excluded by profile ci, floor 50");
 - an exclusion that names a guard this repository does not have fails the run, and so does one
   with no reason or no route. A typo in a path is a guard that stopped running quietly;
 - a route names one of nightly, post-deploy or a fetched dependency, and
@@ -70,7 +70,7 @@ The job now runs one command, `python3 scripts/check_all.py --profile ci`, and t
   nightly from `.github/workflows/live.yml` instead.
 
 `scripts/check_ci_parity.py` also fails the other way, when a workflow runs a check the runner does
-not enumerate, and it prints the two numbers side by side: CI invokes 48 of 49, local runs 49.
+not enumerate, and it prints the two numbers side by side: CI invokes 49 of 50, local runs 50.
 
 ### The build record step is red in the middle of a landing, and that is the step working
 
