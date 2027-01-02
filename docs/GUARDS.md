@@ -93,3 +93,20 @@ not enumerate, and it prints the two numbers side by side: CI invokes 47 of 48, 
 
 The rules behind these, and the four times this repository paid for the first one, are in the
 README under "The guards, and the one rule for writing one".
+
+## What a number guard cannot see
+
+`check_docs_numbers.py` compares every figure in the README and `bench/RESULTS.md` against the file
+that produces it, and every number written as a word against the same produced values. It cannot see
+what the number is attached to.
+
+On 2026-12-31 one finding was relabelled from `known-real` to `not-a-secret`. The page, the figures
+table and `bench/RESULTS.md` were all corrected to five of six. The README's first line still read
+"all six real credentials", and the guard passed it, because "six" is accounted for by the findings
+figure: the word was true of one noun in the sentence and false of the one it was written against.
+
+What a person has to do instead: when a judgement changes, read the sentences the figures appear in,
+starting with the ones a reader meets first - the opening claim, the summary line, the caption under
+a picture. The alternative is teaching the guard which noun a number belongs to, and a guard that
+parses English to decide will produce false greens, which are worse than a blind spot that is
+written down here.

@@ -1,0 +1,251 @@
+{
+  "commands": {
+    "detect-secrets": "cd <tree> && detect-secrets scan --all-files",
+    "gitleaks": "gitleaks dir <tree> --no-banner --exit-code 0 --report-format json --report-path <out> --max-target-megabytes 5",
+    "keyhawk": "python3 -m keyhawk scan <tree> --format json --severity low --fail-on never",
+    "trufflehog": "trufflehog filesystem <tree> --json --no-update --no-verification --concurrency 8"
+  },
+  "corpus": "the sixteen repositories of bench/results/public.json (ten at recorded commits) and bench/corpus-larger-2026-12-31.json (six at their commits on 2026-12-31)",
+  "date": "2026-12-31",
+  "detect_secrets": {
+    "axios/axios": {
+      "findings": 80,
+      "seconds": 53
+    },
+    "django/django": {
+      "limit_seconds": 60,
+      "status": "timed out",
+      "why": "it did not finish the tree in one pass at 60 seconds. The earlier \"did not complete\" was a harness error on my side: the tree was passed as an argument instead of scanning from inside it, so it scanned nothing and exited 0. Run from inside the tree it scans; django is simply slower than a minute"
+    },
+    "status": "partial"
+  },
+  "judgements": {
+    "a contested sample": "pydantic docs/extra/third-party.yml:365 carries SECRET_ACCESS_KEY: polar123456789. gitleaks reports it and trufflehog does not. It was flagged for a second look and judged a placeholder by its form - low entropy, matching the documented sandbox example rather than a live key - so it is counted not a secret, and the judgement is recorded rather than the verdict alone.",
+    "gitleaks algolia-api-key": "the Algolia search key pydantic ships in its documentation JS: a public client key, present in every page",
+    "gitleaks generic-api-key": "103 of the 136 are pydantic benchmark manifests; the rest are documentation SECRET_KEY examples (flask, starlette) and test values. Not credentials by inspection",
+    "gitleaks jwt": "a test or documentation JWT: a token shape in a test, not a live credential",
+    "known_real": "a committed private key: real, test-scoped, and the same category the keyhawk corpus judges known-real",
+    "trufflehog GitHubOauth2": "GitHub profile URLs in fastapi translation_reviewers.yml: the detector read the numeric user id as a token",
+    "trufflehog URI and DSN": "test and documentation URLs and DSNs: the userinfo is the sample the test asserts",
+    "trufflehog public ids": "a docs search key, a form site id, a URL slug and a lockfile hash: public identifiers, not credentials"
+  },
+  "keyhawk": {
+    "findings": 9,
+    "known_real": 9,
+    "source": "bench/results/public-2026-12-31-narrowed.json and bench/results/public-larger-2026-12-31-narrowed.json"
+  },
+  "method_limit": "A group is only as good as its sample. A group of 64 pydantic manifest entries where one entry happened to be a real key would pass this check, because one read cannot see the other 63. The sample establishes that the grouping rule agrees with reading every finding, not that a misleading path would be caught; a claim that every finding was read would be false.",
+  "not_measured": [
+    "trufflehog verification: run with --no-verification to keep the run offline, so a live credential and a dead one look the same to it here",
+    "detect-secrets over fourteen of the sixteen trees: more than a minute per large tree; this file records axios at 53 seconds and django timing out at 60"
+  ],
+  "note": "Each tool scanned the identical tree once per repository in its default configuration. keyhawk is the version after the three narrowings (commit e79a1a6), so its nine findings are the narrowed ones. Every finding carries a verdict. Findings are judged by rule and path - 46 groups for gitleaks, 67 for trufflehog - with the evidence for each group in judgements below; the seven private keys were opened individually, and one finding from every one of the 113 groups was opened and read to confirm the grouping, 113 reads against 401 findings.",
+  "tools": {
+    "gitleaks": {
+      "axios/axios": {
+        "findings": 1,
+        "known_real": 1,
+        "rules": {
+          "private-key": 1
+        }
+      },
+      "django/django": {
+        "findings": 9,
+        "known_real": 0,
+        "rules": {
+          "generic-api-key": 9
+        }
+      },
+      "encode/httpx": {
+        "findings": 0,
+        "known_real": 0,
+        "rules": {}
+      },
+      "encode/starlette": {
+        "findings": 1,
+        "known_real": 0,
+        "rules": {
+          "generic-api-key": 1
+        }
+      },
+      "encode/uvicorn": {
+        "findings": 4,
+        "known_real": 0,
+        "rules": {
+          "generic-api-key": 4
+        }
+      },
+      "expressjs/express": {
+        "findings": 0,
+        "known_real": 0,
+        "rules": {}
+      },
+      "pallets/click": {
+        "findings": 0,
+        "known_real": 0,
+        "rules": {}
+      },
+      "pallets/flask": {
+        "findings": 6,
+        "known_real": 0,
+        "rules": {
+          "generic-api-key": 6
+        }
+      },
+      "pallets/werkzeug": {
+        "findings": 0,
+        "known_real": 0,
+        "rules": {}
+      },
+      "psf/black": {
+        "findings": 0,
+        "known_real": 0,
+        "rules": {}
+      },
+      "psf/requests": {
+        "findings": 4,
+        "known_real": 4,
+        "rules": {
+          "private-key": 4
+        }
+      },
+      "pydantic/pydantic": {
+        "findings": 109,
+        "known_real": 0,
+        "rules": {
+          "algolia-api-key": 1,
+          "generic-api-key": 108
+        }
+      },
+      "sqlalchemy/sqlalchemy": {
+        "findings": 4,
+        "known_real": 0,
+        "rules": {
+          "generic-api-key": 4
+        }
+      },
+      "tiangolo/fastapi": {
+        "findings": 21,
+        "known_real": 0,
+        "rules": {
+          "generic-api-key": 4,
+          "jwt": 17
+        }
+      },
+      "tiangolo/typer": {
+        "findings": 0,
+        "known_real": 0,
+        "rules": {}
+      },
+      "urllib3/urllib3": {
+        "findings": 2,
+        "known_real": 2,
+        "rules": {
+          "private-key": 2
+        }
+      }
+    },
+    "trufflehog": {
+      "axios/axios": {
+        "detectors": {
+          "PrivateKey": 1,
+          "URI": 33,
+          "YoutubeApiKey": 2
+        },
+        "findings": 36,
+        "known_real": 1
+      },
+      "django/django": {
+        "detectors": {
+          "FTP": 2,
+          "URI": 13
+        },
+        "findings": 15,
+        "known_real": 0
+      },
+      "encode/httpx": {
+        "detectors": {
+          "Redis": 2,
+          "URI": 18
+        },
+        "findings": 20,
+        "known_real": 0
+      },
+      "encode/starlette": {
+        "detectors": {
+          "URI": 1
+        },
+        "findings": 1,
+        "known_real": 0
+      },
+      "pallets/werkzeug": {
+        "detectors": {
+          "URI": 2
+        },
+        "findings": 2,
+        "known_real": 0
+      },
+      "psf/requests": {
+        "detectors": {
+          "PrivateKey": 4,
+          "URI": 16
+        },
+        "findings": 20,
+        "known_real": 4
+      },
+      "pydantic/pydantic": {
+        "detectors": {
+          "AlgoliaAdminKey": 1,
+          "CustomerIO": 1,
+          "MongoDB": 6,
+          "Postgres": 19,
+          "URI": 15
+        },
+        "findings": 42,
+        "known_real": 0
+      },
+      "sqlalchemy/sqlalchemy": {
+        "detectors": {
+          "Postgres": 7,
+          "SQLServer": 7
+        },
+        "findings": 14,
+        "known_real": 0
+      },
+      "tiangolo/fastapi": {
+        "detectors": {
+          "GitHubOauth2": 58,
+          "SentryToken": 1
+        },
+        "findings": 59,
+        "known_real": 0
+      },
+      "urllib3/urllib3": {
+        "detectors": {
+          "PrivateKey": 2,
+          "URI": 29
+        },
+        "findings": 31,
+        "known_real": 2
+      }
+    }
+  },
+  "totals": {
+    "gitleaks": {
+      "findings": 161,
+      "known_real": 7,
+      "not_a_secret": 154
+    },
+    "trufflehog": {
+      "findings": 240,
+      "known_real": 7,
+      "not_a_secret": 233
+    }
+  },
+  "what_each_caught_that_others_missed": {
+    "gitleaks": "the pydantic docs search key, 17 JWTs and 136 generic-api-key matches, none a credential by inspection",
+    "keyhawk": "nothing real the others missed, and that is the finding: its advantage here is nine real of nine findings, against seven of 161 for gitleaks and seven of 240 for trufflehog",
+    "known_real": "all three scanners reported the same seven private keys: four under psf/requests tests/certs, axios tests/unit/adapters/key.pem, and two under urllib3 dummyserver/certs. keyhawk reports nine findings for them because it names the file and the block separately for urllib3; the other two name each once. No tool found a real credential the others missed on this corpus",
+    "trufflehog": "127 URI matches, 58 GitHubOauth2 matches on profile URLs, and 43 test DSNs across Postgres, SQLServer, MongoDB, Redis and FTP, none a credential by inspection"
+  }
+}

@@ -6,7 +6,7 @@
 
 **Secret scanning that publishes its own error rate, and never sends a found secret anywhere.**
 
-Measured on the current corpus: **6 findings on 12,625 files from ten real public repositories**, all six real credentials, no false positive - every finding opened at the recorded commit and judged by hand in `bench/results/public.json` and `bench/labels.json`. The 2026-12-24 comparison is kept further down as a record, and it is not reproducible from this repository.
+Measured on the current corpus: **6 findings on 12,625 files from ten real public repositories**, five real credentials and one env file of test filler, no false positive - every finding opened at the recorded commit and judged by hand in `bench/results/public.json` and `bench/labels.json`. The 2026-12-24 comparison is kept further down as a record, and it is not reproducible from this repository.
 
 
 <p align="center">
