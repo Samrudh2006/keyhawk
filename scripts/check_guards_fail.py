@@ -345,6 +345,13 @@ def restamp_wrong(root: str) -> bool:
 # guard, mutation, and what the mutation is. Each mutation must change bytes on disk, which is
 # checked rather than assumed: a mutation that writes the same bytes proves nothing.
 CASES = [
+    # The claim block is generated, so its fault is a sentence that the runs do not produce. The
+    # case moves a number inside a generated sentence and leaves every file behind it alone: the
+    # guard has to notice that the prose and the render disagree, not that a number is wrong.
+    ("scripts/render_claims.py",
+     lambda r: replace(r, "docs/index.html", "the same 7 real credential files",
+                       "the same 8 real credential files"),
+     "a claim sentence whose number the committed runs do not produce"),
 
 
     ("scripts/check_rule_counts.py",

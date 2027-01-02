@@ -15,8 +15,11 @@ The failure this cannot catch on its own is a sentence that renders with a place
 it, which reads as prose and passes every number check. `fill()` refuses to return such a
 string, and tests/test_claims_block.py proves it does.
 
-    python3 scripts/render_claims.py            # write the block into docs/index.html
-    python3 scripts/render_claims.py --check    # fail if the page is not the committed files
+    python3 scripts/render_claims.py            # fail if the page is not the committed files
+    python3 scripts/render_claims.py --write     # write the block into docs/index.html
+
+It checks by default and writes only when asked: a generator that rewrites a published page
+when it is run with no arguments is a guard whose failure branch never runs.
 """
 
 from __future__ import annotations
@@ -193,6 +196,7 @@ def block(values: dict) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--write", action="store_true", help="write the block into the page")
     parser.add_argument("--check", action="store_true", help="fail if the page is not these files")
     parser.add_argument("--doc", default=PAGE, help="page to write or check")
     args = parser.parse_args()
@@ -207,7 +211,7 @@ def main() -> int:
         return 1
     current = text[start:end + len(END)]
 
-    if args.check:
+    if not args.write:
         if current != wanted:
             print("FAIL the claim block is not generated from %s"
                   % os.path.relpath(COMPARISON, ROOT))
