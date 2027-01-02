@@ -114,8 +114,40 @@ def files_map() -> dict:
     return found
 
 
+def is_record_commit(sha: str) -> bool:
+    """Whether this commit changed nothing but the record and the page's own build meta.
+
+    A record commit writes the commit it names into the page, so without this the record commit
+    becomes the newest commit and the stamp is stale the moment it is committed - a stamp naming a
+    commit which names a stamp, one turn round. Identified by what it changes, not by its message:
+    a subject string is a convention nobody can be made to type.
+    """
+    paths = subprocess.run(["git", "-C", ROOT, "show", "--name-only", "--format=", sha],
+                           capture_output=True, text=True).stdout.split()
+    if not paths or set(paths) - {"docs/build.json", "docs/index.html"}:
+        return False
+    diff = subprocess.run(["git", "-C", ROOT, "show", "--unified=0", "--format=", sha, "--",
+                           "docs/index.html"], capture_output=True, text=True).stdout
+    lines = [l for l in diff.splitlines()
+             if l[:1] in ("+", "-") and not l.startswith(("+++", "---"))]
+    return all('name="build"' in l for l in lines)
+
+
+def content_commit() -> str:
+    """The newest commit that is not a record commit, short form, or HEAD when git cannot answer."""
+    try:
+        out = subprocess.run(["git", "-C", ROOT, "log", "-n", "12", "--format=%H", "--", "docs"],
+                             capture_output=True, text=True)
+    except OSError:
+        return head()
+    for sha in out.stdout.split():
+        if not is_record_commit(sha):
+            return sha[:7]
+    return head()
+
+
 def wanted() -> dict:
-    return {"commit": head(), "page_sha256": page_digest(),
+    return {"commit": content_commit(), "page_sha256": page_digest(),
             "css_sha256": digest(os.path.join(ROOT, "docs", "system.css")),
             "theme_sha256": digest(os.path.join(ROOT, "docs", "theme.css")),
             # every file under the Pages root, by the bytes a reader is handed
