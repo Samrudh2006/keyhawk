@@ -108,6 +108,19 @@ counts as neither a pass nor a failure. The measurement is a test - `tests/test_
 runs all thirteen with an empty `PATH` and requires 3 from each, and requires one of them to answer
 normally when `git` is there, so 3 cannot become a constant.
 
+**Sweep from the runner's own list, not from a glob.** `python3 scripts/check_all.py --list` prints
+exactly what the sweep runs, and the first version of this measurement globbed `check_*.py` instead -
+the same defect it was hunting, in the sweep itself. A sweep is a guard too, and that one had not
+been watched fail:
+
+```
+python3 scripts/check_all.py --list | while read -r g; do
+  PATH=/tmp/minbin PYTHONPATH=$PWD timeout 60 python3 "$g" >/dev/null 2>&1; echo "$? $g"
+done
+```
+Read the codes: 1 is a fault claimed without looking, 3 is cannot-decide, 0 is an answer. Then run
+one of them again with the instrument restored, so 3 cannot become a constant.
+
 The first sweep ran `check_*.py` and missed `build_stamp.py`, which the runner also runs with
 `--check`: the second sweep covered every `render_*.py` and `build_*.py` that knows the flag and
 found it. The sweep was then run against the binary list itself - every literal first argument of a
@@ -119,6 +132,9 @@ cannot be made rather than a red build.
 Two of them degrade instead, and each says so in its own line rather than passing quietly:
 `check_assets.py` reads the working tree instead of the tracked set when `git` is absent, and
 `check_test_runner.py` counts the unittest half and states that the pytest comparison was not run.
+Both are tests now: `tests/test_cannot_decide.py` runs `check_assets` with the tracked set
+unavailable and requires 0 **and** the line naming what it read instead, because a fallback nobody
+can see is the fault and an exit code cannot show it.
 Both still looked at the claim they exist for, which is why they answer rather than abstain.
 
 ## What a guard has to be

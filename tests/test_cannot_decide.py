@@ -42,6 +42,15 @@ class CannotDecideTests(unittest.TestCase):
                              % (guard, result.returncode, (result.stdout + result.stderr)[-400:]))
             self.assertIn("CANNOT DECIDE: git is not on PATH", result.stdout + result.stderr)
 
+    def test_a_guard_that_falls_back_says_so(self):
+        # The third shape, and the one no exit code can show: a guard that keeps answering with
+        # less than its full instrument must name what it did without. check_assets reads the
+        # tracked set when git is there and the working tree when it is not, and both runs return
+        # 0 - so the only evidence a reader gets is the line.
+        result = run("check_assets.py", "")
+        self.assertEqual(result.returncode, 0, (result.stdout + result.stderr)[-400:])
+        self.assertIn("reads the working tree rather than the tracked set", result.stdout)
+
     def test_one_guard_still_answers_when_the_instrument_is_there(self):
         # The other half: 3 must not be what these guards always say. check_staged on an untouched
         # tree compares the index with the working tree and answers.
