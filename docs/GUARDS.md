@@ -101,12 +101,20 @@ agrees with and a command is something a person runs.
 ## What a guard returns when its instrument is missing
 
 Measured 2027-01-02 by running each guard with `git` off `PATH` and reading its exit code, because
-the code said one thing and the run said another. Twelve of them raised a traceback and exited 1:
+the code said one thing and the run said another. Thirteen of them raised a traceback and exited 1:
 a runner reads that as a fault found, and the guard had not looked at anything. They now print
 `CANNOT DECIDE: git is not on PATH` and return 3, which the sweep prints as cannot-decide and
 counts as neither a pass nor a failure. The measurement is a test - `tests/test_cannot_decide.py`
-runs all twelve with an empty `PATH` and requires 3 from each, and requires one of them to answer
+runs all thirteen with an empty `PATH` and requires 3 from each, and requires one of them to answer
 normally when `git` is there, so 3 cannot become a constant.
+
+The first sweep ran `check_*.py` and missed `build_stamp.py`, which the runner also runs with
+`--check`: the second sweep covered every `render_*.py` and `build_*.py` that knows the flag and
+found it. The sweep was then run against the binary list itself - every literal first argument of a
+subprocess call in `scripts/`, `bench/` and `tests/` - and `git` is the only one, so no guard here
+shells out to gitleaks, trufflehog, detect-secrets or node. The benchmark runners in `bench/` do
+call those three, but they measure rather than gate, and a missing scanner there is a run that
+cannot be made rather than a red build.
 
 Two of them degrade instead, and each says so in its own line rather than passing quietly:
 `check_assets.py` reads the working tree instead of the tracked set when `git` is absent, and
