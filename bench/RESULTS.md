@@ -242,6 +242,34 @@ per-tool timeout, so it was scanned in the tree's parts and the union recorded.
 Scanned in parts rather than one pass, the union recorded: detect-secrets on django/django. A tree whose single pass does not finish inside the per-tool timeout is split at its directories, and every tool here reads each file on its own, so the union is the same set of findings a finished pass would have produced.
 <!-- comparison-table:end -->
 
+<!-- comparison-sixteen:begin -->
+## The comparison on sixteen repositories, 2026-12-31
+
+The corpus is the sixteen repositories of bench/results/public.json (ten at recorded commits) and bench/corpus-larger-2026-12-31.json (six at their commits on 2026-12-31). Each tool scanned the identical tree once per repository in its default configuration; the command for each is in the result file, beside the version it was run at.
+
+| Tool | Findings | Files carrying a real credential | Findings judged real | Findings judged not a secret |
+| --- | ---: | ---: | ---: | ---: |
+| keyhawk | 9 | 7 | 9 | 0 |
+| gitleaks | 161 | 7 | 7 | 154 |
+| trufflehog | 240 | 7 | 7 | 233 |
+| detect-secrets | 3,774 | 7 | not measured | not measured |
+
+Findings are judged by rule and path, and the file records the groups: 46 for gitleaks and 67 for trufflehog, with one finding from every one of the 113 groups opened and read against 401 findings, and the 7 private keys opened individually.
+
+Each tool scanned the identical tree once per repository in its default configuration. keyhawk is the version after the three narrowings (commit e79a1a6), so its nine findings are the narrowed ones. Every finding from keyhawk, gitleaks and trufflehog carries a verdict; detect-secrets' paths were checked against the seven real credential files and every one carries a hit, but its 3,774 findings were not read individually. Findings are judged by rule and path - 46 groups for gitleaks, 67 for trufflehog - with the evidence for each group in judgements below; the seven private keys were opened individually, and one finding from every one of the 113 groups was opened and read to confirm the grouping, 113 reads against 401 findings.
+
+What each tool caught that the others did not: all four scanners reported the same seven private keys: four under psf/requests tests/certs, axios tests/unit/adapters/key.pem, and two under urllib3 dummyserver/certs. keyhawk reports nine findings for them because it names the file and the block separately for urllib3; the other three name each once. No tool found a real credential the others missed on this corpus
+
+A group is only as good as its sample. A group of 64 pydantic manifest entries where one entry happened to be a real key would pass this check, because one read cannot see the other 63. The sample establishes that the grouping rule agrees with reading every finding, not that a misleading path would be caught; a claim that every finding was read would be false.
+
+Not measured here, and each one says why:
+
+- trufflehog verification: run with --no-verification to keep the run offline, so a live credential and a dead one look the same to it here
+- detect-secrets findings, judged one by one: its paths were checked against the seven real credential files and every one carries a hit, but its 3,774 findings were not read individually, so it has a recall row and no precision row
+
+detect-secrets' recall row comes from re-run on the three trees that hold them (psf/requests, axios/axios, urllib3/urllib3 at the commits in bench/results/public.json and bench/corpus-larger-2026-12-31.json) and read as the files that carry hits: five keys under psf/requests tests/certs, axios tests/unit/adapters/key.pem, and urllib3 dummyserver/certs/{cacert,server}.key. A cell that says not measured is not a zero.
+<!-- comparison-sixteen:end -->
+
 
 ---
 

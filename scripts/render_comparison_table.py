@@ -39,8 +39,12 @@ RESULTS = os.path.join(ROOT, "bench", "results", "comparison-2026-12-28.json")
 LABELS = os.path.join(ROOT, "bench", "labels.json")
 RUNNER = os.path.join(ROOT, "bench", "run_public.py")
 
+SIXTEEN = os.path.join(ROOT, "bench", "results", "comparison-2026-12-31.json")
+
 BEGIN = "<!-- comparison-table:begin -->"
 END = "<!-- comparison-table:end -->"
+BEGIN16 = "<!-- comparison-sixteen:begin -->"
+END16 = "<!-- comparison-sixteen:end -->"
 
 
 def label_key(repo: str, path: str) -> str:
@@ -127,6 +131,77 @@ def section(measured: dict, run: dict) -> str:
     return "\n".join(lines)
 
 
+def measure_sixteen(run: dict) -> dict:
+    """The figures the sixteen-repository section states, read from its own result file."""
+    totals = run["totals"]
+    keyhawk = run["keyhawk"]
+    detect = run["detect_secrets"]
+    # The files that carry a real credential are counted once, from keyhawk's narrowed runs,
+    # and every other tool's count of them is the comparison file's own statement.
+    files_real = max(totals["gitleaks"]["known_real"], totals["trufflehog"]["known_real"],
+                     detect.get("known_real_files") or 0)
+    rows = [
+        {"tool": "keyhawk", "findings": keyhawk["findings"], "files": files_real,
+         "real": keyhawk["known_real"], "not_a_secret": keyhawk["findings"] - keyhawk["known_real"]},
+        {"tool": "gitleaks", "findings": totals["gitleaks"]["findings"], "files": files_real,
+         "real": totals["gitleaks"]["known_real"],
+         "not_a_secret": totals["gitleaks"]["not_a_secret"]},
+        {"tool": "trufflehog", "findings": totals["trufflehog"]["findings"], "files": files_real,
+         "real": totals["trufflehog"]["known_real"],
+         "not_a_secret": totals["trufflehog"]["not_a_secret"]},
+        {"tool": "detect-secrets", "findings": detect["findings"],
+         "files": detect.get("known_real_files"), "real": None, "not_a_secret": None},
+    ]
+    for row in rows:
+        if row["real"] is not None and row["real"] + row["not_a_secret"] != row["findings"]:
+            raise SystemExit("%s: %d judged real plus %d not a secret is not its %d findings"
+                             % (row["tool"], row["real"], row["not_a_secret"], row["findings"]))
+    return {"rows": rows, "files_real": files_real,
+            "judged": totals["gitleaks"]["findings"] + totals["trufflehog"]["findings"]}
+
+
+def section_sixteen(measured: dict, run: dict) -> str:
+    lines = [BEGIN16, "## The comparison on sixteen repositories, 2026-12-31", ""]
+    lines.append("The corpus is %s. Each tool scanned the identical tree once per repository in its "
+                 "default configuration; the command for each is in the result file, beside the "
+                 "version it was run at." % run["corpus"])
+    lines.append("")
+    lines.append("| Tool | Findings | Files carrying a real credential | Findings judged real "
+                 "| Findings judged not a secret |")
+    lines.append("| --- | ---: | ---: | ---: | ---: |")
+    for row in measured["rows"]:
+        real = "not measured" if row["real"] is None else str(row["real"])
+        noise = "not measured" if row["not_a_secret"] is None else str(row["not_a_secret"])
+        files = "not measured" if row["files"] in (None, 0) else str(row["files"])
+        lines.append("| %s | %s | %s | %s | %s |"
+                     % (row["tool"], f"{row['findings']:,}", files, real, noise))
+    lines.append("")
+    lines.append("Findings are judged by rule and path, and the file records the groups: %d for "
+                 "gitleaks and %d for trufflehog, with one finding from every one of the %d groups "
+                 "opened and read against %s findings, and the %d private keys opened "
+                 "individually." % (run["judgements"]["groups"]["gitleaks"],
+                                    run["judgements"]["groups"]["trufflehog"],
+                                    run["judgements"]["sampled_reads"],
+                                    f"{measured['judged']:,}", measured["files_real"]))
+    lines.append("")
+    lines.append(run["note"])
+    lines.append("")
+    lines.append("What each tool caught that the others did not: %s"
+                 % run["what_each_caught_that_others_missed"]["known_real"])
+    lines.append("")
+    lines.append(run["method_limit"])
+    lines.append("")
+    lines.append("Not measured here, and each one says why:")
+    lines.append("")
+    for item in run["not_measured"]:
+        lines.append("- %s" % item)
+    lines.append("")
+    lines.append("detect-secrets' recall row comes from %s. A cell that says not measured is not a "
+                 "zero." % run["detect_secrets"]["known_real_source"])
+    lines.append(END16)
+    return "\n".join(lines)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="fail if the document is not the run")
@@ -139,6 +214,10 @@ def main() -> int:
         labels = json.load(fh)["labels"]
     wanted = section(measure(run, labels), run)
 
+    with open(SIXTEEN, encoding="utf-8") as fh:
+        run16 = json.load(fh)
+    wanted16 = section_sixteen(measure_sixteen(run16), run16)
+
     with open(args.doc, encoding="utf-8") as fh:
         text = fh.read()
     start, end = text.find(BEGIN), text.find(END)
@@ -147,8 +226,19 @@ def main() -> int:
               "into it" % (BEGIN, END))
         return 1
     current = text[start:end + len(END)]
+    start16, end16 = text.find(BEGIN16), text.find(END16)
+    if start16 < 0 or end16 < 0:
+        print("FAIL the sixteen-repository section has no %s/%s markers" % (BEGIN16, END16))
+        return 1
+    current16 = text[start16:end16 + len(END16)]
 
     if args.check:
+        if current16 != wanted16:
+            print("FAIL the sixteen-repository section does not match %s"
+                  % os.path.relpath(SIXTEEN, ROOT))
+            for line in [l for l in current16.splitlines() if l not in wanted16.splitlines()][:6]:
+                print("  document: " + line[:200])
+            return 1
         if current != wanted:
             print("FAIL the comparison section does not match %s"
                   % os.path.relpath(RESULTS, ROOT))
@@ -161,12 +251,21 @@ def main() -> int:
                             f"{measure(run, labels)['files_all']:,}", len(measure(run, labels)["rows"])))
         return 0
 
-    if current != wanted:
+    changed = False
+    if current16 != wanted16:
+        text = text[:start16] + wanted16 + text[end16 + len(END16):]
+        start, end = text.find(BEGIN), text.find(END)
+        changed = True
+    if text[start:end + len(END)] != wanted:
         text = text[:start] + wanted + text[end + len(END):]
+        changed = True
+    if changed:
         atomic_io.write_text(args.doc, text)
-        print("wrote the comparison section from %s" % os.path.relpath(RESULTS, ROOT))
+        print("wrote the comparison sections from %s and %s"
+              % (os.path.relpath(RESULTS, ROOT), os.path.relpath(SIXTEEN, ROOT)))
     else:
-        print("the comparison section already matches %s" % os.path.relpath(RESULTS, ROOT))
+        print("the comparison sections already match %s and %s"
+              % (os.path.relpath(RESULTS, ROOT), os.path.relpath(SIXTEEN, ROOT)))
     return 0
 
 
