@@ -65,6 +65,9 @@ ALLOWED_BY_DOC = {
         "96": "the 2026-12-24 best-practices score, from the same run",
         "1.44": "the 2026-12-24 Largest Contentful Paint, from the same run",
         "0.014": "the 2026-12-24 Cumulative Layout Shift, from the same run",
+        "2026-12-24, Lighthouse 12": "a run from before records were committed, kept as a record "
+                                     "of that date and not reproducible from the tree",
+        "before the 2026-12-24 pass": "the state the page was in before that run, kept with it",
     },
 }
 RESULT_FILES = ["bench/results/public.json",
@@ -332,6 +335,73 @@ def self_test(verbose: bool = True) -> int:
     return 0 if failed == 0 else 1
 
 
+
+
+LIGHTHOUSE = os.path.join(ROOT, "bench", "results")
+SCORE_COLUMNS = ["performance", "accessibility", "best practices", "SEO", "CLS"]
+SCORE_FIELDS = ["performance", "accessibility", "best_practices", "seo", "cls"]
+
+
+def score_records() -> dict:
+    """Every Lighthouse record in the tree, keyed by the row it says it is."""
+    records = {}
+    for name in sorted(os.listdir(LIGHTHOUSE)):
+        if not (name.startswith("lighthouse-") and name.endswith(".json")):
+            continue
+        with open(os.path.join(LIGHTHOUSE, name), encoding="utf-8") as fh:
+            record = json.load(fh)
+        if record.get("row"):
+            records[record["row"]] = (name, record)
+    return records
+
+
+def check_score_tables(text: str, rel: str) -> list:
+    """Every row of a score table must be the record it names, cell by cell.
+
+    A figure in a table is a claim about one run, and membership is not the question: the earlier
+    check could see that a number came from a committed file and not that it belonged in the cell
+    it sat in, so a planted 70 for the console's 69 stayed green. This reads the row's own name,
+    finds the record that answers to it, and compares the cells to that record. A row with no
+    record has to be named in ALLOWED_BY_DOC with a reason.
+    """
+    problems = []
+    records = score_records()
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        if not line.strip().startswith("| run |"):
+            continue
+        header = [cell.strip().lower() for cell in line.strip().strip("|").split("|")]
+        if [cell for cell in header[1:]] != [column.lower() for column in SCORE_COLUMNS]:
+            continue
+        for row in lines[i + 1:]:
+            if not row.strip().startswith("|"):
+                break
+            cells = [cell.strip() for cell in row.strip().strip("|").split("|")]
+            if set("".join(cells)) <= set("-: "):
+                continue
+            label, values = cells[0], cells[1:]
+            if label not in records:
+                if label in ALLOWED_BY_DOC.get(rel, {}):
+                    continue
+                problems.append("%s: the row %r names no record in %s"
+                                % (rel, label, os.path.relpath(LIGHTHOUSE, ROOT)))
+                continue
+            name, record = records[label]
+            stated = record.get("stated", {})
+            for field, value in zip(SCORE_FIELDS, values):
+                want = stated.get(field)
+                if want is None:
+                    continue
+                if field == "cls":
+                    ok = value.replace(",", "") == str(want)
+                else:
+                    ok = value == str(want)
+                if not ok:
+                    problems.append("%s: the row %r says %s is %s and %s says %s"
+                                    % (rel, label, field, value, name, want))
+    return problems
+
+
 def main(argv: list | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if "--self-test" in argv:
@@ -436,6 +506,11 @@ def main(argv: list | None = None) -> int:
 
         checks += 1
         failures.extend(check_dated_sections(text, rel))
+
+        score_problems = check_score_tables(text, rel)
+        if score_problems or "| run |" in text:
+            checks += 1
+            failures.extend(score_problems)
 
         # A per-rule error rate is only published if the committed run records which rule
         # fired, and this one records no rule id at all.

@@ -59,6 +59,7 @@
     "largest_contentful_paint_ms": 1706,
     "total_blocking_time_ms": 20
   },
+  "row": "2027-01-02, Lighthouse 13.9.1",
   "stated": {
     "accessibility": 91,
     "best_practices": 100,
