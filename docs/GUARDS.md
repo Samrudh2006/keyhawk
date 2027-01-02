@@ -75,7 +75,15 @@ not enumerate, and it prints the two numbers side by side: CI invokes 49 of 50, 
 ### The build record step is red in the middle of a landing, and that is the step working
 
 `docs/build.json` is generated from the tree it describes, so it cannot be part of the commits
-that change the tree: the stamp is regenerated last, at the head that will be pushed. A push of
+that change the tree: the stamp is regenerated last, at the head that will be pushed.
+
+It also cannot name the commit that contains it. A record that hashes a page, where the page names
+the commit the record was written in, is asking a commit to contain its own hash - so the record
+names the commit it describes and the page carries that name, and the two are written in one pass:
+hash the page after writing the name into it, and stamp last. Measured 2027-01-02 on a tip built
+before that ordering: the page said `47a3232` and hashed to `0b6df46`, one commit apart, and the
+build-record step failed with exactly that sentence. The fix is one regeneration at the tip, not a
+change to the record's design. A push of
 those commits without it is red at one step and one step only - "the build record describes the
 files the site serves" - and that red means the record is stale, not that the site is wrong. The
 fix is to regenerate the record at the head and push that; if the red appears at any other step,
