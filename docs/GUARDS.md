@@ -98,6 +98,21 @@ with no arguments) sat behind a green report until the push found them. The note
 the repo" was already in this file and did not fire, because a principle is something a person
 agrees with and a command is something a person runs.
 
+## What a guard returns when its instrument is missing
+
+Measured 2027-01-02 by running each guard with `git` off `PATH` and reading its exit code, because
+the code said one thing and the run said another. Twelve of them raised a traceback and exited 1:
+a runner reads that as a fault found, and the guard had not looked at anything. They now print
+`CANNOT DECIDE: git is not on PATH` and return 3, which the sweep prints as cannot-decide and
+counts as neither a pass nor a failure. The measurement is a test - `tests/test_cannot_decide.py`
+runs all twelve with an empty `PATH` and requires 3 from each, and requires one of them to answer
+normally when `git` is there, so 3 cannot become a constant.
+
+Two of them degrade instead, and each says so in its own line rather than passing quietly:
+`check_assets.py` reads the working tree instead of the tracked set when `git` is absent, and
+`check_test_runner.py` counts the unittest half and states that the pytest comparison was not run.
+Both still looked at the claim they exist for, which is why they answer rather than abstain.
+
 ## What a guard has to be
 
 - **Wired.** A guard that exists and is not enumerated does not run. Enumeration is by glob, so a

@@ -76,6 +76,12 @@ def forms(data: bytes):
 
 
 def main() -> int:
+    # A guard whose instrument is missing is cannot-decide, not red: it did not look, so it
+    # cannot say a fault exists. 3 is the runner's undecided outcome and it names what is absent.
+    import shutil
+    if shutil.which("git") is None:
+        print("CANNOT DECIDE: git is not on PATH, so this guard cannot read the repository")
+        return 3
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     entries = tracked(root)
     skip = dirty_paths(root)

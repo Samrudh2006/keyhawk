@@ -181,6 +181,12 @@ def staged_identity() -> List[str]:
 
 
 def main(argv=None) -> int:
+    # A guard whose instrument is missing is cannot-decide, not red: it did not look, so it
+    # cannot say a fault exists. 3 is the runner's undecided outcome and it names what is absent.
+    import shutil
+    if shutil.which("git") is None:
+        print("CANNOT DECIDE: git is not on PATH, so this guard cannot read the repository")
+        return 3
     parser = argparse.ArgumentParser(description="fail when a commit is not his")
     parser.add_argument("--limit", type=int, default=0, help="0 reads the whole history")
     parser.add_argument("--staged-identity", action="store_true")

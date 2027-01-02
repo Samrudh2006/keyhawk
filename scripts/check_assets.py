@@ -53,8 +53,10 @@ def _tracked() -> set:
     try:
         out = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True)
     except OSError:
+        print("git is not on PATH, so this run reads the working tree rather than the tracked set")
         return set()
     if out.returncode != 0:
+        print("git ls-files failed, so this run reads the working tree rather than the tracked set")
         return set()
     return {line.strip() for line in out.stdout.splitlines() if line.strip()}
 

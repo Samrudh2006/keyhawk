@@ -61,6 +61,12 @@ def cross_repo_paths(root: str) -> set[str]:
 
 
 def main() -> int:
+    # A guard whose instrument is missing is cannot-decide, not red: it did not look, so it
+    # cannot say a fault exists. 3 is the runner's undecided outcome and it names what is absent.
+    import shutil
+    if shutil.which("git") is None:
+        print("CANNOT DECIDE: git is not on PATH, so this guard cannot read the repository")
+        return 3
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=".")
     args = ap.parse_args()

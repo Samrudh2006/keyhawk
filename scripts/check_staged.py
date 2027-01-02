@@ -111,6 +111,12 @@ def staged_deletion(path: str) -> bool:
 
 
 def main(argv: list[str] | None = None) -> int:
+    # A guard whose instrument is missing is cannot-decide, not red: it did not look, so it
+    # cannot say a fault exists. 3 is the runner's undecided outcome and it names what is absent.
+    import shutil
+    if shutil.which("git") is None:
+        print("CANNOT DECIDE: git is not on PATH, so this guard cannot read the repository")
+        return 3
     ap = argparse.ArgumentParser()
     ap.add_argument("--intends", nargs="*", default=[],
                     help="files the commit says it changes")

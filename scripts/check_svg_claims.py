@@ -331,6 +331,12 @@ def check(repo: str, strict_unowned: bool) -> tuple[list[str], int, bool, int]:
 
 
 def main(argv: list[str] | None = None) -> int:
+    # A guard whose instrument is missing is cannot-decide, not red: it did not look, so it
+    # cannot say a fault exists. 3 is the runner's undecided outcome and it names what is absent.
+    import shutil
+    if shutil.which("git") is None:
+        print("CANNOT DECIDE: git is not on PATH, so this guard cannot read the repository")
+        return 3
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--repo", default=".", help="one repository to check")
     ap.add_argument("--repos-dir", default="", help="check every clone under this directory")
