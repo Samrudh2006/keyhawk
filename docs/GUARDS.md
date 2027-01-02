@@ -98,6 +98,24 @@ with no arguments) sat behind a green report until the push found them. The note
 the repo" was already in this file and did not fire, because a principle is something a person
 agrees with and a command is something a person runs.
 
+## What is live is the served bytes, not the stamp
+
+Measured 2027-01-02, minutes after a deploy: for about a minute the CDN served the previous
+`index.html` - whose `meta name="build"` named the commit before the one being deployed - while the
+new stylesheet was already in place. A page can therefore look half-deployed, and a lane that reads
+the stamp and measures will measure the previous deploy and report it as the current one.
+
+The answer to "what is live" is the served bytes against the checkout:
+
+```bash
+curl -s https://samrudh2006.github.io/keyhawk/ > /tmp/live.html
+git show origin/main:docs/index.html > /tmp/head.html
+diff <(sed 's/[[:space:]]\+/ /g' /tmp/live.html) <(sed 's/[[:space:]]\+/ /g' /tmp/head.html) && echo "live is this checkout"
+```
+
+`scripts/check_live.py` is the same comparison with a verdict attached, and it retries the
+cannot-decide case while the deploy catches up. The stamp is a hint; the bytes are the answer.
+
 ## What a guard returns when its instrument is missing
 
 Measured 2027-01-02 by running each guard with `git` off `PATH` and reading its exit code, because
