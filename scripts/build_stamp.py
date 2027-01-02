@@ -231,6 +231,12 @@ def main(argv=None) -> int:
         return 0
     atomic_io.write_text(
         PAGE, STAMP.sub('<meta name="build" content="%s">' % want["commit"], page, count=1))
+    # Hash what the page became, not what it was. page_digest() and files_map() read the file on
+    # disk, so computing `want` before the stamp is written records the previous page and every
+    # landing then reports "docs/index.html is not the byte the record names" - measured
+    # 2027-01-02, when this writer's own record was stale by exactly one stamp and keyhawk's ci
+    # went red on a push whose author and content were both right.
+    want = wanted()
     atomic_io.write_text(OUT, json.dumps(want, indent=2, sort_keys=True) + "\n")
     print("stamped build %s (page %s) into docs/index.html and docs/build.json"
           % (want["commit"], want["page_sha256"]))
