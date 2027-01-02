@@ -1,9 +1,9 @@
 {
-  "commit": "77388bf",
+  "commit": "5ada45a",
   "css_sha256": "4332ea73fbf8b830",
   "files": {
     "GUARD-RULES.md": "4de9927f0e57f475e822462c81324697d53315ce0dc7f0b09855c401bcacd52d",
-    "GUARDS.md": "5d336ed16dfe7f1f06e7e25d87645d40078c0f571bcd86dcaa00c3b993e4898f",
+    "GUARDS.md": "4e83608250e16a3b4c9b033e05ba3ba0a993a29bba1f9b4af5f242fb0faea10f",
     "SCORES.md": "8902047aeba6ae4cf6fcd60fac5c6ff8ca70ebbe0ad3e0d8e788e9428933681c",
     "art/scanlines-band.svg": "650171e05fd96a4d4a55dc3e75faca1e9322a1d4768fb80f92cceedcae956a98",
     "art/stdout-band-390.png": "b6e8a271a87812712537ef4568a3a31e08d440a3611970debbca2c882f6b0808",
@@ -96,7 +96,7 @@
     "img/kh-error-1440.png": "0cfeb3d8247a1d63ac89f13f6a04a5cdb38303a5154180e1aef8bd69ad3b1280",
     "img/kh-findings-1440.png": "26902b386ed851bf07e4c6d48e6f7824a4be8611a212a652160f9d3db6254583",
     "img/kh-hero-1440.png": "7697842fc81e33ce3b818374990844e3eb89c51aa04cb0d5d98d18838a8181f4",
-    "index.html": "d2bc7aee71e1b8d69a573ac99b2ed999b077f65c69fd8e7cb5a258db584d02c4",
+    "index.html": "a9f006362e715c54904f7f4ee662b3f72d4db2315416f5a22b58237df25c74b1",
     "mech.js": "9160f9be7f4f3fd22b776b4d4fe0f124165182437a5a5713346f7b97f98b5733",
     "svg-claims.json": "594df8b85b4f582ba490408472124e1e495462bac65872653d97975d1b34b84b",
     "system.css": "4332ea73fbf8b8302ae84a5376ecf7d2f5481150bf4608de655a99cfcb03f381",
