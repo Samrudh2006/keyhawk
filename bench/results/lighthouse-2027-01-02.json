@@ -1,0 +1,76 @@
+{
+  "categories": {
+    "accessibility": 91,
+    "best-practices": 100,
+    "performance": 100,
+    "seo": 100
+  },
+  "emulation": "mobile (moto g power, 4x cpu throttle, slow 4g)",
+  "failed_audits": [
+    {
+      "examples": [],
+      "id": "first-contentful-paint",
+      "instances": 0,
+      "score": 0.99,
+      "title": "First Contentful Paint"
+    },
+    {
+      "examples": [],
+      "id": "largest-contentful-paint",
+      "instances": 0,
+      "score": 0.99,
+      "title": "Largest Contentful Paint"
+    },
+    {
+      "examples": [
+        "section.hero > div.sys-wrap > div.hero-copy > p.note",
+        "div.face > div.col > ul > li",
+        "div.col > ul > li > a"
+      ],
+      "id": "color-contrast",
+      "instances": 7,
+      "score": 0,
+      "title": "Background and foreground colors do not have a sufficient contrast ratio."
+    },
+    {
+      "examples": [
+        "ol.mech > li > div > h3"
+      ],
+      "id": "heading-order",
+      "instances": 1,
+      "score": 0,
+      "title": "Heading elements are not in a sequentially-descending order"
+    },
+    {
+      "examples": [
+        "div.sys-wrap > div.sys-car > div.dots > button",
+        "div.sys-wrap > div.sys-car > div.dots > button",
+        "div.sys-wrap > div.sys-car > div.dots > button"
+      ],
+      "id": "target-size",
+      "instances": 6,
+      "score": 0,
+      "title": "Touch targets do not have sufficient size or spacing."
+    }
+  ],
+  "measured_at": "2027-01-02T05:13:03.988Z",
+  "metrics": {
+    "cumulative_layout_shift": 0.02,
+    "largest_contentful_paint_ms": 1706,
+    "total_blocking_time_ms": 20
+  },
+  "stated": {
+    "accessibility": 91,
+    "best_practices": 100,
+    "cls": 0.02,
+    "contrast_instances": 7,
+    "heading_order_instances": 1,
+    "lcp_seconds": 1.71,
+    "performance": 100,
+    "seo": 100,
+    "target_size_instances": 6,
+    "tbt_ms": 20
+  },
+  "tool": "lighthouse 13.9.1",
+  "url": "https://samrudh2006.github.io/keyhawk/"
+}
