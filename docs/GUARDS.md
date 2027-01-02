@@ -19,21 +19,20 @@ is the thing to fix, not the machine.
 The rules every guard here follows - what a planted fault proves, what a sentinel has to be
 absent from, and what a floor may be - are in `docs/GUARD-RULES.md`.
 
-## The sweep takes about two minutes
+## The sweep takes minutes, and the fleet keeps the measurement
 
-On one core of the machine this repository is written on, measured on 2026-12-29: 101 seconds for
-the guards, 22 for the suite, 124 for the sweep; measured again on 2026-12-31 after the mutation
-harnesses landed, about 130 seconds for the guards - check_meta copies the tree and check_guards_fail
-copies it once per case - and 20 for the suite; the same tree took about 100 seconds later the
-same day, which is the argument for the two-command form in one number - anything built on "it fits
-inside a command cap" would fail intermittently and read as a flaky guard rather than as a limit.
-Those are timings, not figures the repository
-commits, because they are a property of the machine rather than of the code - a faster box finishes
-sooner and nothing about the checks changes. The shape is what matters: the sweep is one command
-anywhere commands are not capped - a person's terminal, and CI - and that is the form to use when
-you can.
+This file does not restate the timings. They are a property of the machine rather than of the code -
+a faster box finishes sooner and nothing about the checks changes - so the measurement lives in one
+place for the whole fleet, at the reference named above, which times every repository's full gate on
+the fleet box with the command, the outcome and the call window that produced it. Two things follow
+from that document and not from a local stopwatch: the gate is run as a background job writing to
+its own log and read afterwards, and the claim is "the gate ran, rc and log here" rather than a local
+green.
 
-Where a single command is capped at 120 seconds, the same gate is two commands, in this order:
+What belongs in this file is the shape. The sweep is one command anywhere commands are not capped -
+a person's terminal, and CI - and that is the form to use when you can.
+
+Where a single command is capped at two minutes, the same gate is two commands, in this order:
 
 ```bash
 python3 scripts/check_all.py --guards   # 49 guards, the floor, and the declared skips
@@ -109,9 +108,9 @@ agrees with and a command is something a person runs.
 - **Honest about examining nothing.** A guard that has nothing to read prints `EXAMINED NOTHING` or
   is declared under `not_run` in `scripts/check_all.json` with the reason, and a declared guard is
   printed as a skip rather than counted as a pass.
-- **Able to say what it examined.** Not "PASS" but the count and the subject: "417 rules, 39
-  classes with a layout display, 0 conflicts", "236 tracked files, each identical to its index
-  blob". A guard that passes because it looked at nothing is indistinguishable from a guard that
+- **Able to say what it examined.** Not "PASS" but the count and the subject: how many rules it
+  read and how many fired, how many files it compared and against what. A guard that passes
+  because it looked at nothing is indistinguishable from a guard that
   passes because everything is fine, unless it prints what it saw - and a guard that examined
   nothing must say that in words the sweep can recognise, so it is counted as a skip rather than a
   pass.

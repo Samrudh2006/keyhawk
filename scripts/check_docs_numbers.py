@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Every figure in the docs has to come from a committed file - README too.
+"""Every figure in the docs has to come from a committed file - README, RESULTS.md and GUARDS.md.
+
+GUARDS.md was added to this scope on 2027-01-02, after it was found stating a test count in two
+places that nothing read: the suite ran 252 and the file said 193. A document that states a number
+should be checkable, so the two local timings and one quoted example that could not be derived from
+a committed file were rewritten rather than allowed, and the timings now point at the fleet
+reference that measures them.
 
 `check_page.py` guards the page, because that is what a reader lands on. The
 README and `bench/RESULTS.md` carry the same figures and were guarded by nobody,
@@ -48,7 +54,8 @@ _spec = importlib.util.spec_from_file_location("check_page", os.path.join(ROOT, 
 check_page = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(check_page)
 
-DOCS = ["README.md", os.path.join("bench", "RESULTS.md")]
+DOCS = ["README.md", os.path.join("bench", "RESULTS.md"),
+        os.path.join("docs", "GUARDS.md")]
 RESULT_FILES = ["bench/results/public.json",
                 "bench/results/perf-2026-12-28.json",
                 "bench/results/scanline-experiments-2026-12-28.json",
@@ -435,8 +442,9 @@ def main(argv: list | None = None) -> int:
     if failures:
         print("%d of %d checks failed" % (len(failures), checks))
         return 1
-    print("README and bench/RESULTS.md state only figures the committed files produce "
-          "(%d sections checked, %d range bound(s) skipped - a range's bound is not a claim "
+    print("%s state only figures the committed files produce"
+          % " and ".join(DOCS))
+    print(" (%d sections checked, %d range bound(s) skipped - a range's bound is not a claim "
           "about a single value - of which %d came from %d dash range(s))"
           % (checks, stats["skipped"], 2 * stats["dash"], stats["dash"]))
     return 0
