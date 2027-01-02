@@ -171,6 +171,13 @@ one: a full-corpus run while three other corpora were scanning came back at 136.
 more about the host than about the change. The delta is the claim, and the delta is measured back to
 back.
 
+*Note added 2027-01-02, the entry above unchanged:* "all six real" was true on 2026-12-29. The labels
+were revised on 2026-12-31 and again on 2027-01-02, when flask's committed `tests/test_apps/.env` was
+opened and judged test filler rather than a credential, so the current corpus reads five real
+credentials and one finding that is not a secret - still no false positive. A dated measurement is a
+record of what was true when it was taken; editing it to match a later relabel would destroy the only
+evidence of when the relabel happened.
+
 ### The scan-line loop, measured and not improved (2026-12-28)
 
 The profile's hotspot is `scan_line`: 38.33 of 44.46 seconds under the profiler on the
