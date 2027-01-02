@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import glob
+import json
 import os
 import re
 import subprocess
@@ -215,6 +216,26 @@ def main(argv=None) -> int:
             if "%s MB in total" % t.group(1) not in stated:
                 failures.append("the console's hint states a total limit that is not its MAX_TOTAL "
                                 "(%s MB): %r" % (t.group(1), stated.strip()))
+
+    # 8c-bis. The runtime the page fetches is stated in the sizes it was measured at. The CDN
+    # cannot be asked at build time - this guard runs offline in CI - so the measurement is a
+    # committed record and the sentence has to agree with it, digit for digit.
+    runtime = os.path.join(os.path.dirname(os.path.abspath(args.page)), "..", "bench", "results",
+                           "console-runtime-2027-01-02.json")
+    checks += 1
+    if not os.path.exists(runtime):
+        failures.append("the console states the size of the Python runtime and there is no record "
+                        "of the measurement it came from")
+    else:
+        with open(runtime, encoding="utf-8") as fh:
+            measured = json.load(fh)
+        checks += 1
+        for phrase in ("%s MB" % measured["total_mb"],
+                       "%s MiB WebAssembly" % measured["wasm_mib"],
+                       "%s MiB standard library" % measured["stdlib_mib"]):
+            if phrase not in flat:
+                failures.append("the console does not state the runtime size it was measured at "
+                                "(%r is missing from the page)" % phrase)
 
     # 8d. The limits list says how the count above a machine-readable report is obtained, and
     # that a SARIF severity is not keyhawk's severity.

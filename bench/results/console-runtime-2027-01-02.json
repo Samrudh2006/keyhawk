@@ -1,0 +1,16 @@
+{
+  "files": {
+    "pyodide.asm.wasm": 10088051,
+    "pyodide.js": 14761,
+    "python_stdlib.zip": 2341872
+  },
+  "measured_at": "2027-01-02T05:27:00Z",
+  "method": "curl each URL and count the bytes; the CDN sends no Content-Length, so the body was read",
+  "pyodide_version": "0.26.4",
+  "source": "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/",
+  "stdlib_mib": 2.2,
+  "total_bytes": 12444684,
+  "total_mb": 12.4,
+  "wasm_mib": 9.6,
+  "what": "the bytes the console fetches from the CDN on first load, before anything is cached"
+}
