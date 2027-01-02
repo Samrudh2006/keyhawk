@@ -81,6 +81,22 @@ fix is to regenerate the record at the head and push that; if the red appears at
 the record is not the cause and the step name says so rather than sending a reader to the wrong
 file.
 
+## Before a landing is reported green
+
+Run this, on the tree that will be pushed, and put the command in the report:
+
+```
+python3 scripts/check_all.py --profile ci
+```
+
+Running the guards the landing touched answers a different question - "is the part I was thinking
+about green" - and a report that says green off that list is claiming the repo for a subset. The
+2026-01-02 claims landing did exactly that: three stale records (a runner floor one below the
+enumeration, a new guard with no planted fault, and a generator that rewrote the page when run
+with no arguments) sat behind a green report until the push found them. The note "a subset is not
+the repo" was already in this file and did not fire, because a principle is something a person
+agrees with and a command is something a person runs.
+
 ## What a guard has to be
 
 - **Wired.** A guard that exists and is not enumerated does not run. Enumeration is by glob, so a
