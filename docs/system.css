@@ -143,9 +143,14 @@
 .sys-car .track:focus-visible{ outline:2px solid var(--accent-ink); outline-offset:4px; }
 .sys-car .track>*{ flex:0 0 calc((100% - 2 * var(--sp-4)) / 3); scroll-snap-align:start; }
 .sys-car .dots{ margin-top:var(--sp-2); height:10px; display:flex; align-items:center; justify-content:center; gap:9px; }
-.sys-car .dots button{ width:10px; height:10px; padding:0; border-radius:50%; cursor:pointer;
+/* The dot stays 10px; the target a finger has to hit is 24px, drawn as padding so the visual does
+   not change. The audit measures the element, and a 10px control is not a control on a phone. */
+.sys-car .dots{ height:24px; gap:2px; }
+.sys-car .dots button{ width:24px; height:24px; padding:7px; border:0; background:transparent;
+  cursor:pointer; border-radius:50%; box-sizing:border-box; position:relative; }
+.sys-car .dots button::before{ content:""; position:absolute; inset:7px; border-radius:50%;
   border:1px solid var(--line2); background:transparent; }
-.sys-car .dots button[aria-current="true"]{ background:var(--accent-ink); border-color:var(--accent-ink); }
+.sys-car .dots button[aria-current="true"]::before{ background:var(--accent-ink); border-color:var(--accent-ink); }
 .sys-car .dots button:focus-visible{ outline:2px solid var(--accent-ink); outline-offset:3px; }
 @media (max-width:640px){ .sys-car .track>*{ flex:0 0 100%; } }
 @media (prefers-reduced-motion: reduce){ .sys-car .track{ scroll-behavior:auto; } }

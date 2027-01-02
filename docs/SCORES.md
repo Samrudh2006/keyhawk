@@ -16,6 +16,8 @@ Page: https://samrudh2006.github.io/keyhawk/
 
 The row above this one used to say "current", which was true on the day it was taken and was not true by January: the page had gained a comparison section, a generated claim block and a sixteen-repository table. It is a dated record now, and so is the row beside it.
 
+**The three failures are fixed in the tree, and measured.** The hero note carried `--muted` at 80% opacity (3.12:1); it now carries `--soft`, which is 9.23:1 on the paper. The comparison column's items carried `--muted` at 70% (2.63:1) and their links `--accent` (3.60:1); both are `--soft` and `--accent-ink`, which are 9.23:1 and 7.22:1. The mechanism list gained an `h2` that is visually hidden, so its `h3`s no longer skip from the page's `h1`. The carousel dots keep their 10px visual and gained a 24px target drawn as padding. Served locally and measured with the same Lighthouse, accessibility is **100** with all three audits passing; the live row above is re-measured after the deploy, and until then this sentence is a measurement of the tree rather than of the site.
+
 **Accessibility fell from 100 to 91, and the fall is named rather than averaged.** Three audits fail today: `color-contrast` (7 instances - the hero note at 3.12:1, the face-list items at 2.63:1, and their links at 3.6:1), `heading-order` (1 instance: a mechanism heading inside `ol.mech`), and `target-size` (6 instances, the 10px carousel dots). Part of the gap is the tool rather than the page: `target-size` is a stricter audit in Lighthouse 13 than in 12. The contrast and heading-order failures are not, and they are open work rather than accepted cost.
 
 ## What these numbers do not claim

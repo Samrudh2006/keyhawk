@@ -127,7 +127,8 @@ h1 em{font-style:normal;color:var(--accent-ink)}
 .face .head{font-family:var(--mono);font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 var(--sp-3)}
 .face ul{list-style:none;margin:0;padding:0}
 .face li{padding:var(--sp-3) 0;border-bottom:1px solid var(--line);font-size:var(--fs-2)}
-.face .them li{font-size:14px;opacity:.7}
+.face .them li{font-size:14px;color:var(--soft)}
+.face .them a{color:var(--accent-ink)}
 .face .us li{color:var(--ink)}
 
 /* 6. install: terminal bleeding off the right edge */
@@ -239,7 +240,7 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
     <a class="sys-btn" href="#install">Install in one line</a>
     <a class="sys-btn sys-btn--secondary" href="https://github.com/Samrudh2006/keyhawk">Read the source</a>
   </div>
-  <p class="note" style="margin:10px 0 0;font-size:12px;line-height:1.55;opacity:.8">Use now opens a console that runs the scanner on the file you paste or drop, in this tab: the findings, the confidence and the summary are computed from your input, and nothing leaves the page. The console fetches the Python runtime from a CDN on first load (about 10 MB, then cached); the engine it runs has no network code at all - the one module that can send a request, the canary check, is not shipped to the browser - which is why it can run in the tab. The report comes out as the table the command prints or as JSON, SARIF, Markdown or CSV, with the finding count and the file count above it in every format, and a copy control that hands you the report as plain text so a machine-readable one can be pasted somewhere else.</p>
+  <p class="note" style="margin:10px 0 0;font-size:12px;line-height:1.55;color:var(--soft)">Use now opens a console that runs the scanner on the file you paste or drop, in this tab: the findings, the confidence and the summary are computed from your input, and nothing leaves the page. The console fetches the Python runtime from a CDN on first load (about 10 MB, then cached); the engine it runs has no network code at all - the one module that can send a request, the canary check, is not shipped to the browser - which is why it can run in the tab. The report comes out as the table the command prints or as JSON, SARIF, Markdown or CSV, with the finding count and the file count above it in every format, and a copy control that hands you the report as plain text so a machine-readable one can be pasted somewhere else.</p>
   </div>
   <div class="term sys-glow sys-glow--edge">
     <div class="bar"><span>keyhawk scan ./sample &middot; a run you can repeat</span><span>3 files &middot; 5 findings</span></div>
@@ -266,7 +267,7 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
   </div>
   <div class="rail2">
     <div><b data-count>12,625</b><span>files scanned</span></div>
-    <div><b data-count>6</b><span>findings, all real</span></div>
+    <div><b data-count>6</b><span>findings: 5 real, 1 named</span></div>
     <div><b data-count>0</b><span>network calls</span></div>
     <div><b data-count>3.8+</b><span>python, no build</span></div>
   </div>
@@ -274,6 +275,7 @@ MEDIUM    0.54  shipped-env-credential  .env:3            wJal...aTz8 (37 chars)
 </div></section>
 
 <section id="mechanisms"><div class="sys-wrap">
+  <h2 style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">The seven mechanisms</h2>
   <p class="sys-kicker">seven mechanisms, each doing one thing</p>
   <div class="mech-hud" id="mech-hud">
     <span class="stage">stage <b id="hud-stage">1</b> / 7</span>

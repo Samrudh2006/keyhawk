@@ -63,6 +63,8 @@ def claims(text: str) -> list:
     }
     real, total = precision()
     return [
+        ("no strip on the page calls every finding real",
+         "all real" not in text.lower() and "all six real" not in text.lower()),
         ("the verdict panel's precision is the run's own",
          '<div class="grade">%d / %d' % (real, total) in text
          and '<span class="val">%d/%d</span>' % (real, total) in text
