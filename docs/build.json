@@ -1,10 +1,10 @@
 {
-  "commit": "5ada45a",
-  "css_sha256": "4332ea73fbf8b830",
+  "commit": "60eb791",
+  "css_sha256": "89103e60b1c5252c",
   "files": {
     "GUARD-RULES.md": "4de9927f0e57f475e822462c81324697d53315ce0dc7f0b09855c401bcacd52d",
     "GUARDS.md": "4e83608250e16a3b4c9b033e05ba3ba0a993a29bba1f9b4af5f242fb0faea10f",
-    "SCORES.md": "8902047aeba6ae4cf6fcd60fac5c6ff8ca70ebbe0ad3e0d8e788e9428933681c",
+    "SCORES.md": "bc278351dfaeba94f24c62d8b42a347c7336ee3a1cd2be062dc38376ef879851",
     "art/scanlines-band.svg": "650171e05fd96a4d4a55dc3e75faca1e9322a1d4768fb80f92cceedcae956a98",
     "art/stdout-band-390.png": "b6e8a271a87812712537ef4568a3a31e08d440a3611970debbca2c882f6b0808",
     "art/stdout-band.png": "0b5aed82191920f36527941610d30f565bd0be23d7865bbdd24b65004369be57",
@@ -96,13 +96,13 @@
     "img/kh-error-1440.png": "0cfeb3d8247a1d63ac89f13f6a04a5cdb38303a5154180e1aef8bd69ad3b1280",
     "img/kh-findings-1440.png": "26902b386ed851bf07e4c6d48e6f7824a4be8611a212a652160f9d3db6254583",
     "img/kh-hero-1440.png": "7697842fc81e33ce3b818374990844e3eb89c51aa04cb0d5d98d18838a8181f4",
-    "index.html": "a9f006362e715c54904f7f4ee662b3f72d4db2315416f5a22b58237df25c74b1",
+    "index.html": "43b88a89c9e91b078bdf76b80dfc36456cca23f430200f4764a15f8a1231f754",
     "mech.js": "9160f9be7f4f3fd22b776b4d4fe0f124165182437a5a5713346f7b97f98b5733",
     "svg-claims.json": "594df8b85b4f582ba490408472124e1e495462bac65872653d97975d1b34b84b",
-    "system.css": "4332ea73fbf8b8302ae84a5376ecf7d2f5481150bf4608de655a99cfcb03f381",
+    "system.css": "89103e60b1c5252c9c956c63cdab97146d14beeec719f37c797c3b9b2a0a6338",
     "system.js": "2d7ed2a12fe93615642bea20c3badc021f5a96d3588595fc92f575a89ec137ab",
     "theme.css": "c2242a2bb5b4d78499944001f6b1e7e4274da9cded33b482bc6dd02e99f0b6bd"
   },
-  "page_sha256": "cf8b13c19d00d8dd",
+  "page_sha256": "b4c4000b90864dd5",
   "theme_sha256": "c2242a2bb5b4d784"
 }
