@@ -14,8 +14,10 @@ import os
 import re
 import shutil
 import subprocess
-import tempfile
 import unittest
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from temp_root import mkcase  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, "docs")
@@ -67,7 +69,7 @@ def _run(path):
 @unittest.skipUnless(CHROME, "no chrome in this environment")
 class PageStampTests(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.mkdtemp(prefix="keyhawk-stamp-")
+        self.tmp = mkcase(prefix="keyhawk-stamp-")
         self.addCleanup(shutil.rmtree, self.tmp, True)
         for name in os.listdir(DOCS):
             src = os.path.join(DOCS, name)

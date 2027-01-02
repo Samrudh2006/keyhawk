@@ -10,6 +10,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from keyhawk.engine import scan_path, scan_text, scan_file_rules
 from keyhawk.entropy import redact, shannon_entropy
 from keyhawk.report import to_sarif, to_json
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from temp_root import mkcase  # noqa: E402
 
 # Fixtures are assembled at run time so this file does not itself carry a
 # credential-shaped literal, which would trip GitHub push protection and any
@@ -836,7 +838,7 @@ class TestWhatAFileHolds(unittest.TestCase):
         removed: the httpx fixture and docstring were quiet on a paste and loud on a real
         tree scan, and only the tree scan is what a visitor's corpus run measures.
         """
-        root = tempfile.mkdtemp(prefix="keyhawk-agree-")
+        root = mkcase(prefix="keyhawk-agree-")
         files = {
             "tests/fixtures/.netrc":
                 "machine netrcexample.org\nlogin example-username\npassword example-password\n",

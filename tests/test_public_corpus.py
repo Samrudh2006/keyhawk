@@ -12,8 +12,9 @@ import importlib.util
 import json
 import os
 import sys
-import tempfile
 import unittest
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from temp_root import mkcase  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
@@ -28,7 +29,7 @@ RECORDED = "0" * 40
 
 class TestPreparedTrees(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.mkdtemp()
+        self.tmp = mkcase()
         self.trees = os.path.join(self.tmp, "trees")
         os.makedirs(os.path.join(self.trees, "pallets__flask"))
         self.recorded = os.path.join(self.tmp, "recorded.json")

@@ -11,6 +11,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from temp_root import mkcase  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STAGED = os.path.join(ROOT, "scripts", "check_staged.py")
@@ -28,7 +30,7 @@ def run(*args, cwd=None):
 
 class TestCheckStaged(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.mkdtemp()
+        self.tmp = mkcase()
         self.repo = os.path.join(self.tmp, "repo")
         os.makedirs(self.repo)
         git = lambda *a: subprocess.run(["git", "-C", self.repo] + list(a),
@@ -93,7 +95,7 @@ class TestCheckStaged(unittest.TestCase):
 
 class TestCheckSvgClaims(unittest.TestCase):
     def test_a_claim_the_picture_does_not_draw_is_stale(self):
-        tmp = tempfile.mkdtemp()
+        tmp = mkcase()
         os.makedirs(os.path.join(tmp, "docs", "img"))
         os.makedirs(os.path.join(tmp, "results"))
         with open(os.path.join(tmp, "results", "figures.json"), "w", encoding="utf-8") as fh:
@@ -160,7 +162,7 @@ class TestCheckPageComplete(unittest.TestCase):
     """A truncated page and a non-atomic writer, planted in a temporary tree."""
 
     def tree(self, page, writer):
-        tmp = tempfile.mkdtemp()
+        tmp = mkcase()
         for folder in ("docs", "scripts", "results"):
             os.makedirs(os.path.join(tmp, folder))
         with open(os.path.join(tmp, "docs", "index.html"), "w", encoding="utf-8") as fh:
@@ -202,7 +204,7 @@ class TestCheckIndexMatchesHead(unittest.TestCase):
     """The third side of the triangle: a file staged and then left out of the commit."""
 
     def repo(self):
-        tmp = tempfile.mkdtemp()
+        tmp = mkcase()
         def git(*args):
             subprocess.run(["git", "-C", tmp, "-c", "user.name=t", "-c", "user.email=t@e.invalid"]
                            + list(args), check=True, capture_output=True, text=True)
@@ -236,7 +238,7 @@ class TestCheckRemoteAhead(unittest.TestCase):
     """A clone with one commit the remote does not have: named, and failed only when asserted."""
 
     def clone_with_an_unpushed_commit(self):
-        tmp = tempfile.mkdtemp()
+        tmp = mkcase()
         bare = os.path.join(tmp, "origin.git")
         subprocess.run(["git", "init", "-q", "--bare", bare], check=True)
         clone = os.path.join(tmp, "clone")
@@ -263,7 +265,7 @@ class TestCheckRemoteAhead(unittest.TestCase):
 
     def test_a_clone_that_is_behind_prints_it_and_stays_green(self):
         # Every lane in this fleet sits behind a moving main; red for that is noise.
-        tmp = tempfile.mkdtemp()
+        tmp = mkcase()
         bare = os.path.join(tmp, "origin.git")
         subprocess.run(["git", "init", "-q", "--bare", bare], check=True)
         first = os.path.join(tmp, "first")
@@ -295,7 +297,7 @@ class TestCheckRemoteAhead(unittest.TestCase):
         self.assertIn("--require-current", claimed.stderr)
 
     def test_a_diverged_clone_fails(self):
-        tmp = tempfile.mkdtemp()
+        tmp = mkcase()
         bare = os.path.join(tmp, "origin.git")
         subprocess.run(["git", "init", "-q", "--bare", bare], check=True)
         a = os.path.join(tmp, "a")

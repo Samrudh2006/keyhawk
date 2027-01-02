@@ -1,13 +1,14 @@
 import json
 import os
 import sys
-import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from keyhawk.engine import Coverage, decode_text, scan_tree
 from keyhawk.report import to_json
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from temp_root import mkcase  # noqa: E402
 
 SECRET = "ghp_" + "8fJ2kLm9QrS4tUvW6xYz1AbC3dE5fG7hI9jK"
 
@@ -21,7 +22,7 @@ class CoverageTests(unittest.TestCase):
     """
 
     def setUp(self):
-        self.dir = tempfile.mkdtemp()
+        self.dir = mkcase()
         with open(os.path.join(self.dir, "app.py"), "w", encoding="utf-8") as fh:
             fh.write("print('hello')\n")
         with open(os.path.join(self.dir, "leak.py"), "w", encoding="utf-8") as fh:
@@ -73,7 +74,7 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(payload["coverage"]["read"], coverage["read"])
 
     def test_an_empty_tree_is_zero_and_says_so(self):
-        empty = tempfile.mkdtemp()
+        empty = mkcase()
         _findings, coverage = scan_tree(empty)
         self.assertEqual(coverage["files"], 0)
         self.assertEqual(coverage.line(), "0 files considered.")

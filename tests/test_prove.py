@@ -2,7 +2,6 @@ import json
 import os
 import subprocess
 import sys
-import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -10,6 +9,8 @@ sys.path.insert(0, ROOT)
 
 from keyhawk import prove as prove_mod
 from keyhawk.engine import dedupe, scan_tree, sort_findings
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from temp_root import mkcase  # noqa: E402
 
 AWS_ID = "AKIA" + "QYLPMN5HHHFPZAM2"
 
@@ -28,7 +29,7 @@ class ProveTests(unittest.TestCase):
     """
 
     def setUp(self):
-        self.tmp = tempfile.mkdtemp()
+        self.tmp = mkcase()
         self.repo = os.path.join(self.tmp, "repo")
         os.makedirs(self.repo)
         git(self.repo, "init", "-q")

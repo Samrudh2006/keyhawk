@@ -5,6 +5,15 @@
 193-test suite, and fails if any guard fails, if a guard examines nothing without declaring that it
 does, or if fewer guards ran than the floor in `scripts/check_all.json`.
 
+## A long test night that dies with "Too many links"
+
+A test run that fails with `cannot create directory '/tmp/...': Too many links`, or any `mkdtemp`
+error in that shape, is /tmp exhaustion and not the change under test: enough directories were
+created and never removed that the next command cannot start at all. The suite avoids it by making
+one temporary root per run (`tests/temp_root.py`, `_RUN_ROOT`) and one numbered directory per case
+under it, removed once when the process exits - so a case that calls `tempfile.mkdtemp()` directly
+is the thing to fix, not the machine.
+
 The rules every guard here follows - what a planted fault proves, what a sentinel has to be
 absent from, and what a floor may be - are in `docs/GUARD-RULES.md`.
 
