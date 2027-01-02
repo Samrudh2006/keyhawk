@@ -63,9 +63,12 @@ def main() -> int:
             print("FAIL %s runs pytest and pytest is not installed here, so the local suite "
                   "is not the suite CI runs" % (workflow or "CI"))
             return 1
-        print("%d tests (unittest, the runner %s uses); pytest is not installed here"
-              % (local, workflow or "CI"))
-        return 0
+        # The two runners agreeing is the whole claim, and pytest missing means half of it was
+        # never measured. The unittest count alone is the half that was.
+        print("cannot decide: %d tests under unittest, which is the runner %s uses, and pytest "
+              "is not installed here, so the cross-check that both runners see the same suite "
+              "did not run" % (local, workflow or "CI"), file=sys.stderr)
+        return 3
 
     if other != local:
         print("FAIL unittest collects %d tests and pytest collects %d; %s runs %s, so the "

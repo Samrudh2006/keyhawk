@@ -136,9 +136,11 @@ def main(argv=None) -> int:
         return 0
     remote = upstream(repo)
     if not remote:
-        print("no remote branch to compare with %s against, so this clone cannot be ahead or "
-              "behind anything" % branch)
-        return 0
+        # Nothing was compared, so this is cannot-decide and not a pass: the sentence already
+        # said so and the exit code said otherwise.
+        print("cannot decide: no remote branch to compare with %s against, so this clone cannot "
+              "be ahead or behind anything" % branch, file=sys.stderr)
+        return 3
 
     age = age_of_last_fetch(repo, remote)
     ahead = count(repo, "%s..HEAD" % remote)
